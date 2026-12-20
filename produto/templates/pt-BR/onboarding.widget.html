@@ -1,0 +1,27 @@
+<h2 class="sr-only">Passos do onboarding e a pergunta da etapa atual.</h2>
+{{> estilo}}
+<div class="mv">
+<h3>{{titulo}}</h3>
+<div class="mv-et">
+{{#etapas}}
+<div class="mv-e mv-e-{{estado}}" title="{{estado_rotulo}}"><b>{{numero}}. {{nome}}</b>{{detalhe}}</div>
+{{/etapas}}
+</div>
+<div class="mv-sec" style="margin-top:6px">{{progresso}}</div>
+{{#pergunta}}
+<div class="mv-c">
+<div style="font-size:15px;font-weight:500">{{titulo}}</div>
+<div class="mv-sec">{{texto}}</div>
+{{#opcoes}}
+<div class="mv-op"><b>{{nome}}</b><span class="mv-sec">{{detalhe}}</span>
+{{#chips}}
+{{> selo}}
+{{/chips}}
+</div>
+{{/opcoes}}
+{{#nota}}
+<div class="mv-sec" style="margin-top:10px">{{.}}</div>
+{{/nota}}
+</div>
+{{/pergunta}}
+</div>

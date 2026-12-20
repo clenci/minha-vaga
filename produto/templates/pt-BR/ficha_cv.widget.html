@@ -1,0 +1,15 @@
+<h2 class="sr-only">Ficha do CV da vaga: o que muda em relação ao CV base.</h2>
+{{> estilo}}
+<div class="mv">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h3>{{titulo}}</h3>{{#cv_base}}{{> selo}}{{/cv_base}}</div>
+<div class="mv-sub">{{subtitulo}}</div>
+<div class="mv-l">O que muda em relação ao CV base</div>
+<div class="mv-c" style="margin-top:0">
+{{#mudancas}}
+<div class="mv-r"><span class="mv-k">{{rotulo}}</span><span>{{#de}}<span class="mv-de">{{.}}</span><br>{{/de}}{{para}}</span></div>
+{{/mudancas}}
+{{#fatos_novos}}
+<div class="mv-r"><span class="mv-k">Fatos novos</span><span>{{> selo}} {{texto}}</span></div>
+{{/fatos_novos}}
+</div>
+</div>

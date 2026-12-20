@@ -1,0 +1,81 @@
+{
+  "titulo": "Vamos definir o que você procura",
+  "etapas": [
+    {
+      "numero": 1,
+      "nome": "Sobre você",
+      "detalhe": "Idioma e fatos",
+      "estado": "atual",
+      "estado_rotulo": "etapa atual"
+    },
+    {
+      "numero": 2,
+      "nome": "O que procura",
+      "detalhe": "Alvos",
+      "estado": "proxima",
+      "estado_rotulo": "a fazer"
+    },
+    {
+      "numero": 3,
+      "nome": "Quanto espera",
+      "detalhe": "Referência, piso e alvo",
+      "estado": "proxima",
+      "estado_rotulo": "a fazer"
+    },
+    {
+      "numero": 4,
+      "nome": "Seu CV",
+      "detalhe": "CV base de cada alvo",
+      "estado": "proxima",
+      "estado_rotulo": "a fazer"
+    },
+    {
+      "numero": 5,
+      "nome": "Como busca",
+      "detalhe": "Prazos e fontes",
+      "estado": "proxima",
+      "estado_rotulo": "a fazer"
+    },
+    {
+      "numero": 6,
+      "nome": "Confirmar",
+      "detalhe": "Resumo dos alvos",
+      "estado": "proxima",
+      "estado_rotulo": "a fazer"
+    }
+  ],
+  "progresso": "Etapa 1 de 6 · você pode parar a qualquer momento e continuar de onde parou.",
+  "pergunta": {
+    "titulo": "De onde vêm os fatos da sua carreira?",
+    "texto": "O produto monta um rascunho enxuto e você ajusta. O que você aprovar é o único conteúdo que pode entrar no CV.",
+    "opcoes": [
+      {
+        "nome": "Perfil do LinkedIn",
+        "detalhe": "Leio a sua página pelo Chrome. Exige o LinkedIn aberto e com a sua conta."
+      },
+      {
+        "nome": "Arquivo de CV",
+        "detalhe": "Você indica um arquivo da sua máquina.",
+        "chips": [
+          {
+            "rotulo": "PDF",
+            "papel": "ok"
+          },
+          {
+            "rotulo": "TXT",
+            "papel": "ok"
+          },
+          {
+            "rotulo": "DOCX: indisponível neste ambiente",
+            "papel": "atencao"
+          }
+        ]
+      },
+      {
+        "nome": "Preencher à mão",
+        "detalhe": "Você digita os fatos, uma experiência por vez."
+      }
+    ],
+    "nota": "DOCX depende do que o seu Claude já sabe ler. Se precisar, salve o arquivo como PDF."
+  }
+}

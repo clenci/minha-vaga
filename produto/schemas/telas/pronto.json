@@ -1,0 +1,71 @@
+{
+  "type": "object",
+  "required": [
+    "titulo",
+    "situacao",
+    "linhas",
+    "aviso"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "titulo": {
+      "type": "string"
+    },
+    "situacao": {
+      "$ref": "#/definicoes/selo"
+    },
+    "linhas": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definicoes/linha"
+      },
+      "minItems": 1
+    },
+    "aviso": {
+      "type": "string"
+    }
+  },
+  "definicoes": {
+    "papel": {
+      "enum": [
+        "ok",
+        "atencao",
+        "processo",
+        "erro",
+        "neutro"
+      ]
+    },
+    "selo": {
+      "type": "object",
+      "required": [
+        "rotulo",
+        "papel"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rotulo": {
+          "type": "string"
+        },
+        "papel": {
+          "$ref": "#/definicoes/papel"
+        }
+      }
+    },
+    "linha": {
+      "type": "object",
+      "required": [
+        "rotulo",
+        "valor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rotulo": {
+          "type": "string"
+        },
+        "valor": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

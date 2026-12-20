@@ -1,0 +1,53 @@
+{
+  "type": "object",
+  "required": [
+    "rotulo",
+    "titulo",
+    "texto"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "rotulo": {
+      "type": "string"
+    },
+    "selo": {
+      "$ref": "#/definicoes/selo"
+    },
+    "titulo": {
+      "type": "string"
+    },
+    "texto": {
+      "type": "string"
+    },
+    "acao": {
+      "type": "string"
+    }
+  },
+  "definicoes": {
+    "papel": {
+      "enum": [
+        "ok",
+        "atencao",
+        "processo",
+        "erro",
+        "neutro"
+      ]
+    },
+    "selo": {
+      "type": "object",
+      "required": [
+        "rotulo",
+        "papel"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rotulo": {
+          "type": "string"
+        },
+        "papel": {
+          "$ref": "#/definicoes/papel"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+<h2 class="sr-only">Tudo pronto para se candidatar: CV, pretensão e link da vaga.</h2>
+{{> estilo}}
+<div class="mv">
+<div class="mv-c" style="margin-top:0">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px"><span style="font-size:16px;font-weight:500">{{titulo}}</span>{{#situacao}}{{> selo}}{{/situacao}}</div>
+{{#linhas}}
+{{> linha}}
+{{/linhas}}
+<div class="mv-sec" style="margin-top:10px">{{aviso}}</div>
+</div>
+</div>

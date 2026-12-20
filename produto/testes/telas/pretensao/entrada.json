@@ -1,0 +1,38 @@
+{
+  "titulo": "Pretensão para Head de Engenharia · Empresa A",
+  "subtitulo": "Sugestão: o alvo salarial do alvo Liderança de engenharia. Não entra no CV.",
+  "valores": [
+    {
+      "rotulo": "CLT",
+      "valor": 35000
+    },
+    {
+      "rotulo": "PJ equivalente",
+      "valor": 47250
+    },
+    {
+      "rotulo": "Piso do alvo",
+      "valor": 28000
+    }
+  ],
+  "regua": {
+    "minimo_rotulo": "R$ 25 mil",
+    "maximo_rotulo": "R$ 50 mil",
+    "faixa": {
+      "inicio": 20,
+      "largura": 60
+    },
+    "marcadores": [
+      {
+        "posicao": 12,
+        "rotulo": "piso R$ 28 mil"
+      },
+      {
+        "posicao": 40,
+        "rotulo": "sugerida R$ 35 mil",
+        "destaque": true
+      }
+    ]
+  },
+  "referencia": "Mercado para Head de Engenharia em São Paulo: R$ 30 mil a R$ 45 mil (CLT). Glassdoor, 14 relatos, consultada em 20/12. Escala em CLT."
+}

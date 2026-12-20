@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "required": [
+    "titulo",
+    "linhas",
+    "proximo"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "titulo": {
+      "type": "string"
+    },
+    "linhas": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definicoes/linha"
+      },
+      "minItems": 1
+    },
+    "proximo": {
+      "type": "string"
+    }
+  },
+  "definicoes": {
+    "linha": {
+      "type": "object",
+      "required": [
+        "rotulo",
+        "valor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rotulo": {
+          "type": "string"
+        },
+        "valor": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

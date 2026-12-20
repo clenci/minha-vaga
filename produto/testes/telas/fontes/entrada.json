@@ -1,0 +1,35 @@
+{
+  "titulo": "Fontes de vagas",
+  "ativas": 4,
+  "total": 12,
+  "testadas_em": "2026-12-20T15:10:00",
+  "grupos": [
+    {"grupo": "Primária", "fontes": [
+      {"nome": "LinkedIn", "situacao": "Ativa", "situacao_papel": "ok", "exige_login": "Sim", "teste": "Ok", "teste_papel": "ok"}
+    ]},
+    {"grupo": "Sugeridas", "fontes": [
+      {"nome": "Gupy", "situacao": "Ativa", "situacao_papel": "ok", "exige_login": "Não", "teste": "Ok", "teste_papel": "ok"},
+      {"nome": "Catho", "situacao": "Ativa", "situacao_papel": "ok", "exige_login": "Sim", "teste": "Login necessário", "teste_papel": "atencao"},
+      {"nome": "Indeed", "situacao": "Ativa", "situacao_papel": "ok", "exige_login": "Não", "teste": "Verificação pedida", "teste_papel": "atencao"}
+    ]},
+    {"grupo": "Disponíveis", "fontes": [
+      {"nome": "Michael Page", "situacao": "Inativa", "situacao_papel": "neutro", "exige_login": "Não", "teste": "Não testada", "teste_papel": "neutro"},
+      {"nome": "Jobgether", "situacao": "Inativa", "situacao_papel": "neutro", "exige_login": "Sim", "teste": "Não testada", "teste_papel": "neutro"},
+      {"nome": "Glassdoor", "situacao": "Inativa", "situacao_papel": "neutro", "exige_login": "Não", "teste": "Não testada", "teste_papel": "neutro"},
+      {"nome": "InfoJobs", "situacao": "Inativa", "situacao_papel": "neutro", "exige_login": "Não", "teste": "Não testada", "teste_papel": "neutro"},
+      {"nome": "Vagas.com", "situacao": "Inativa", "situacao_papel": "neutro", "exige_login": "Não", "teste": "Não testada", "teste_papel": "neutro"},
+      {"nome": "Thoughtworks", "situacao": "Inativa", "situacao_papel": "neutro", "exige_login": "Não", "teste": "Não testada", "teste_papel": "neutro"},
+      {"nome": "EY", "situacao": "Inativa", "situacao_papel": "neutro", "exige_login": "Não", "teste": "Não testada", "teste_papel": "neutro"},
+      {"nome": "PwC", "situacao": "Inativa", "situacao_papel": "neutro", "exige_login": "Não", "teste": "Não testada", "teste_papel": "neutro"}
+    ]}
+  ],
+  "precisam_de_voce": {
+    "titulo": "2 fontes precisam de você",
+    "papel": "atencao",
+    "linhas": [
+      "Catho: abra o Catho no Chrome e entre na sua conta.",
+      "Indeed: abra o Indeed no Chrome e resolva a verificação."
+    ],
+    "rodape": "Depois, diga \"testar as fontes\" de novo. O produto não faz login nem resolve verificações. As outras fontes seguem funcionando."
+  }
+}

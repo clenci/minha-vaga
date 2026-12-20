@@ -1,0 +1,131 @@
+{
+  "type": "object",
+  "required": [
+    "titulo",
+    "gerais",
+    "alvos"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "titulo": {
+      "type": "string"
+    },
+    "gerais": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definicoes/metrica"
+      },
+      "minItems": 1
+    },
+    "alvos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "nome",
+          "linhas",
+          "cv_base"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "cv_base": {
+            "$ref": "#/definicoes/selo"
+          },
+          "linhas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definicoes/linha"
+            },
+            "minItems": 1
+          },
+          "preferencias": {
+            "type": "object",
+            "required": [
+              "aviso",
+              "linhas"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "aviso": {
+                "type": "string"
+              },
+              "linhas": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definicoes/linha"
+                },
+                "minItems": 1
+              }
+            }
+          }
+        }
+      },
+      "minItems": 1
+    }
+  },
+  "definicoes": {
+    "papel": {
+      "enum": [
+        "ok",
+        "atencao",
+        "processo",
+        "erro",
+        "neutro"
+      ]
+    },
+    "selo": {
+      "type": "object",
+      "required": [
+        "rotulo",
+        "papel"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rotulo": {
+          "type": "string"
+        },
+        "papel": {
+          "$ref": "#/definicoes/papel"
+        }
+      }
+    },
+    "linha": {
+      "type": "object",
+      "required": [
+        "rotulo",
+        "valor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rotulo": {
+          "type": "string"
+        },
+        "valor": {
+          "type": "string"
+        }
+      }
+    },
+    "metrica": {
+      "type": "object",
+      "required": [
+        "rotulo",
+        "valor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rotulo": {
+          "type": "string"
+        },
+        "valor": {
+          "type": "string"
+        },
+        "destaque": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

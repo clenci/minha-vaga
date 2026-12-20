@@ -1,0 +1,111 @@
+{
+  "titulo": "Meus alvos",
+  "gerais": [
+    {
+      "rotulo": "Piso geral",
+      "valor": "R$ 28.000 CLT"
+    },
+    {
+      "rotulo": "Período de publicação",
+      "valor": "30 dias"
+    },
+    {
+      "rotulo": "Expiração da fila",
+      "valor": "45 dias"
+    }
+  ],
+  "alvos": [
+    {
+      "nome": "Liderança de engenharia",
+      "cv_base": {
+        "rotulo": "CV base aprovado em 20/12",
+        "papel": "ok"
+      },
+      "linhas": [
+        {
+          "rotulo": "Cargos",
+          "valor": "Head de Engenharia, Gerente de Engenharia, Diretor de Tecnologia"
+        },
+        {
+          "rotulo": "Nível",
+          "valor": "Sênior a executivo"
+        },
+        {
+          "rotulo": "Formatos",
+          "valor": "Remoto, Brasil · Híbrido, São Paulo, até 2 dias presenciais"
+        },
+        {
+          "rotulo": "Regimes",
+          "valor": "CLT e PJ"
+        },
+        {
+          "rotulo": "Exclusões",
+          "valor": "Empresa X · títulos com \"estágio\" ou \"júnior\""
+        },
+        {
+          "rotulo": "Alvo salarial",
+          "valor": "R$ 35.000 CLT · R$ 47.250 PJ"
+        }
+      ],
+      "preferencias": {
+        "aviso": "só sinalizam, não filtram",
+        "linhas": [
+          {
+            "rotulo": "Termos de apoio",
+            "valor": "plataforma, modernização"
+          },
+          {
+            "rotulo": "Porte",
+            "valor": "grande"
+          },
+          {
+            "rotulo": "Setor",
+            "valor": "serviços financeiros, varejo"
+          }
+        ]
+      }
+    },
+    {
+      "nome": "Arquitetura",
+      "cv_base": {
+        "rotulo": "CV base aprovado em 20/12",
+        "papel": "ok"
+      },
+      "linhas": [
+        {
+          "rotulo": "Cargos",
+          "valor": "Arquiteto Principal, Arquiteto de Soluções"
+        },
+        {
+          "rotulo": "Nível",
+          "valor": "Principal"
+        },
+        {
+          "rotulo": "Formatos",
+          "valor": "Remoto, Brasil"
+        },
+        {
+          "rotulo": "Regimes",
+          "valor": "PJ"
+        },
+        {
+          "rotulo": "Alvo salarial",
+          "valor": "R$ 32.000 CLT · R$ 43.200 PJ"
+        }
+      ],
+      "preferencias": {
+        "aviso": "só sinalizam, não filtram",
+        "linhas": [
+          {
+            "rotulo": "Termos de apoio",
+            "valor": "arquitetura corporativa, governança"
+          },
+          {
+            "rotulo": "Porte",
+            "valor": "médio e grande"
+          }
+        ]
+      }
+    }
+  ]
+}

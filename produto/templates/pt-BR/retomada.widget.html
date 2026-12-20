@@ -1,0 +1,32 @@
+<h2 class="sr-only">Resumo de onde você parou: métricas, próxima ação e candidaturas abertas.</h2>
+{{> estilo}}
+<div class="mv">
+<h3>{{titulo}}</h3>
+<div class="mv-g">
+{{#metricas}}
+{{> metrica}}
+{{/metricas}}
+</div>
+{{#proxima_acao}}
+<div class="mv-c">
+<div class="mv-k">Próxima ação</div>
+<div style="font-size:15px;font-weight:500">{{titulo}}</div>
+{{#detalhe}}<div class="mv-k">{{.}}</div>{{/detalhe}}
+<div class="mv-k" style="margin-top:6px">Diga: “{{frase}}”</div>
+</div>
+{{/proxima_acao}}
+{{#avisos}}
+{{> aviso}}
+{{/avisos}}
+{{#candidaturas}}
+<div class="mv-l">Candidaturas abertas</div>
+<div class="mv-c" style="margin-top:0">
+<table class="mv-t">
+<tr><th>Vaga</th><th>Alvo</th><th>Dias</th><th>Situação</th></tr>
+{{#linhas}}
+<tr><td>{{vaga}}<br><span class="mv-sec">{{empresa}}</span></td><td>{{alvo}}</td><td>{{dias}}</td><td>{{> selo rotulo=situacao papel=papel}}</td></tr>
+{{/linhas}}
+</table>
+</div>
+{{/candidaturas}}
+</div>

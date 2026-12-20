@@ -1,0 +1,141 @@
+<h2 class="sr-only">Lote de vagas avaliadas, com quadro-resumo e um cartão por vaga.</h2>
+<style>
+.mv{padding:.25rem 0;font-size:13px}
+.mv h3{font-size:18px;font-weight:500;margin:0 0 4px}
+.mv-sub{color:var(--text-secondary);margin:0 0 12px}
+.mv-l{font-size:12px;color:var(--text-secondary);margin:12px 0 4px}
+.mv-c{background:var(--surface-2);border:.5px solid var(--border);border-radius:12px;padding:.875rem 1.25rem;margin-top:12px}
+.mv-s{display:inline-block;font-size:12px;font-weight:500;padding:2px 8px;border-radius:var(--radius);white-space:nowrap}
+.mv-ok{background:var(--bg-success);color:var(--text-success)}
+.mv-atencao{background:var(--bg-warning);color:var(--text-warning)}
+.mv-processo{background:var(--bg-accent);color:var(--text-accent)}
+.mv-erro{background:var(--bg-danger);color:var(--text-danger)}
+.mv-neutro{background:var(--bg-neutral);color:var(--text-secondary)}
+.mv-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.mv-m{background:var(--bg-neutral);border-radius:var(--radius);padding:.75rem 1rem}
+.mv-k,.mv-sec{color:var(--text-secondary)}
+.mv-v{font-size:22px;font-weight:500}
+.mv-dest{color:var(--text-warning)}
+.mv-av{border-radius:12px;padding:.75rem 1.25rem;margin-top:12px}
+.mv-avt{font-weight:500;margin-bottom:2px}
+.mv-t{width:100%;border-collapse:collapse}
+.mv-t th{font-weight:400;font-size:12px;color:var(--text-secondary);text-align:left;padding:6px 8px 6px 0}
+.mv-t td{padding:8px 8px 8px 0;border-top:.5px solid var(--border);vertical-align:middle}
+.mv-ul{margin:0;padding-left:18px}
+.mv-r{display:grid;grid-template-columns:110px 1fr;gap:8px;padding:6px 0}
+.mv-r+.mv-r,.mv-ln+.mv-ln{border-top:.5px solid var(--border)}
+.mv-ln{padding:8px 0}
+.mv-de{color:var(--text-secondary);text-decoration:line-through}
+.mv-bar{position:relative;height:8px;background:var(--bg-neutral);border-radius:4px;margin:6px 0}
+.mv-bf{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--fill-accent)}
+.mv-reg{position:relative;height:6px;background:var(--bg-neutral);border-radius:3px;margin:34px 0}
+.mv-faixa{position:absolute;top:-3px;height:12px;border-radius:3px;border:1px solid var(--border-strong)}
+.mv-mk{position:absolute;top:-5px;width:2px;height:16px;background:var(--fill-accent)}
+.mv-ml{position:absolute;top:-26px;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:var(--text-secondary)}
+.mv-md{color:var(--text-accent)}
+.mv-mn,.mv-mx{position:absolute;top:16px;font-size:12px;color:var(--text-secondary);white-space:nowrap}
+.mv-mn{left:0}.mv-mx{right:0}
+.mv-et{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.mv-e{border-top:3px solid var(--border-strong);padding-top:6px;font-size:12px;color:var(--text-secondary)}
+.mv-e b{display:block;font-weight:500;font-size:13px;color:var(--text-primary)}
+.mv-e-feita{border-top-color:var(--text-success)}
+.mv-e-atual{border-top-color:var(--fill-accent)}
+.mv-op{border:.5px solid var(--border);border-radius:var(--radius);padding:.625rem .875rem;margin-top:8px}
+.mv-op b{display:block;font-weight:500;font-size:14px}
+.mv-op .mv-s{margin:4px 6px 0 0}
+</style>
+
+<div class="mv">
+<h3>Lote 1 de 3 · 4 vagas</h3>
+<div class="mv-c" style="margin-top:0">
+<table class="mv-t">
+<tr><th>#</th><th>Vaga</th><th>Alvo</th><th>Nota</th></tr>
+<tr><td>1</td><td>Head de Engenharia<br><span class="mv-sec">Empresa A</span></td><td>Liderança de engenharia</td><td><span class="mv-s mv-ok">Nota 5</span></td></tr>
+<tr><td>2</td><td>Gerente de Plataforma<br><span class="mv-sec">Empresa B</span></td><td>Liderança de engenharia</td><td><span class="mv-s mv-ok">Nota 4</span></td></tr>
+<tr><td>3</td><td>Arquiteto Principal<br><span class="mv-sec">Empresa C</span></td><td>Arquitetura</td><td><span class="mv-s mv-atencao">Nota 3</span></td></tr>
+<tr><td>4</td><td>Líder de Dados<br><span class="mv-sec">Empresa D</span></td><td>Liderança de engenharia</td><td><span class="mv-s mv-erro">Nota 2</span></td></tr>
+</table>
+</div>
+<div class="mv-c">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:15px;font-weight:500">1. Head de Engenharia · Empresa A</span><span class="mv-s mv-ok">Nota 5</span></div>
+<div class="mv-sec">LinkedIn · publicada em 18/12 · 32 candidaturas · alvo Liderança de engenharia</div>
+<p style="margin:8px 0">Liderar seis times de engenharia de uma plataforma de pagamentos em expansão.</p>
+<div class="mv-g">
+<div class="mv-m"><div class="mv-k">Modalidade</div><div>Híbrido, 2 dias</div></div>
+<div class="mv-m"><div class="mv-k">Nível</div><div>Compatível</div></div>
+<div class="mv-m"><div class="mv-k">Encaixe</div><div>Alto</div></div>
+</div>
+<div class="mv-l">O que encaixa</div>
+<ul class="mv-ul">
+<li>Liderança de times grandes, como no seu registro.</li>
+<li>Termos do seu alvo presentes: plataforma e modernização.</li>
+<li>Porte grande, o que você prefere.</li>
+</ul>
+<div class="mv-l">Lacuna</div>
+<ul class="mv-ul">
+<li>A vaga pede experiência em pagamentos instantâneos. O seu registro tem crédito e meios de pagamento, sem pagamentos instantâneos.</li>
+</ul>
+<div class="mv-l">Minha leitura</div>
+<div>Vale candidatar. O escopo bate com o seu alvo, e a lacuna é de domínio, não de capacidade.</div>
+<div style="margin-top:10px"><a href="https://www.linkedin.com/jobs/view/4482151173">Abrir a vaga</a></div>
+</div>
+<div class="mv-c">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:15px;font-weight:500">2. Gerente de Plataforma · Empresa B</span><span class="mv-s mv-ok">Nota 4</span></div>
+<div class="mv-sec">Gupy · publicada em 15/12 · alvo Liderança de engenharia</div>
+<p style="margin:8px 0">Gerenciar a plataforma interna de desenvolvimento de uma empresa de varejo.</p>
+<div class="mv-g">
+<div class="mv-m"><div class="mv-k">Modalidade</div><div>Remoto</div></div>
+<div class="mv-m"><div class="mv-k">Nível</div><div>Compatível</div></div>
+<div class="mv-m"><div class="mv-k">Salário</div><div>R$ 30 mil a R$ 38 mil</div></div>
+<div class="mv-m"><div class="mv-k">Encaixe</div><div>Médio</div></div>
+</div>
+<div class="mv-l">O que encaixa</div>
+<ul class="mv-ul">
+<li>Modalidade remota, como você prefere.</li>
+</ul>
+<div class="mv-l">Atenção</div>
+<ul class="mv-ul">
+<li>A descrição não cita o tamanho do time.</li>
+</ul>
+<div class="mv-l">Minha leitura</div>
+<div>Boa opção, com escopo um pouco menor que o do seu último cargo.</div>
+<div style="margin-top:10px"><a href="https://portal.gupy.io/vagas/2231">Abrir a vaga</a></div>
+</div>
+<div class="mv-c">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:15px;font-weight:500">3. Arquiteto Principal · Empresa C</span><span class="mv-s mv-atencao">Nota 3</span></div>
+<div class="mv-sec">Catho · alvo Arquitetura</div>
+<p style="margin:8px 0">Definir a arquitetura de referência de um banco digital.</p>
+<div class="mv-g">
+<div class="mv-m"><div class="mv-k">Modalidade</div><div>Presencial, Campinas</div></div>
+<div class="mv-m"><div class="mv-k">Nível</div><div>Compatível</div></div>
+<div class="mv-m"><div class="mv-k">Encaixe</div><div>Médio</div></div>
+</div>
+<div class="mv-l">Lacuna</div>
+<ul class="mv-ul">
+<li>A vaga pede certificação AWS. O seu registro tem sem certificação.</li>
+<li>A vaga pede 5 anos com arquitetura orientada a eventos. O seu registro tem 3 anos.</li>
+</ul>
+<div class="mv-l">Atenção</div>
+<ul class="mv-ul">
+<li>Presencial em Campinas, fora dos seus formatos.</li>
+</ul>
+<div class="mv-l">Minha leitura</div>
+<div>Só vale se o presencial não for impeditivo.</div>
+<div style="margin-top:10px"><a href="https://www.catho.com.br/vagas/arquiteto-principal/9981">Abrir a vaga</a></div>
+</div>
+<div class="mv-c">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:15px;font-weight:500">4. Líder de Dados · Empresa D</span><span class="mv-s mv-erro">Nota 2</span></div>
+<div class="mv-sec">Indeed · publicada em 10/12 · 1 candidatura · alvo Liderança de engenharia</div>
+<p style="margin:8px 0">Liderar um time pequeno de engenharia de dados em uma consultoria.</p>
+<div class="mv-g">
+<div class="mv-m"><div class="mv-k">Modalidade</div><div>Remoto</div></div>
+<div class="mv-m"><div class="mv-k">Nível</div><div>Abaixo do seu</div></div>
+<div class="mv-m"><div class="mv-k">Encaixe</div><div>Baixo</div></div>
+</div>
+<div class="mv-l">Atenção</div>
+<ul class="mv-ul">
+<li>O escopo é de coordenação de um time de 4 pessoas.</li>
+</ul>
+<div style="margin-top:10px"><a href="https://br.indeed.com/viewjob?jk=ab12cd34">Abrir a vaga</a></div>
+</div>
+</div>

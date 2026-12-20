@@ -1,0 +1,38 @@
+<h2 class="sr-only">Painel de candidaturas, com contagem por situação, abertas e encerradas.</h2>
+{{> estilo}}
+<div class="mv">
+<h3>{{titulo}}</h3>
+<div class="mv-g">
+{{#metricas}}
+{{> metrica}}
+{{/metricas}}
+</div>
+{{#abertas}}
+<div class="mv-l">Abertas e em processo</div>
+<div class="mv-c" style="margin-top:0">
+<table class="mv-t">
+<tr><th>Vaga</th><th>Alvo</th><th>Dias</th><th>Situação</th></tr>
+{{#linhas}}
+<tr><td>{{vaga}}<br><span class="mv-sec">{{empresa}} · enviada em {{enviada_em | data}}</span></td><td>{{alvo}}</td><td>{{dias}}</td><td>{{> selo rotulo=situacao papel=papel}}</td></tr>
+{{/linhas}}
+</table>
+</div>
+{{/abertas}}
+{{#aviso}}
+{{> aviso}}
+{{/aviso}}
+{{#encerradas}}
+<div class="mv-l">Encerradas</div>
+<div class="mv-c" style="margin-top:0">
+<table class="mv-t">
+<tr><th>Vaga</th><th>Alvo</th><th>Dias</th><th>Situação</th></tr>
+{{#linhas}}
+<tr><td>{{vaga}}<br><span class="mv-sec">{{empresa}} · enviada em {{enviada_em | data}}</span></td><td>{{alvo}}</td><td>{{dias}}</td><td>{{> selo rotulo=situacao papel=papel}}</td></tr>
+{{/linhas}}
+</table>
+{{#rodape}}
+<div class="mv-sec">{{.}}</div>
+{{/rodape}}
+</div>
+{{/encerradas}}
+</div>

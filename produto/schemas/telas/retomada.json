@@ -1,0 +1,148 @@
+{
+  "type": "object",
+  "required": [
+    "titulo",
+    "metricas",
+    "proxima_acao"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "titulo": {
+      "type": "string"
+    },
+    "metricas": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "rotulo",
+          "valor"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "rotulo": {
+            "type": "string"
+          },
+          "valor": {
+            "type": "string"
+          },
+          "destaque": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "proxima_acao": {
+      "type": "object",
+      "required": [
+        "titulo",
+        "frase"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "titulo": {
+          "type": "string"
+        },
+        "detalhe": {
+          "type": "string"
+        },
+        "frase": {
+          "type": "string"
+        }
+      }
+    },
+    "avisos": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definicoes/aviso"
+      }
+    },
+    "candidaturas": {
+      "type": "object",
+      "required": [
+        "linhas"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "linhas": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "vaga",
+              "empresa",
+              "alvo",
+              "dias",
+              "situacao",
+              "papel"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "vaga": {
+                "type": "string"
+              },
+              "empresa": {
+                "type": "string"
+              },
+              "alvo": {
+                "type": "string"
+              },
+              "dias": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "situacao": {
+                "type": "string"
+              },
+              "papel": {
+                "enum": [
+                  "ok",
+                  "atencao",
+                  "processo",
+                  "erro",
+                  "neutro"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definicoes": {
+    "aviso": {
+      "type": "object",
+      "required": [
+        "titulo",
+        "papel"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "titulo": {
+          "type": "string"
+        },
+        "papel": {
+          "enum": [
+            "ok",
+            "atencao",
+            "processo",
+            "erro",
+            "neutro"
+          ]
+        },
+        "linhas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rodape": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

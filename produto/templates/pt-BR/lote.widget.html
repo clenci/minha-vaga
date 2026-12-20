@@ -1,0 +1,54 @@
+<h2 class="sr-only">Lote de vagas avaliadas, com quadro-resumo e um cartão por vaga.</h2>
+{{> estilo}}
+<div class="mv">
+<h3>{{titulo}}</h3>
+<div class="mv-c" style="margin-top:0">
+<table class="mv-t">
+<tr><th>#</th><th>Vaga</th><th>Alvo</th><th>Nota</th></tr>
+{{#quadro}}
+<tr><td>{{numero}}</td><td>{{titulo}}<br><span class="mv-sec">{{empresa}}</span></td><td>{{alvo}}</td><td>{{> selo rotulo=nota_rotulo papel=nota_papel}}</td></tr>
+{{/quadro}}
+</table>
+</div>
+{{#vagas}}
+<div class="mv-c">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:15px;font-weight:500">{{numero}}. {{titulo}} · {{empresa}}</span>{{> selo rotulo=nota_rotulo papel=nota_papel}}</div>
+<div class="mv-sec">{{fonte}}{{#publicada}} · publicada em {{publicada | data}}{{/publicada}}{{#candidaturas_na_fonte}} · {{candidaturas_na_fonte | plural "candidatura" "candidaturas"}}{{/candidaturas_na_fonte}} · alvo {{alvo}}</div>
+<p style="margin:8px 0">{{resumo}}</p>
+<div class="mv-g">
+{{#fatores}}
+<div class="mv-m"><div class="mv-k">{{rotulo}}</div><div>{{valor}}</div></div>
+{{/fatores}}
+</div>
+{{#encaixa}}
+<div class="mv-l">O que encaixa</div>
+<ul class="mv-ul">
+{{#itens}}
+<li>{{.}}</li>
+{{/itens}}
+</ul>
+{{/encaixa}}
+{{#lacunas}}
+<div class="mv-l">Lacuna</div>
+<ul class="mv-ul">
+{{#itens}}
+<li>A vaga pede {{vaga_pede}}. O seu registro tem {{seu_registro}}.</li>
+{{/itens}}
+</ul>
+{{/lacunas}}
+{{#atencao}}
+<div class="mv-l">Atenção</div>
+<ul class="mv-ul">
+{{#itens}}
+<li>{{.}}</li>
+{{/itens}}
+</ul>
+{{/atencao}}
+{{#leitura}}
+<div class="mv-l">Minha leitura</div>
+<div>{{.}}</div>
+{{/leitura}}
+<div style="margin-top:10px"><a href="{{url}}">Abrir a vaga</a></div>
+</div>
+{{/vagas}}
+</div>

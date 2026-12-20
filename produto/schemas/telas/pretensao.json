@@ -1,0 +1,109 @@
+{
+  "type": "object",
+  "required": [
+    "titulo",
+    "subtitulo",
+    "valores"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "titulo": {
+      "type": "string"
+    },
+    "subtitulo": {
+      "type": "string"
+    },
+    "referencia": {
+      "type": "string"
+    },
+    "regua": {
+      "$ref": "#/definicoes/regua"
+    },
+    "valores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rotulo",
+          "valor"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "rotulo": {
+            "type": "string"
+          },
+          "valor": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 4
+    }
+  },
+  "definicoes": {
+    "regua": {
+      "type": "object",
+      "required": [
+        "minimo_rotulo",
+        "maximo_rotulo",
+        "marcadores"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "minimo_rotulo": {
+          "type": "string"
+        },
+        "maximo_rotulo": {
+          "type": "string"
+        },
+        "faixa": {
+          "type": "object",
+          "required": [
+            "inicio",
+            "largura"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "inicio": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "largura": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "marcadores": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "posicao",
+              "rotulo"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "posicao": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "rotulo": {
+                "type": "string"
+              },
+              "destaque": {
+                "type": "boolean"
+              }
+            }
+          },
+          "minItems": 1
+        }
+      }
+    }
+  }
+}

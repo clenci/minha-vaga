@@ -1,0 +1,28 @@
+{
+  "titulo": "Onde você parou",
+  "metricas": [
+    {"rotulo": "A decidir", "valor": "8"},
+    {"rotulo": "Candidaturas abertas", "valor": "5"},
+    {"rotulo": "Pedem atenção", "valor": "2", "destaque": true},
+    {"rotulo": "Última busca", "valor": "há 2 dias"}
+  ],
+  "proxima_acao": {
+    "titulo": "Decidir as 8 vagas avaliadas",
+    "detalhe": "A mais antiga espera há 12 dias e expira em 33.",
+    "frase": "tenho vagas para decidir?"
+  },
+  "avisos": [
+    {
+      "titulo": "2 candidaturas esfriaram",
+      "papel": "atencao",
+      "linhas": ["Empresa B (22 dias) e Empresa C (35 dias) passaram dos 14 dias sem retorno."]
+    }
+  ],
+  "candidaturas": {
+    "linhas": [
+      {"vaga": "Head de Engenharia", "empresa": "Empresa A", "alvo": "Liderança", "dias": 12, "situacao": "Aberta", "papel": "ok"},
+      {"vaga": "Gerente de Plataforma", "empresa": "Empresa B", "alvo": "Liderança", "dias": 22, "situacao": "Sem retorno há 22 dias", "papel": "atencao"},
+      {"vaga": "Diretor de Tecnologia", "empresa": "Empresa D", "alvo": "Liderança", "dias": 18, "situacao": "Em processo", "papel": "processo"}
+    ]
+  }
+}

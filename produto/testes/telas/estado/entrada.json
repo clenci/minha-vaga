@@ -1,0 +1,10 @@
+{
+  "rotulo": "Fonte bloqueada na busca",
+  "selo": {
+    "rotulo": "Catho: login necessário",
+    "papel": "atencao"
+  },
+  "titulo": "A busca seguiu sem o Catho",
+  "texto": "Abra o Catho no Chrome e entre na sua conta. As outras 3 fontes rodaram normalmente, com 9 vagas novas.",
+  "acao": "Depois, diga \"buscar no Catho de novo\"."
+}

@@ -1,0 +1,44 @@
+{
+  "titulo": "Referência salarial",
+  "subtitulo": "Alvo: Liderança de engenharia · CLT mensal",
+  "cargos": [
+    {
+      "cargo": "Head de Engenharia",
+      "local": "São Paulo, SP",
+      "minimo_rotulo": "R$ 30 mil",
+      "maximo_rotulo": "R$ 45 mil",
+      "inicio": 20,
+      "largura": 60,
+      "fonte": "Glassdoor",
+      "amostra": 14,
+      "consultada_em": "2026-12-20"
+    },
+    {
+      "cargo": "Gerente de Engenharia",
+      "local": "São Paulo, SP",
+      "minimo_rotulo": "R$ 26 mil",
+      "maximo_rotulo": "R$ 38 mil",
+      "inicio": 4,
+      "largura": 48,
+      "fonte": "Glassdoor",
+      "amostra": 22,
+      "consultada_em": "2026-12-20"
+    },
+    {
+      "cargo": "Diretor de Tecnologia",
+      "local": "São Paulo, SP",
+      "minimo_rotulo": "R$ 40 mil",
+      "maximo_rotulo": "R$ 50 mil",
+      "inicio": 60,
+      "largura": 40,
+      "fonte": "Glassdoor",
+      "amostra": 1,
+      "consultada_em": "2026-12-20"
+    }
+  ],
+  "escala": {
+    "minimo_rotulo": "R$ 25 mil",
+    "maximo_rotulo": "R$ 50 mil"
+  },
+  "observacao": "Valores mensais em CLT. Referência de terceiros, só para consulta."
+}

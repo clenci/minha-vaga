@@ -1,0 +1,153 @@
+{
+  "type": "object",
+  "required": [
+    "titulo",
+    "metricas"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "titulo": {
+      "type": "string"
+    },
+    "metricas": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definicoes/metrica"
+      },
+      "minItems": 1,
+      "maxItems": 4
+    },
+    "aviso": {
+      "$ref": "#/definicoes/aviso"
+    },
+    "abertas": {
+      "type": "object",
+      "required": [
+        "linhas"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "linhas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definicoes/linha_candidatura"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "encerradas": {
+      "type": "object",
+      "required": [
+        "linhas"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "linhas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definicoes/linha_candidatura"
+          },
+          "minItems": 1,
+          "maxItems": 10
+        },
+        "rodape": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "definicoes": {
+    "papel": {
+      "enum": [
+        "ok",
+        "atencao",
+        "processo",
+        "erro",
+        "neutro"
+      ]
+    },
+    "metrica": {
+      "type": "object",
+      "required": [
+        "rotulo",
+        "valor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rotulo": {
+          "type": "string"
+        },
+        "valor": {
+          "type": "string"
+        },
+        "destaque": {
+          "type": "boolean"
+        }
+      }
+    },
+    "aviso": {
+      "type": "object",
+      "required": [
+        "titulo",
+        "papel"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "titulo": {
+          "type": "string"
+        },
+        "papel": {
+          "$ref": "#/definicoes/papel"
+        },
+        "linhas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rodape": {
+          "type": "string"
+        }
+      }
+    },
+    "linha_candidatura": {
+      "type": "object",
+      "required": [
+        "vaga",
+        "empresa",
+        "enviada_em",
+        "alvo",
+        "dias",
+        "situacao",
+        "papel"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "vaga": {
+          "type": "string"
+        },
+        "empresa": {
+          "type": "string"
+        },
+        "alvo": {
+          "type": "string"
+        },
+        "situacao": {
+          "type": "string"
+        },
+        "papel": {
+          "$ref": "#/definicoes/papel"
+        },
+        "enviada_em": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "dias": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+<h2 class="sr-only">Pretensão sugerida para a vaga, com a régua do piso e da faixa de mercado.</h2>
+{{> estilo}}
+<div class="mv">
+<h3>{{titulo}}</h3>
+<div class="mv-sub">{{subtitulo}}</div>
+<div class="mv-c" style="margin-top:0">
+<div class="mv-g">
+{{#valores}}
+<div><div class="mv-k">{{rotulo}}</div><div class="mv-v">{{valor | dinheiro}}</div></div>
+{{/valores}}
+</div>
+{{#regua}}
+{{> regua}}
+{{/regua}}
+{{#referencia}}
+<div class="mv-sec">{{.}}</div>
+{{/referencia}}
+</div>
+</div>

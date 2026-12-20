@@ -1,0 +1,92 @@
+{
+  "type": "object",
+  "required": [
+    "titulo",
+    "subtitulo",
+    "cargos",
+    "escala"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "titulo": {
+      "type": "string"
+    },
+    "subtitulo": {
+      "type": "string"
+    },
+    "observacao": {
+      "type": "string"
+    },
+    "cargos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "cargo",
+          "local",
+          "minimo_rotulo",
+          "maximo_rotulo",
+          "inicio",
+          "largura",
+          "fonte",
+          "amostra",
+          "consultada_em"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "cargo": {
+            "type": "string"
+          },
+          "local": {
+            "type": "string"
+          },
+          "minimo_rotulo": {
+            "type": "string"
+          },
+          "maximo_rotulo": {
+            "type": "string"
+          },
+          "inicio": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "largura": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "fonte": {
+            "type": "string"
+          },
+          "amostra": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "consultada_em": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "escala": {
+      "type": "object",
+      "required": [
+        "minimo_rotulo",
+        "maximo_rotulo"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "minimo_rotulo": {
+          "type": "string"
+        },
+        "maximo_rotulo": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "definicoes": {}
+}

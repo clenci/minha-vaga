@@ -1,0 +1,22 @@
+{
+  "titulo": "Head de Engenharia · Empresa A",
+  "situacao": {
+    "rotulo": "Pronta",
+    "papel": "ok"
+  },
+  "linhas": [
+    {
+      "rotulo": "CV",
+      "valor": "PDF aprovado, 2 páginas: cv-empresa-a.pdf"
+    },
+    {
+      "rotulo": "Pretensão",
+      "valor": "R$ 35.000 CLT"
+    },
+    {
+      "rotulo": "Vaga original",
+      "valor": "linkedin.com/jobs/view/4482151173"
+    }
+  ],
+  "aviso": "Você se candidata por conta própria. O produto não envia nada. Depois, diga \"enviei a da Empresa A\" para registrar."
+}

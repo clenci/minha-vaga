@@ -1,0 +1,20 @@
+<h2 class="sr-only">Catálogo de fontes de vagas, com grupo, situação, login exigido e estado do último teste.</h2>
+{{> estilo}}
+<div class="mv">
+<h3>{{titulo}}</h3>
+<div class="mv-sub">{{ativas}} ativas de {{total}}{{#testadas_em}} · testadas em {{testadas_em | data_hora}}{{/testadas_em}}</div>
+<div class="mv-c" style="margin-top:0">
+<table class="mv-t">
+<tr><th>Fonte</th><th>Situação</th><th>Exige login</th><th>Estado do teste</th></tr>
+{{#grupos}}
+<tr><td colspan="4" class="mv-sec" style="padding-top:12px">{{grupo}}</td></tr>
+{{#fontes}}
+<tr><td>{{nome}}</td><td>{{> selo rotulo=situacao papel=situacao_papel}}</td><td>{{exige_login}}</td><td>{{> selo rotulo=teste papel=teste_papel}}</td></tr>
+{{/fontes}}
+{{/grupos}}
+</table>
+</div>
+{{#precisam_de_voce}}
+{{> aviso}}
+{{/precisam_de_voce}}
+</div>

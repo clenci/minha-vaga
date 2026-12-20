@@ -1,0 +1,44 @@
+<h2 class="sr-only">Rascunho dos fatos da carreira para você conferir e aprovar.</h2>
+{{> estilo}}
+<div class="mv">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h3>{{titulo}}</h3>{{#origem}}{{> selo}}{{/origem}}</div>
+<div class="mv-sub">{{subtitulo}}</div>
+{{#aviso}}
+{{> aviso}}
+{{/aviso}}
+{{#pessoa}}
+<div class="mv-l">Pessoa</div>
+<div class="mv-c" style="margin-top:0">
+{{#linhas}}
+{{> linha}}
+{{/linhas}}
+</div>
+{{/pessoa}}
+{{#experiencias}}
+<div class="mv-l">{{rotulo}}</div>
+{{#itens}}
+<div class="mv-c" style="margin-top:0;margin-bottom:8px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:14px;font-weight:500">{{numero}}. {{cargo}} · {{empresa}}</span>{{#periodo_papel}}{{> selo rotulo=periodo papel=periodo_papel}}{{/periodo_papel}}{{^periodo_papel}}<span class="mv-sec">{{periodo}}</span>{{/periodo_papel}}</div>
+<div class="mv-sec">{{resumo}}</div>
+{{#resultados}}
+<ul class="mv-ul">
+{{#itens}}
+<li>{{.}}</li>
+{{/itens}}
+</ul>
+{{/resultados}}
+{{#alerta}}
+<div style="margin-top:4px">{{> selo rotulo=. papel="atencao"}}</div>
+{{/alerta}}
+</div>
+{{/itens}}
+{{/experiencias}}
+{{#outros}}
+<div class="mv-l">Formação, idiomas e competências</div>
+<div class="mv-c" style="margin-top:0">
+{{#linhas}}
+{{> linha}}
+{{/linhas}}
+</div>
+{{/outros}}
+</div>

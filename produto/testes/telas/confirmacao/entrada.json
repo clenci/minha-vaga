@@ -1,0 +1,22 @@
+{
+  "titulo": "Candidatura registrada: Head de Engenharia · Empresa A",
+  "linhas": [
+    {
+      "rotulo": "Enviada em",
+      "valor": "20/12"
+    },
+    {
+      "rotulo": "CV",
+      "valor": "cv-empresa-a.pdf, guardado como foi enviado"
+    },
+    {
+      "rotulo": "Pretensão",
+      "valor": "R$ 35.000 CLT"
+    },
+    {
+      "rotulo": "Silêncio",
+      "valor": "Aviso em 03/01 · sugestão de encerrar em 03/02"
+    }
+  ],
+  "proximo": "preparar o CV da Empresa B."
+}

@@ -1,0 +1,24 @@
+<h2 class="sr-only">Seus alvos de busca, com as definições gerais no topo e um cartão por alvo.</h2>
+{{> estilo}}
+<div class="mv">
+<h3>{{titulo}}</h3>
+<div class="mv-g">
+{{#gerais}}
+{{> metrica}}
+{{/gerais}}
+</div>
+{{#alvos}}
+<div class="mv-c">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:15px;font-weight:500">{{nome}}</span>{{#cv_base}}{{> selo}}{{/cv_base}}</div>
+{{#linhas}}
+{{> linha}}
+{{/linhas}}
+{{#preferencias}}
+<div class="mv-l">Preferências · {{aviso}}</div>
+{{#linhas}}
+{{> linha}}
+{{/linhas}}
+{{/preferencias}}
+</div>
+{{/alvos}}
+</div>

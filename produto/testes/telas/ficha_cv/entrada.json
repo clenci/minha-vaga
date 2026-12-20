@@ -1,0 +1,28 @@
+{
+  "titulo": "CV para Head de Engenharia · Empresa A",
+  "subtitulo": "Alvo: Liderança de engenharia · linkedin-4482151173 · idioma pt-BR",
+  "cv_base": {
+    "rotulo": "CV base aprovado em 20/12",
+    "papel": "ok"
+  },
+  "mudancas": [
+    {
+      "rotulo": "Resumo",
+      "de": "Líder de engenharia com foco em plataformas e times grandes.",
+      "para": "Líder de engenharia com foco em plataforma e modernização e times grandes."
+    },
+    {
+      "rotulo": "Palavras-chave",
+      "para": "Acrescentadas: modernização, gestão de líderes. Os dois termos já estão nos seus fatos."
+    },
+    {
+      "rotulo": "Ênfase",
+      "para": "A experiência 2 sobe para o segundo lugar nos destaques."
+    }
+  ],
+  "fatos_novos": {
+    "rotulo": "Nenhum",
+    "papel": "neutro",
+    "texto": "O ajuste só reordena e enfatiza o que já existe."
+  }
+}

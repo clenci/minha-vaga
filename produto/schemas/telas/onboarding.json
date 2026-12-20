@@ -1,0 +1,130 @@
+{
+  "type": "object",
+  "required": [
+    "titulo",
+    "etapas",
+    "progresso"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "titulo": {
+      "type": "string"
+    },
+    "progresso": {
+      "type": "string"
+    },
+    "etapas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "numero",
+          "nome",
+          "detalhe",
+          "estado",
+          "estado_rotulo"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string"
+          },
+          "detalhe": {
+            "type": "string"
+          },
+          "estado": {
+            "enum": [
+              "feita",
+              "atual",
+              "proxima"
+            ]
+          },
+          "estado_rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "pergunta": {
+      "type": "object",
+      "required": [
+        "titulo",
+        "texto",
+        "opcoes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "titulo": {
+          "type": "string"
+        },
+        "texto": {
+          "type": "string"
+        },
+        "nota": {
+          "type": "string"
+        },
+        "opcoes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "nome",
+              "detalhe"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "nome": {
+                "type": "string"
+              },
+              "detalhe": {
+                "type": "string"
+              },
+              "chips": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definicoes/selo"
+                },
+                "minItems": 1
+              }
+            }
+          },
+          "minItems": 2,
+          "maxItems": 4
+        }
+      }
+    }
+  },
+  "definicoes": {
+    "papel": {
+      "enum": [
+        "ok",
+        "atencao",
+        "processo",
+        "erro",
+        "neutro"
+      ]
+    },
+    "selo": {
+      "type": "object",
+      "required": [
+        "rotulo",
+        "papel"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rotulo": {
+          "type": "string"
+        },
+        "papel": {
+          "$ref": "#/definicoes/papel"
+        }
+      }
+    }
+  }
+}

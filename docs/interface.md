@@ -165,4 +165,4 @@ Molde fixo para decisão do lote, envio e resposta: selo e título (sempre com v
 
 ## 4. Pendente
 
-- **Conferência visual no modo escuro,** que depende de templates reais e do cliente do usuário. Fica para a etapa C.
+- **Conferência visual no modo escuro:** feita para todas as telas pela galeria de conferência (etapa C). A conferência com as variáveis reais do cliente fica para o primeiro uso.

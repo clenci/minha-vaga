@@ -187,9 +187,9 @@ Dois agentes isolados: `leitor-de-fonte` (único com o navegador) e `avaliador-d
 |---|---|---|
 | **A. Estrutura técnica** (concluída) | Pastas, convenções, configuração, contratos de dados e contrato de fontes | [Estrutura técnica](estrutura-tecnica.md) |
 | **B. Interface visual** (concluída) | Refinar com o usuário cada tela (detalhes abaixo) | [Interface](interface.md): catálogo de telas aprovado. A conferência no modo escuro fica para a etapa C |
-| **C. Templates e renderização** | Versões finais em widget e texto, e os scripts que as montam | Templates validados |
+| **C. Templates e renderização** (em andamento) | Versões finais em widget e texto, e os scripts que as montam | Templates validados. Feitos: motor, validador, renderizador, componentes, galeria e os templates das 13 telas, conferidos em claro e escuro. Falta o CV |
 | **D. Regras fixas** | Scripts de pretensão, fila, expiração, regra de silêncio, duplicidade e resumo | Núcleo testado |
-| **E. Acesso a fontes** | Contrato, driver Claude in Chrome, playbook do LinkedIn, depois as demais fontes e o diagnóstico | Captura funcionando |
+| **E. Acesso a fontes** | Contrato, driver Claude in Chrome, playbook do LinkedIn, depois as demais fontes e o diagnóstico. O acesso por subagente, o JavaScript na página e a leitura das fontes já funcionam nas skills atuais, então a etapa é de adaptação ao contrato | Captura funcionando |
 | **F. Skills e agentes** | As cinco skills e os dois agentes, com um procedimento por fluxo, de 0 a 6 | Jornada completa |
 | **G. Empacotamento** | README, pré-requisitos, aviso sobre termos das fontes, `atualizar` e gancho de início | Pronto para compartilhar |
 | **H. Teste de ponta a ponta** | Dados fictícios e depois o autor como primeiro usuário | Ajustes finais |

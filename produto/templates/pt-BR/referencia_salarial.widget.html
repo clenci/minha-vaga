@@ -1,0 +1,19 @@
+<h2 class="sr-only">Referência salarial por cargo, em escala comum, com fonte, amostra e data.</h2>
+{{> estilo}}
+<div class="mv">
+<h3>{{titulo}}</h3>
+<div class="mv-sub">{{subtitulo}}</div>
+<div class="mv-c" style="margin-top:0">
+{{#cargos}}
+<div class="mv-ln">
+<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>{{cargo}} · {{local}}</span><span>{{minimo_rotulo}} a {{maximo_rotulo}}</span></div>
+<div class="mv-bar"><div class="mv-bf" style="left:{{inicio}}%;width:{{largura}}%"></div></div>
+<div class="mv-sec">{{fonte}} · {{amostra | plural "relato" "relatos"}} · {{consultada_em | data}}</div>
+</div>
+{{/cargos}}
+<div class="mv-sec" style="display:flex;justify-content:space-between;margin-top:4px"><span>{{escala.minimo_rotulo}}</span><span>{{escala.maximo_rotulo}}</span></div>
+</div>
+{{#observacao}}
+<div class="mv-sec" style="margin-top:8px">{{.}}</div>
+{{/observacao}}
+</div>

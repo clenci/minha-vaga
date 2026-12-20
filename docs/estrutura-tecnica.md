@@ -74,6 +74,7 @@ minha-vaga/
   },
   "driver": "claude-in-chrome",
   "fontes_ativas": ["linkedin", "gupy", "catho", "indeed"],
+  "telas": "auto",
   "onboarding": {"etapa": 1, "concluido_em": null}
 }
 ```
@@ -91,6 +92,7 @@ minha-vaga/
 | `pretensao.alvo_mensal` | número ou `null` | 0.3 | Usado quando `escopo_alvo` é `geral` |
 | `driver` | texto | — | Nome do arquivo em `produto/drivers/` |
 | `fontes_ativas` | lista | 1.1 | Nomes das pastas em `produto/fontes/`. Pode ficar vazia, inclusive sem o LinkedIn |
+| `telas` | `auto` ou `texto` | ajustes | `auto` usa o widget quando o cliente tem a ferramenta e o texto quando não tem. `texto` força o texto |
 | `onboarding` | objeto | 0.7 | `etapa` (de 1 a 6, a próxima a fazer) e `concluido_em`. Base da retomada do onboarding |
 
 Os prazos da regra de silêncio (aviso aos 14 dias e encerramento com cerca de 45) são constantes do produto, e não configuração, porque o processo é fixo.
@@ -372,7 +374,7 @@ A `minha-vaga` tem um `SKILL.md` curto, com a descrição que lista as situaçõ
 ### 7.4 Segurança das skills
 
 - **Nenhuma skill leva `disable-model-invocation`,** porque o disparo por frase natural é desejado. A proteção fica dentro dos procedimentos: toda ação que apaga, encerra ou muda estado pede confirmação, e nada externo é feito sem o usuário (S.1).
-- **As quatro especialistas não podem ser digitadas** pelo usuário (verificar o campo exato, seção 9).
+- **As quatro especialistas não podem ser digitadas** pelo usuário (verificar o campo exato, seção 10).
 - **As skills sem navegador levam `disallowed-tools` das ferramentas do navegador.** Quem navega é o agente leitor, chamado só pela `minha-vaga-fontes`.
 - **Campos desconhecidos no cabeçalho são ignorados em silêncio,** então um teste automático confere os nomes dos campos de cada skill e agente.
 
@@ -398,12 +400,34 @@ A restrição de ferramentas vale para o agente. Ela não impede a sessão princ
 - o gancho de início de sessão, que **injeta o resumo no contexto do Claude**, mas não o mostra ao usuário (ver o plano técnico);
 - o gancho que bloqueia `git commit` quando há arquivo de `dados/` na área de preparação, como segunda camada. O bloqueio só alcança commits feitos pelo Claude, e a proteção real continua sendo o `.gitignore`.
 
-## 8. Validação e testes
+## 8. Templates e renderização
+
+Tudo o que o usuário lê sai de um template. As telas estão em [interface](interface.md).
+
+- **Arquivos por tela:** `produto/templates/<idioma>/<tela>.widget.html` e `<tela>.texto.md`, mais os componentes compartilhados em `produto/templates/<idioma>/componentes/` (`estilo`, `selo`, `metrica`, `aviso`, `linha` e `regua`). Outros idiomas entram como pastas irmãs.
+- **Motor próprio,** `produto/scripts/motor.py`, só com a biblioteca padrão e sem lógica de programação:
+  - `{{campo}}` com escape de HTML no widget e sem escape no texto; campo ausente nos dados é erro;
+  - `{{#nome}}...{{/nome}}` repete para lista e mostra uma vez para valor presente, o que implementa "campo sem conteúdo some". `{{^nome}}` mostra só quando vazio;
+  - `{{campo | filtro "arg"}}` aplica um filtro de formatação;
+  - `{{> componente a=b}}` inclui um componente, com argumentos.
+- **Telas com template:** `retomada`, `lote`, `fontes`, `referencia_salarial`, `alvos`, `onboarding`, `fatos` (rascunho), `ficha_cv`, `pretensao`, `pronto`, `candidaturas`, `confirmacao` (decisão, envio, resposta e correção) e `estado` (vazios e erros, um por vez). As posições da régua e das barras são percentuais calculados pelo script de domínio.
+- **Formatação por idioma,** `produto/scripts/formatar.py`: `data`, `data_hora`, `dinheiro`, `plural` e `ha_dias`. Acrescentar um idioma é acrescentar uma função.
+- **Dados de cada tela,** em `produto/schemas/telas/<tela>.json`, validados antes de renderizar. Os scripts de domínio montam esse JSON a partir de `dados/`, e o Claude nunca monta HTML. Convenções:
+  - datas em ISO e números crus, formatados pelos filtros;
+  - rótulos de exibição já prontos (como `nota_rotulo`);
+  - `papel` é um destes: `ok`, `atencao`, `processo`, `erro` ou `neutro`, e vira a cor do selo ou do aviso;
+  - bloco com título ("O que encaixa", "Candidaturas abertas") é um objeto com `itens` ou `linhas`, e fica ausente quando vazio.
+- **Renderizador,** `python produto/scripts/renderizar.py <tela> --formato widget|texto --dados <arquivo>`: a saída é a própria tela, que o Claude entrega sem alterar. É a exceção à convenção de saída em JSON. Erros saem em JSON, em `stderr`, com código 1.
+- **Formato escolhido:** `config.telas` (`auto` ou `texto`). Em `auto`, o Claude usa o widget quando a ferramenta existe e o texto quando não existe. A pessoa muda o ajuste pelo argumento `ajustes`.
+- **Galeria de conferência,** `python produto/scripts/galeria.py`: gera `dados/galeria.html` com todas as telas das amostras, em tema claro e escuro lado a lado, mais a versão em texto. As variáveis de cor do cliente são simuladas só nessa página.
+- **Testes,** `python -m unittest discover -s produto/testes`: o motor, o validador e as telas (saída igual ao arquivo esperado, mesmos fatos em widget e texto, HTML bem formado, título oculto de acessibilidade e nenhuma cor escrita direto). Depois de mudar um template, `ATUALIZAR=1` regrava os arquivos esperados, que devem ser revistos.
+
+## 9. Validação e testes
 
 - **Validador mínimo próprio,** só com a biblioteca padrão: tipos, campos obrigatórios, listas de valores permitidos e limites numéricos. Todo JSON é validado antes de ser gravado.
 - **Testes:** extratores contra as páginas de amostra; templates renderizados contra versões esperadas; estados e transições; teste de playbook contra a lista de proibidos; teste dos cabeçalhos das skills e dos agentes; teste que recusa cor escrita direto nos templates (só variáveis do tema).
 
-## 9. A verificar na implementação
+## 10. A verificar na implementação
 
 - A sintaxe exata da regra de permissão para rodar scripts Python.
 - O formato completo do gancho de início de sessão.
@@ -413,7 +437,7 @@ A restrição de ferramentas vale para o agente. Ela não impede a sessão princ
 - Se o disparo de uma skill por outra, por instrução no procedimento, se comporta de forma estável.
 - Quais fontes atendem `consultar_referencia_salarial` na prática.
 
-## 10. Decisões
+## 11. Decisões
 
 ### Etapa A
 
@@ -441,3 +465,5 @@ A restrição de ferramentas vale para o agente. Ela não impede a sessão princ
 | Correção | Evento `correcao` no log, que restaura o estado anterior sem apagar histórico |
 | Onboarding | Seis etapas, com a etapa atual em `config.onboarding` |
 | Cores | Só variáveis do tema nos templates, com teste automático |
+| Motor de templates | Próprio, sem lógica, só com a biblioteca padrão. Jinja seria dependência externa |
+| Formato das telas | `config.telas`: `auto` ou `texto` |

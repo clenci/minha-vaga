@@ -1,0 +1,182 @@
+{
+  "type": "object",
+  "required": [
+    "titulo",
+    "subtitulo",
+    "origem",
+    "experiencias"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "titulo": {
+      "type": "string"
+    },
+    "subtitulo": {
+      "type": "string"
+    },
+    "origem": {
+      "$ref": "#/definicoes/selo"
+    },
+    "aviso": {
+      "$ref": "#/definicoes/aviso"
+    },
+    "pessoa": {
+      "$ref": "#/definicoes/linhas"
+    },
+    "experiencias": {
+      "type": "object",
+      "required": [
+        "rotulo",
+        "itens"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rotulo": {
+          "type": "string"
+        },
+        "itens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "numero",
+              "cargo",
+              "empresa",
+              "periodo",
+              "resumo"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "numero": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "cargo": {
+                "type": "string"
+              },
+              "empresa": {
+                "type": "string"
+              },
+              "periodo": {
+                "type": "string"
+              },
+              "periodo_papel": {
+                "$ref": "#/definicoes/papel"
+              },
+              "resumo": {
+                "type": "string"
+              },
+              "alerta": {
+                "type": "string"
+              },
+              "resultados": {
+                "type": "object",
+                "required": [
+                  "itens"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "itens": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "outros": {
+      "$ref": "#/definicoes/linhas"
+    }
+  },
+  "definicoes": {
+    "papel": {
+      "enum": [
+        "ok",
+        "atencao",
+        "processo",
+        "erro",
+        "neutro"
+      ]
+    },
+    "selo": {
+      "type": "object",
+      "required": [
+        "rotulo",
+        "papel"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rotulo": {
+          "type": "string"
+        },
+        "papel": {
+          "$ref": "#/definicoes/papel"
+        }
+      }
+    },
+    "linha": {
+      "type": "object",
+      "required": [
+        "rotulo",
+        "valor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rotulo": {
+          "type": "string"
+        },
+        "valor": {
+          "type": "string"
+        }
+      }
+    },
+    "linhas": {
+      "type": "object",
+      "required": [
+        "linhas"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "linhas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definicoes/linha"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "aviso": {
+      "type": "object",
+      "required": [
+        "titulo",
+        "papel"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "titulo": {
+          "type": "string"
+        },
+        "papel": {
+          "$ref": "#/definicoes/papel"
+        },
+        "linhas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rodape": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

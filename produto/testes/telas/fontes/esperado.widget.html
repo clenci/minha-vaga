@@ -1,0 +1,78 @@
+<h2 class="sr-only">Catálogo de fontes de vagas, com grupo, situação, login exigido e estado do último teste.</h2>
+<style>
+.mv{padding:.25rem 0;font-size:13px}
+.mv h3{font-size:18px;font-weight:500;margin:0 0 4px}
+.mv-sub{color:var(--text-secondary);margin:0 0 12px}
+.mv-l{font-size:12px;color:var(--text-secondary);margin:12px 0 4px}
+.mv-c{background:var(--surface-2);border:.5px solid var(--border);border-radius:12px;padding:.875rem 1.25rem;margin-top:12px}
+.mv-s{display:inline-block;font-size:12px;font-weight:500;padding:2px 8px;border-radius:var(--radius);white-space:nowrap}
+.mv-ok{background:var(--bg-success);color:var(--text-success)}
+.mv-atencao{background:var(--bg-warning);color:var(--text-warning)}
+.mv-processo{background:var(--bg-accent);color:var(--text-accent)}
+.mv-erro{background:var(--bg-danger);color:var(--text-danger)}
+.mv-neutro{background:var(--bg-neutral);color:var(--text-secondary)}
+.mv-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.mv-m{background:var(--bg-neutral);border-radius:var(--radius);padding:.75rem 1rem}
+.mv-k,.mv-sec{color:var(--text-secondary)}
+.mv-v{font-size:22px;font-weight:500}
+.mv-dest{color:var(--text-warning)}
+.mv-av{border-radius:12px;padding:.75rem 1.25rem;margin-top:12px}
+.mv-avt{font-weight:500;margin-bottom:2px}
+.mv-t{width:100%;border-collapse:collapse}
+.mv-t th{font-weight:400;font-size:12px;color:var(--text-secondary);text-align:left;padding:6px 8px 6px 0}
+.mv-t td{padding:8px 8px 8px 0;border-top:.5px solid var(--border);vertical-align:middle}
+.mv-ul{margin:0;padding-left:18px}
+.mv-r{display:grid;grid-template-columns:110px 1fr;gap:8px;padding:6px 0}
+.mv-r+.mv-r,.mv-ln+.mv-ln{border-top:.5px solid var(--border)}
+.mv-ln{padding:8px 0}
+.mv-de{color:var(--text-secondary);text-decoration:line-through}
+.mv-bar{position:relative;height:8px;background:var(--bg-neutral);border-radius:4px;margin:6px 0}
+.mv-bf{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--fill-accent)}
+.mv-reg{position:relative;height:6px;background:var(--bg-neutral);border-radius:3px;margin:34px 0}
+.mv-faixa{position:absolute;top:-3px;height:12px;border-radius:3px;border:1px solid var(--border-strong)}
+.mv-mk{position:absolute;top:-5px;width:2px;height:16px;background:var(--fill-accent)}
+.mv-ml{position:absolute;top:-26px;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:var(--text-secondary)}
+.mv-md{color:var(--text-accent)}
+.mv-mn,.mv-mx{position:absolute;top:16px;font-size:12px;color:var(--text-secondary);white-space:nowrap}
+.mv-mn{left:0}.mv-mx{right:0}
+.mv-et{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.mv-e{border-top:3px solid var(--border-strong);padding-top:6px;font-size:12px;color:var(--text-secondary)}
+.mv-e b{display:block;font-weight:500;font-size:13px;color:var(--text-primary)}
+.mv-e-feita{border-top-color:var(--text-success)}
+.mv-e-atual{border-top-color:var(--fill-accent)}
+.mv-op{border:.5px solid var(--border);border-radius:var(--radius);padding:.625rem .875rem;margin-top:8px}
+.mv-op b{display:block;font-weight:500;font-size:14px}
+.mv-op .mv-s{margin:4px 6px 0 0}
+</style>
+
+<div class="mv">
+<h3>Fontes de vagas</h3>
+<div class="mv-sub">4 ativas de 12 · testadas em 20/12 às 15:10</div>
+<div class="mv-c" style="margin-top:0">
+<table class="mv-t">
+<tr><th>Fonte</th><th>Situação</th><th>Exige login</th><th>Estado do teste</th></tr>
+<tr><td colspan="4" class="mv-sec" style="padding-top:12px">Primária</td></tr>
+<tr><td>LinkedIn</td><td><span class="mv-s mv-ok">Ativa</span></td><td>Sim</td><td><span class="mv-s mv-ok">Ok</span></td></tr>
+<tr><td colspan="4" class="mv-sec" style="padding-top:12px">Sugeridas</td></tr>
+<tr><td>Gupy</td><td><span class="mv-s mv-ok">Ativa</span></td><td>Não</td><td><span class="mv-s mv-ok">Ok</span></td></tr>
+<tr><td>Catho</td><td><span class="mv-s mv-ok">Ativa</span></td><td>Sim</td><td><span class="mv-s mv-atencao">Login necessário</span></td></tr>
+<tr><td>Indeed</td><td><span class="mv-s mv-ok">Ativa</span></td><td>Não</td><td><span class="mv-s mv-atencao">Verificação pedida</span></td></tr>
+<tr><td colspan="4" class="mv-sec" style="padding-top:12px">Disponíveis</td></tr>
+<tr><td>Michael Page</td><td><span class="mv-s mv-neutro">Inativa</span></td><td>Não</td><td><span class="mv-s mv-neutro">Não testada</span></td></tr>
+<tr><td>Jobgether</td><td><span class="mv-s mv-neutro">Inativa</span></td><td>Sim</td><td><span class="mv-s mv-neutro">Não testada</span></td></tr>
+<tr><td>Glassdoor</td><td><span class="mv-s mv-neutro">Inativa</span></td><td>Não</td><td><span class="mv-s mv-neutro">Não testada</span></td></tr>
+<tr><td>InfoJobs</td><td><span class="mv-s mv-neutro">Inativa</span></td><td>Não</td><td><span class="mv-s mv-neutro">Não testada</span></td></tr>
+<tr><td>Vagas.com</td><td><span class="mv-s mv-neutro">Inativa</span></td><td>Não</td><td><span class="mv-s mv-neutro">Não testada</span></td></tr>
+<tr><td>Thoughtworks</td><td><span class="mv-s mv-neutro">Inativa</span></td><td>Não</td><td><span class="mv-s mv-neutro">Não testada</span></td></tr>
+<tr><td>EY</td><td><span class="mv-s mv-neutro">Inativa</span></td><td>Não</td><td><span class="mv-s mv-neutro">Não testada</span></td></tr>
+<tr><td>PwC</td><td><span class="mv-s mv-neutro">Inativa</span></td><td>Não</td><td><span class="mv-s mv-neutro">Não testada</span></td></tr>
+</table>
+</div>
+<div class="mv-av mv-atencao">
+<div class="mv-avt">2 fontes precisam de você</div>
+<div>Catho: abra o Catho no Chrome e entre na sua conta.</div>
+<div>Indeed: abra o Indeed no Chrome e resolva a verificação.</div>
+<div class="mv-sec" style="margin-top:4px">Depois, diga &quot;testar as fontes&quot; de novo. O produto não faz login nem resolve verificações. As outras fontes seguem funcionando.</div>
+</div>
+
+</div>

@@ -1,0 +1,100 @@
+{
+  "titulo": "Lote 1 de 3 · 4 vagas",
+  "quadro": [
+    {"numero": 1, "titulo": "Head de Engenharia", "empresa": "Empresa A", "alvo": "Liderança de engenharia", "nota_rotulo": "Nota 5", "nota_papel": "ok"},
+    {"numero": 2, "titulo": "Gerente de Plataforma", "empresa": "Empresa B", "alvo": "Liderança de engenharia", "nota_rotulo": "Nota 4", "nota_papel": "ok"},
+    {"numero": 3, "titulo": "Arquiteto Principal", "empresa": "Empresa C", "alvo": "Arquitetura", "nota_rotulo": "Nota 3", "nota_papel": "atencao"},
+    {"numero": 4, "titulo": "Líder de Dados", "empresa": "Empresa D", "alvo": "Liderança de engenharia", "nota_rotulo": "Nota 2", "nota_papel": "erro"}
+  ],
+  "vagas": [
+    {
+      "numero": 1,
+      "titulo": "Head de Engenharia",
+      "empresa": "Empresa A",
+      "alvo": "Liderança de engenharia",
+      "nota_rotulo": "Nota 5",
+      "nota_papel": "ok",
+      "fonte": "LinkedIn",
+      "publicada": "2026-12-18",
+      "candidaturas_na_fonte": 32,
+      "resumo": "Liderar seis times de engenharia de uma plataforma de pagamentos em expansão.",
+      "fatores": [
+        {"rotulo": "Modalidade", "valor": "Híbrido, 2 dias"},
+        {"rotulo": "Nível", "valor": "Compatível"},
+        {"rotulo": "Encaixe", "valor": "Alto"}
+      ],
+      "encaixa": {"itens": [
+        "Liderança de times grandes, como no seu registro.",
+        "Termos do seu alvo presentes: plataforma e modernização.",
+        "Porte grande, o que você prefere."
+      ]},
+      "lacunas": {"itens": [
+        {"vaga_pede": "experiência em pagamentos instantâneos", "seu_registro": "crédito e meios de pagamento, sem pagamentos instantâneos"}
+      ]},
+      "leitura": "Vale candidatar. O escopo bate com o seu alvo, e a lacuna é de domínio, não de capacidade.",
+      "url": "https://www.linkedin.com/jobs/view/4482151173"
+    },
+    {
+      "numero": 2,
+      "titulo": "Gerente de Plataforma",
+      "empresa": "Empresa B",
+      "alvo": "Liderança de engenharia",
+      "nota_rotulo": "Nota 4",
+      "nota_papel": "ok",
+      "fonte": "Gupy",
+      "publicada": "2026-12-15",
+      "resumo": "Gerenciar a plataforma interna de desenvolvimento de uma empresa de varejo.",
+      "fatores": [
+        {"rotulo": "Modalidade", "valor": "Remoto"},
+        {"rotulo": "Nível", "valor": "Compatível"},
+        {"rotulo": "Salário", "valor": "R$ 30 mil a R$ 38 mil"},
+        {"rotulo": "Encaixe", "valor": "Médio"}
+      ],
+      "encaixa": {"itens": ["Modalidade remota, como você prefere."]},
+      "atencao": {"itens": ["A descrição não cita o tamanho do time."]},
+      "leitura": "Boa opção, com escopo um pouco menor que o do seu último cargo.",
+      "url": "https://portal.gupy.io/vagas/2231"
+    },
+    {
+      "numero": 3,
+      "titulo": "Arquiteto Principal",
+      "empresa": "Empresa C",
+      "alvo": "Arquitetura",
+      "nota_rotulo": "Nota 3",
+      "nota_papel": "atencao",
+      "fonte": "Catho",
+      "resumo": "Definir a arquitetura de referência de um banco digital.",
+      "fatores": [
+        {"rotulo": "Modalidade", "valor": "Presencial, Campinas"},
+        {"rotulo": "Nível", "valor": "Compatível"},
+        {"rotulo": "Encaixe", "valor": "Médio"}
+      ],
+      "lacunas": {"itens": [
+        {"vaga_pede": "certificação AWS", "seu_registro": "sem certificação"},
+        {"vaga_pede": "5 anos com arquitetura orientada a eventos", "seu_registro": "3 anos"}
+      ]},
+      "atencao": {"itens": ["Presencial em Campinas, fora dos seus formatos."]},
+      "leitura": "Só vale se o presencial não for impeditivo.",
+      "url": "https://www.catho.com.br/vagas/arquiteto-principal/9981"
+    },
+    {
+      "numero": 4,
+      "titulo": "Líder de Dados",
+      "empresa": "Empresa D",
+      "alvo": "Liderança de engenharia",
+      "nota_rotulo": "Nota 2",
+      "nota_papel": "erro",
+      "fonte": "Indeed",
+      "publicada": "2026-12-10",
+      "candidaturas_na_fonte": 1,
+      "resumo": "Liderar um time pequeno de engenharia de dados em uma consultoria.",
+      "fatores": [
+        {"rotulo": "Modalidade", "valor": "Remoto"},
+        {"rotulo": "Nível", "valor": "Abaixo do seu"},
+        {"rotulo": "Encaixe", "valor": "Baixo"}
+      ],
+      "atencao": {"itens": ["O escopo é de coordenação de um time de 4 pessoas."]},
+      "url": "https://br.indeed.com/viewjob?jk=ab12cd34"
+    }
+  ]
+}

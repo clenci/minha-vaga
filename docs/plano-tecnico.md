@@ -186,7 +186,7 @@ Dois agentes isolados: `leitor-de-fonte` (único com o navegador) e `avaliador-d
 | Etapa | O que acontece | Resultado |
 |---|---|---|
 | **A. Estrutura técnica** (concluída) | Pastas, convenções, configuração, contratos de dados e contrato de fontes | [Estrutura técnica](estrutura-tecnica.md) |
-| **B. Interface visual** (em andamento) | Refinar com o usuário cada tela (detalhes abaixo) | [Interface](interface.md): catálogo de telas aprovado |
+| **B. Interface visual** (concluída) | Refinar com o usuário cada tela (detalhes abaixo) | [Interface](interface.md): catálogo de telas aprovado. A conferência no modo escuro fica para a etapa C |
 | **C. Templates e renderização** | Versões finais em widget e texto, e os scripts que as montam | Templates validados |
 | **D. Regras fixas** | Scripts de pretensão, fila, expiração, regra de silêncio, duplicidade e resumo | Núcleo testado |
 | **E. Acesso a fontes** | Contrato, driver Claude in Chrome, playbook do LinkedIn, depois as demais fontes e o diagnóstico | Captura funcionando |
@@ -205,7 +205,7 @@ Vem depois da A porque os widgets dependem dos contratos de dados, e antes da C 
 - a biblioteca de componentes compartilhados (cartão, selo, tabela, régua);
 - o desenho da escolha de fontes, dado o limite de opções das perguntas (resolvido: três perguntas de quatro opções).
 
-O andamento, com as telas já aprovadas e as que faltam, está em [interface](interface.md).
+O resultado, com todas as telas aprovadas, está em [interface](interface.md).
 
 ## 13. A verificar antes de implementar
 

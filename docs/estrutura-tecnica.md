@@ -73,7 +73,8 @@ minha-vaga/
     "alvo_mensal": null
   },
   "driver": "claude-in-chrome",
-  "fontes_ativas": ["linkedin", "gupy", "catho", "indeed"]
+  "fontes_ativas": ["linkedin", "gupy", "catho", "indeed"],
+  "onboarding": {"etapa": 1, "concluido_em": null}
 }
 ```
 
@@ -90,6 +91,7 @@ minha-vaga/
 | `pretensao.alvo_mensal` | número ou `null` | 0.3 | Usado quando `escopo_alvo` é `geral` |
 | `driver` | texto | — | Nome do arquivo em `produto/drivers/` |
 | `fontes_ativas` | lista | 1.1 | Nomes das pastas em `produto/fontes/`. Pode ficar vazia, inclusive sem o LinkedIn |
+| `onboarding` | objeto | 0.7 | `etapa` (de 1 a 6, a próxima a fazer) e `concluido_em`. Base da retomada do onboarding |
 
 Os prazos da regra de silêncio (aviso aos 14 dias e encerramento com cerca de 45) são constantes do produto, e não configuração, porque o processo é fixo.
 
@@ -185,9 +187,9 @@ Campo vazio é omitido na tela. O fator `salario` não existe quando a vaga não
 | `alvo` | texto | |
 | `enviada_em` | data | |
 | `cv_enviado` | texto | Caminho do PDF congelado |
-| `pretensao_informada` | objeto ou `null` | `regime` e `valor` |
+| `pretensao_informada` | objeto ou `null` | `regime` e `valor`, decididos no passo 4.4. `null` quando a pessoa escolheu não informar |
 | `estado` | `aberta`, `avancou`, `recusada` ou `sem_retorno` | |
-| `respostas` | lista | `data`, `tipo` (`negativa` ou `avanco`) e `nota` |
+| `respostas` | lista | `data`, `tipo` (`negativa` ou `avanco`) e `nota` (texto livre, que também guarda o próximo passo, como a data de uma entrevista) |
 | `encerrada_em`, `motivo_encerramento` | data e texto, ou `null` | |
 
 `ajuste.json` (o ajuste leve da fase 4): `palavras_chave`, `resumo` e `alteracoes` (lista de `campo`, `de` e `para`), para mostrar o que mudou. Junto fica `cv-enviado.pdf`, que nunca é alterado depois do envio.
@@ -202,7 +204,7 @@ Resultado do último teste de cada fonte, para a tela de fontes: por fonte, `est
 
 ### 4.8 Evento: `dados/eventos.jsonl`
 
-Uma linha por mudança de estado: `ts`, `tipo`, `id`, `de`, `para`, `detalhe`. Tipos: `busca`, `captura`, `filtro`, `leitura`, `avaliacao`, `decisao`, `expiracao`, `preparo`, `envio`, `resposta`, `encerramento` e `config`. É a base da salvaguarda S.2 e do resumo de retomada.
+Uma linha por mudança de estado: `ts`, `tipo`, `id`, `de`, `para`, `detalhe`. Tipos: `busca`, `captura`, `filtro`, `leitura`, `avaliacao`, `decisao`, `expiracao`, `preparo`, `envio`, `resposta`, `encerramento`, `correcao` e `config`. É a base da salvaguarda S.2 e do resumo de retomada. O evento `correcao` guarda o `de` e o `para` da correção e restaura o estado anterior da última mudança, sem apagar nenhum evento.
 
 ## 5. Estados e transições
 
@@ -214,7 +216,7 @@ Uma linha por mudança de estado: `ts`, `tipo`, `id`, `de`, `para`, `detalhe`. T
 | `filtrada` | Barrada por restrição ou preferência, guardada só para a memória do que já foi visto | (fim) |
 | `avaliada` | Na fila de decisão | `candidatar`, `descartada`, `expirada` |
 | `candidatar` | Decidida, CV a preparar | `preparada` |
-| `preparada` | CV e pretensão prontos | `enviada` |
+| `preparada` | CV aprovado e pretensão decidida (ou "não informar") | `enviada` |
 | `descartada` | Saiu da fila, com motivo | (fim) |
 | `expirada` | Passou do prazo de `expiracao_dias` sem decisão | (fim) |
 | `enviada` | A partir daqui a vida passa para a candidatura | — |
@@ -228,7 +230,7 @@ Uma linha por mudança de estado: `ts`, `tipo`, `id`, `de`, `para`, `detalhe`. T
 | `recusada` | Resposta negativa | (fim) |
 | `sem_retorno` | Encerrada por silêncio, com cerca de 45 dias | (fim) |
 
-**Regras:** nenhuma vaga muda de estado fora dessas transições. Todo script que muda estado grava o evento correspondente. A memória do que já foi visto (1.4) considera todos os estados, inclusive `filtrada`.
+**Regras:** nenhuma vaga muda de estado fora dessas transições, exceto pelo evento de correção (S.4), que só desfaz a última mudança. Todo script que muda estado grava o evento correspondente. A memória do que já foi visto (1.4) considera todos os estados, inclusive `filtrada`.
 
 ## 6. Contrato de fontes
 
@@ -399,7 +401,7 @@ A restrição de ferramentas vale para o agente. Ela não impede a sessão princ
 ## 8. Validação e testes
 
 - **Validador mínimo próprio,** só com a biblioteca padrão: tipos, campos obrigatórios, listas de valores permitidos e limites numéricos. Todo JSON é validado antes de ser gravado.
-- **Testes:** extratores contra as páginas de amostra; templates renderizados contra versões esperadas; estados e transições; teste de playbook contra a lista de proibidos; teste dos cabeçalhos das skills e dos agentes.
+- **Testes:** extratores contra as páginas de amostra; templates renderizados contra versões esperadas; estados e transições; teste de playbook contra a lista de proibidos; teste dos cabeçalhos das skills e dos agentes; teste que recusa cor escrita direto nos templates (só variáveis do tema).
 
 ## 9. A verificar na implementação
 
@@ -435,3 +437,7 @@ A restrição de ferramentas vale para o agente. Ela não impede a sessão princ
 | Salário da vaga | Fator omitido quando a vaga não informa |
 | Skills | Cinco skills por domínio e dois agentes. Só a `minha-vaga` é digitável, e as demais respondem a frases |
 | Descarte | Quatro motivos fixos mais nota livre |
+| Pretensão | Passo próprio depois do CV aprovado. `pretensao_informada` pode ficar `null` |
+| Correção | Evento `correcao` no log, que restaura o estado anterior sem apagar histórico |
+| Onboarding | Seis etapas, com a etapa atual em `config.onboarding` |
+| Cores | Só variáveis do tema nos templates, com teste automático |

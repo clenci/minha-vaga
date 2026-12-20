@@ -91,7 +91,7 @@ Nada fora desta lista entra na primeira versão.
 - **0.4 Fatos da carreira.** Três origens possíveis: o perfil do LinkedIn, um arquivo de CV importado (PDF e TXT, e DOCX quando o ambiente do usuário souber ler) ou preenchimento à mão. O produto monta um rascunho enxuto (cargos, períodos, resultados), e a pessoa ajusta o que estiver errado ou faltando. Esse ajuste é a confirmação.
 - **0.5 CV base por alvo.** Montado a partir dos fatos confirmados, revisado e aprovado pela pessoa, com PDF gerado.
 - **0.6 Edição de alvos e fatos.** Alterar o que foi definido, a qualquer momento.
-- **0.7 Onboarding guiado.** Parte do LinkedIn, de um arquivo ou do preenchimento manual, propõe um rascunho de alvos, fatos e CV base, e a pessoa só corrige. A conversa existe apenas para o que as origens não trazem: formatos, regimes, pretensão, prazo de expiração e idioma.
+- **0.7 Onboarding guiado,** em seis etapas: sobre você (idioma e fatos), o que procura (alvos), quanto espera (referência, piso e alvo salarial), seu CV, como busca (prazos e fontes) e confirmação. Parte do LinkedIn, de um arquivo ou do preenchimento manual, propõe um rascunho de fatos e de alvos, e a pessoa só corrige. A conversa existe apenas para o que as origens não trazem. A pessoa pode parar a qualquer momento e continuar de onde parou.
 - **0.8 Idioma.** O padrão é português (pt-BR). A pessoa pode escolher outro idioma, uma vez, e a escolha vale para o produto e para o CV.
 - **0.9 Prazo de expiração.** Pergunta explícita: quantos dias uma vaga parada na fila leva para ser considerada expirada. Sugestão: 45 dias.
 - **0.10 Período de publicação.** Configuração global: a busca considera vagas publicadas nos últimos N dias. Sugestão: 30 dias.
@@ -125,20 +125,20 @@ Nada fora desta lista entra na primeira versão.
 - **4.1 Seleção do CV do alvo** da vaga.
 - **4.2 Ajuste leve por vaga.** Palavras-chave e ênfase do resumo, sempre dentro dos fatos já confirmados, com o que mudou à vista.
 - **4.3 Aprovação e PDF final,** só depois do "ok" da pessoa.
-- **4.4 Pretensão sugerida da vaga,** mostrada à parte, em CLT e PJ, numa régua com o piso, o alvo salarial e a referência de mercado. É o alvo salarial do alvo (ou o geral), e **nunca entra no CV**.
+- **4.4 Pretensão,** em passo próprio, depois da aprovação do CV e do PDF, logo antes de ficar tudo pronto. O produto sugere o alvo salarial do alvo (ou o geral), em CLT e PJ, numa régua com o piso e a referência de mercado, e a pessoa decide: usar um dos valores sugeridos, digitar outro valor e regime, ou não informar. Abaixo do piso, o produto avisa uma vez. **Nunca entra no CV**.
 
 ### Fase 5: Candidatar-se
 
 - **5.1 Link da vaga original,** para a pessoa se candidatar por conta própria.
 - **5.2 Marcar como enviada,** com a data.
 - **5.3 Guardar o CV exatamente como foi enviado,** sem alteração posterior.
-- **5.4 Registrar a pretensão informada** (regime e valor).
+- **5.4 Registrar a pretensão informada** (regime e valor), decidida em 4.4. No registro do envio, o produto só confirma se a pessoa informou o valor combinado. Fica vazia quando ela escolheu não informar.
 
 ### Fase 6: Acompanhar
 
 - **6.1 Painel de candidaturas abertas,** com dias desde o envio.
-- **6.2 Registro de resposta:** resposta negativa, avanço no processo ou sem retorno.
-- **6.3 Regra de silêncio, fixa.** Aviso aos 14 dias sem retorno e encerramento com cerca de 45 dias.
+- **6.2 Registro de resposta:** resposta negativa ou avanço no processo, com data e nota livre (por exemplo, a data de uma entrevista).
+- **6.3 Regra de silêncio, fixa.** Aviso aos 14 dias sem retorno e sugestão de encerrar com cerca de 45 dias, que pede a confirmação da pessoa.
 - **6.4 Encerramento.** "Sem retorno" ou recusa, sempre com data e motivo.
 
 ### Retomar
@@ -157,6 +157,7 @@ Nada fora desta lista entra na primeira versão.
 - **S.1** O produto nunca se candidata, escreve a recrutador, faz login nem preenche formulário pela pessoa.
 - **S.2** Toda mudança de estado é registrada na hora.
 - **S.3** O CV base é aprovado pela pessoa na fase 0. O ajuste por vaga só reordena e enfatiza o que já existe, e nunca acrescenta fato.
+- **S.4** A pessoa pode corrigir o último registro de uma vaga ou candidatura. A correção é um evento a mais no log, que restaura o estado anterior sem apagar o histórico.
 
 ## 8. Pretensão salarial
 
@@ -227,3 +228,8 @@ Nada disto entra na primeira versão nem está planejado:
 | Captura de vagas | Automática no LinkedIn e em mais fontes; entrada manual só como exceção |
 | Fontes | Catálogo de 12 sempre visível. Padrão: LinkedIn primária; Gupy, Catho e Indeed sugeridas. O LinkedIn pode ser desativado |
 | Lote de vagas | 4 vagas, com quadro-resumo |
+| Pretensão | Passo próprio depois do CV aprovado. A pessoa decide o valor e o regime, ou escolhe não informar |
+| Encerramento por silêncio | Sugerido aos 45 dias, e sempre confirmado pela pessoa |
+| Correção de registro | Incluída: evento de correção que restaura o estado anterior |
+| Onboarding | Seis etapas, com retomada de onde parou |
+| Erro nos dados | Dado derivado pode ser refeito pelo produto. Dado que só a pessoa fornece, ela corrige |

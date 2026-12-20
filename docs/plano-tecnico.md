@@ -5,7 +5,7 @@ Decisões técnicas e etapas de construção da primeira versão. Parte do [plan
 ## 1. Diretrizes de partida
 
 1. **Pouca variação na apresentação.** A maioria do que o usuário lê sai de templates, para variar o mínimo possível.
-2. **Sistema todo baseado em skills, commands, templates e scripts.** Sem servidor, sem aplicativo à parte.
+2. **Sistema todo baseado em skills, templates e scripts.** Os comandos são skills: o nome da pasta da skill vira o comando. Sem servidor, sem aplicativo à parte.
 3. **Instalação por clone.** O usuário clona o repositório e começa a usar, sem instalar marketplace nem plugin.
 4. **Acesso às fontes por um único mecanismo, o Claude in Chrome, centralizado e trocável.** Se ele parar de funcionar ou for substituído, a troca deve ser fácil.
 5. **Aproveitar os recursos do Claude Code e do cliente** para uma boa experiência.
@@ -22,7 +22,8 @@ O Claude Code lê `CLAUDE.md`, `.claude/skills`, `.claude/commands`, `.claude/ag
 
 **Pré-requisitos que o clone não traz** (o README deve listá-los):
 - Claude Code;
-- extensão Claude in Chrome e Chrome logado nas fontes;
+- extensão Claude in Chrome (versão 1.0.36 ou mais nova) e Chrome logado nas fontes. Exige plano direto da Anthropic (Pro, Max, Team ou Enterprise) e login com `/login`: não funciona com chave de API, Bedrock, Google Cloud ou Foundry, nem no WSL. No Windows, o Claude Code precisa rodar nativo. Ativa-se com `claude --chrome` ou `/chrome`, e o `settings.json` do projeto não consegue ativá-lo;
+- aceitar a confiança na pasta ao abri-la, porque as permissões `allow` e a linha de status só valem depois disso;
 - Python 3.10 ou mais novo, incluindo como instalá-lo no Windows;
 - para os widgets, um cliente que tenha a ferramenta de widgets (seção 6).
 
@@ -35,7 +36,7 @@ O Claude Code lê `CLAUDE.md`, `.claude/skills`, `.claude/commands`, `.claude/ag
 
 | Camada | Responsabilidade | Feita por |
 |---|---|---|
-| Entrada | Comandos finos que disparam o procedimento de cada fase | commands → skills |
+| Entrada | Uma skill por comando, que dispara o procedimento de cada fase | skills |
 | Julgamento | Nota, lacunas, encaixe em perfil, rascunho do CV | Claude, dentro de regras fixas |
 | Regra fixa | Pretensão, fila, expiração, regra de silêncio, duplicidade, resumo | scripts |
 | Apresentação | Tudo o que o usuário lê | templates preenchidos por script |
@@ -54,8 +55,8 @@ Três peças separadas:
 
 **Regras de desenho:**
 
-- **Um agente leitor único** tem acesso ao navegador, e mais ninguém. As permissões travam isso.
-- **O vocabulário de ações abstratas não tem "clicar" nem "enviar".** A salvaguarda S.1 fica embutida no contrato.
+- **Um agente leitor único** tem acesso ao navegador. A restrição de ferramentas vale para o agente. Para a sessão principal, a garantia vem do `disallowed-tools` das skills ativas e de convenção.
+- **Não existe clique livre.** A ação `revelar` clica só em controles de leitura declarados no playbook ("ver mais", painel de detalhe, próxima página), com uma lista global de proibidos (candidatar, salvar, conectar, seguir, enviar). O Claude in Chrome não tem barreira técnica contra cliques, então a proteção S.1 vem do contrato, de testes automáticos e da disciplina do agente. Detalhes na [estrutura técnica](estrutura-tecnica.md).
 - **Estados padronizados por fonte:** `ok`, `login_necessario`, `verificacao`, `quebrada`. O produto para só aquela fonte, avisa e segue com as outras. Nunca faz login.
 - **Uma fonte logada por vez,** ritmo humano e limite de vagas por execução.
 - **Economia de contexto:** a descrição lida vai direto para arquivo, e o agente devolve só metadados.
@@ -110,7 +111,7 @@ O painel é um **widget exibido dentro da conversa**, e não um arquivo a abrir 
 ### Outros recursos de experiência
 
 - **Perguntas com opções fixas** para as decisões (candidatar ou descartar).
-- **Gancho de início de sessão** que mostra o resumo de retomada sozinho ao abrir o Claude na pasta.
+- **Gancho de início de sessão** que injeta o resumo de retomada no contexto do Claude. O gancho **não mostra nada ao usuário**: o que ele vê sozinho é a linha de status, e o painel aparece ao digitar `/vaga`.
 - **Linha de status** com o estado da fila.
 - **Lista de tarefas visível** durante a captura, para o usuário ver o avanço.
 - **Aviso automático** quando a busca em segundo plano termina.
@@ -131,7 +132,7 @@ O painel é um **widget exibido dentro da conversa**, e não um arquivo a abrir 
 | `/diagnostico` | Config | Testar o acesso a cada fonte |
 | `/atualizar` | Manutenção | Trazer novidades do repositório original e migrar formatos |
 
-Os comandos são entradas finas. Os procedimentos ficam nas skills, e cada skill de efeito colateral só roda quando o usuário a invoca.
+Cada comando é uma skill. Toda skill que grava dados só roda quando o usuário a invoca (`disable-model-invocation`).
 
 ## 8. Runtime, PDF e plataformas
 
@@ -142,7 +143,7 @@ Os comandos são entradas finas. Os procedimentos ficam nas skills, e cada skill
 
 ## 9. Segurança, privacidade e testes
 
-- **Salvaguardas por construção:** vocabulário de ações sem "clicar", permissões que limitam o agente leitor e `dados/` fora do git.
+- **Salvaguardas por construção:** cliques só em controles de leitura declarados, com lista de proibidos; restrição de ferramentas do agente leitor; e `dados/` fora do git.
 - **Privacidade:** o produto não envia dados a ninguém além do que o Claude e as fontes já recebem. O README deve dizer isso com clareza.
 - **Testes:** páginas de fonte salvas como amostra para testar os extratores sem navegar; comparação dos templates renderizados com versões esperadas; validação de todo JSON por schema antes de gravar.
 
@@ -153,6 +154,8 @@ Os comandos são entradas finas. Os procedimentos ficam nas skills, e cada skill
 3. **Termos de uso das fontes:** automatizar a leitura de alguns sites, o LinkedIn em especial, pode contrariar os termos e levar a restrição da conta. O desenho reduz o risco (só leitura, ritmo humano, uma fonte por vez, limite por execução), mas não o elimina. O README deve avisar isso com clareza, e a decisão de usar é do usuário.
 4. **Contexto e custo em buscas grandes:** mitigados pelo limite por execução e pela gravação direta em arquivo.
 5. **Widgets indisponíveis em alguns clientes:** mitigado pela versão em texto de todo template.
+6. **Dependência de comportamento não documentado:** o uso do navegador por subagentes em segundo plano e a execução de JavaScript na página funcionam na prática, mas a documentação oficial não os cobre. Mitigação: o `/diagnostico` testa os dois.
+7. **Pré-requisitos do Claude in Chrome:** plano direto da Anthropic, sem WSL, e a ativação não pode ser feita pelo projeto. Mitigação: README claro e driver trocável.
 
 ## 11. Decisões registradas
 
@@ -166,12 +169,18 @@ Os comandos são entradas finas. Os procedimentos ficam nas skills, e cada skill
 | Acesso às fontes | Contrato + driver + playbooks; Claude in Chrome como driver padrão |
 | Dados | Arquivos legíveis em `dados/`, e não um banco |
 | Decisão do usuário | Perguntas com opções fixas; lote de 4 vagas |
+| Comandos | Só skills; o nome da pasta vira o comando |
+| Cliques nas fontes | Ação `revelar`, só em controles de leitura declarados, com lista global de proibidos |
+| Subagentes e navegador | Confirmado pela prática; o `/diagnostico` testa o acesso |
+| Dados de cada vaga | Dois arquivos: JSON com o estado e Markdown com a descrição |
+| Validação | Validador mínimo próprio, sem biblioteca externa |
+| Resumo ao abrir a sessão | Linha de status sempre visível e painel por `/vaga` (o gancho não mostra mensagem ao usuário) |
 
 ## 12. Etapas de construção
 
 | Etapa | O que acontece | Resultado |
 |---|---|---|
-| **A. Estrutura técnica** | Pastas, convenções, configuração, contratos de dados e contrato de fontes | Documento técnico detalhado |
+| **A. Estrutura técnica** (concluída) | Pastas, convenções, configuração, contratos de dados e contrato de fontes | [Estrutura técnica](estrutura-tecnica.md) |
 | **B. Interface visual** | Refinar com o usuário cada tela (detalhes abaixo) | Catálogo de templates aprovado |
 | **C. Templates e renderização** | Versões finais em widget e texto, e os scripts que as montam | Templates validados |
 | **D. Regras fixas** | Scripts de pretensão, fila, expiração, regra de silêncio, duplicidade e resumo | Núcleo testado |
@@ -193,6 +202,5 @@ Vem depois da A porque os widgets dependem dos contratos de dados, e antes da C 
 
 ## 13. A verificar antes de implementar
 
-- Pré-requisitos e limites atuais do Claude in Chrome na documentação oficial.
-- Recursos exatos do Claude Code (gancho de início de sessão, linha de status, restrição de ferramentas por agente) na documentação oficial.
 - Disponibilidade da ferramenta de widgets em cada cliente suportado.
+- A sintaxe exata da regra de permissão para rodar scripts Python, o formato completo do gancho de início de sessão e o comando da linha de status no Windows (lista completa na [estrutura técnica](estrutura-tecnica.md)).

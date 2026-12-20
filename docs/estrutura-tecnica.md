@@ -1,6 +1,6 @@
 # minha-vaga: estrutura técnica (etapa A)
 
-Detalha a estrutura do produto: pastas, convenções, configuração, entidades de dados, estados, contrato de fontes, skills e agente. Parte do [plano técnico](plano-tecnico.md) e do [plano de produto](plano-de-produto.md), cujos números de funcionalidade (0.1, 1.3, S.1 e assim por diante) são citados aqui.
+Detalha a estrutura do produto: pastas, convenções, configuração, entidades de dados, estados, contrato de fontes, skills e agentes. Parte do [plano técnico](plano-tecnico.md) e do [plano de produto](plano-de-produto.md), cujos números de funcionalidade (0.1, 1.3, S.1 e assim por diante) são citados aqui. As telas estão em [interface](interface.md).
 
 Os schemas completos, em arquivos de validação, são escritos na implementação. Este documento define o conteúdo de cada um.
 
@@ -13,16 +13,26 @@ minha-vaga/
   .gitignore                 ignora dados/
   .claude/
     settings.json            permissões, linha de status, gancho de início
-    skills/<comando>/SKILL.md   uma pasta por comando
-    agents/leitor-de-fonte.md   único agente com ferramentas do navegador
+    skills/
+      minha-vaga/            orquestradora: a única que o usuário digita
+        SKILL.md             roteamento e regras gerais
+        <fluxo>.md           um procedimento por argumento (retomar, atualizar)
+      minha-vaga-alvos/      alvos, fatos, CV base, pretensão, preferências, ajustes
+      minha-vaga-fontes/     catálogo, seleção, diagnóstico e acesso às fontes
+      minha-vaga-triagem/    buscar, avaliar e decidir vagas
+      minha-vaga-candidaturas/   preparar, enviar e acompanhar
+    agents/
+      leitor-de-fonte.md     único agente com ferramentas do navegador
+      avaliador-de-vaga.md   avalia descrições salvas, sem navegador
   produto/                   tudo versionado e atualizável
     scripts/                 Python, só biblioteca padrão
+    procedimentos/           procedimentos compartilhados entre skills
     templates/pt-BR/         widgets, textos e CV (outros idiomas ao lado)
     fontes/<fonte>/          playbook, extratores e páginas de amostra
     drivers/                 claude-in-chrome.md
     schemas/                 contratos de dados
     testes/
-  dados/                     ignorada pelo git; criada pelo /comecar
+  dados/                     ignorada pelo git; criada no primeiro uso
 ```
 
 | Pasta | Dono | Quem escreve |
@@ -40,7 +50,7 @@ minha-vaga/
 - **Codificação:** UTF-8 sem BOM.
 - **Escrita atômica:** grava em arquivo temporário e renomeia, para uma queda no meio não corromper o dado.
 - **Scripts:** `python produto/scripts/<modulo>.py <comando>`, com saída em JSON e código de saída diferente de zero em caso de erro.
-- **Versão do formato:** todo arquivo de dados leva `versao_formato`, e o `/atualizar` roda migrações quando ela mudar.
+- **Versão do formato:** todo arquivo de dados leva `versao_formato`, e o `atualizar` roda migrações quando ela mudar.
 - **Identidade da vaga:** `<fonte>-<id da fonte>`, por exemplo `linkedin-4482151173`.
 - **Chave de duplicidade:** empresa e título normalizados (minúsculas, sem acento, sem pontuação, sem sufixos como "ltda"), no formato `empresa|titulo`. Serve para reconhecer a mesma vaga em fontes diferentes.
 
@@ -53,7 +63,15 @@ minha-vaga/
   "versao_formato": 1,
   "idioma": "pt-BR",
   "expiracao_dias": 45,
+  "periodo_publicacao_dias": 30,
   "fator_conversao": 1.35,
+  "pretensao": {
+    "regime": "clt",
+    "escopo_piso": "geral",
+    "escopo_alvo": "por_alvo",
+    "piso_mensal": 28000,
+    "alvo_mensal": null
+  },
   "driver": "claude-in-chrome",
   "fontes_ativas": ["linkedin", "gupy", "catho", "indeed"]
 }
@@ -63,31 +81,42 @@ minha-vaga/
 |---|---|---|---|
 | `idioma` | texto | 0.8 | Padrão `pt-BR`. Vale para o produto e para o CV |
 | `expiracao_dias` | inteiro | 0.9 | Sugestão de 45 |
+| `periodo_publicacao_dias` | inteiro | 0.10 | Global. Sugestão de 30. Entra em toda consulta |
 | `fator_conversao` | número | 0.3 | Equivalência entre CLT e PJ. Valor padrão ajustável |
+| `pretensao.regime` | `clt` ou `pj` | 0.3 | Regime em que a pessoa pensa os valores. O outro sai do fator |
+| `pretensao.escopo_piso` | `geral` ou `por_alvo` | 0.3 | Define onde o piso vive |
+| `pretensao.escopo_alvo` | `geral` ou `por_alvo` | 0.3 | Define onde o alvo salarial vive |
+| `pretensao.piso_mensal` | número ou `null` | 0.3 | Usado quando `escopo_piso` é `geral` |
+| `pretensao.alvo_mensal` | número ou `null` | 0.3 | Usado quando `escopo_alvo` é `geral` |
 | `driver` | texto | — | Nome do arquivo em `produto/drivers/` |
-| `fontes_ativas` | lista | 1.1 | Nomes das pastas em `produto/fontes/` |
+| `fontes_ativas` | lista | 1.1 | Nomes das pastas em `produto/fontes/`. Pode ficar vazia, inclusive sem o LinkedIn |
 
 Os prazos da regra de silêncio (aviso aos 14 dias e encerramento com cerca de 45) são constantes do produto, e não configuração, porque o processo é fixo.
 
 ## 4. Entidades de dados
 
-### 4.1 Perfil: `dados/perfis/<nome>.json`
+### 4.1 Alvo: `dados/alvos/<nome>.json`
 
 | Campo | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `nome` | texto | sim | Nome do perfil |
-| `ativo` | booleano | sim | Perfil inativo não entra na busca |
-| `papeis` | lista de textos | sim | Papéis buscados |
-| `titulos_busca` | lista de textos | sim | Títulos usados nas consultas |
+| `nome` | texto | sim | Nome do alvo |
+| `ativo` | booleano | sim | Alvo inativo não entra na busca |
+| `cargos` | lista de textos | sim | Cargos buscados. Com os formatos, são a única entrada das consultas |
 | `nivel` | texto | não | Nível desejado |
-| `restricoes.locais` | lista de textos | sim | Locais aceitos |
-| `restricoes.modalidades` | lista (`remoto`, `hibrido`, `presencial`) | sim | Modalidades aceitas |
-| `restricoes.dias_presenciais_max` | inteiro | não | Máximo de dias presenciais por semana |
-| `restricoes.exclusoes` | objeto (`empresas`, `termos_titulo`, `tipos`) | não | O que nunca deve entrar |
-| `pretensao.regime` | `clt` ou `pj` | sim | Regime de referência |
-| `pretensao.alvo_mensal` | número | sim | Valor-alvo mensal nesse regime |
-| `pretensao.piso_mensal` | número | sim | Abaixo disso a pessoa não se candidata |
-| `cv_base` | texto | sim | Caminho do CV base do perfil |
+| `formatos` | lista de pares | sim | Cada par: `local`, `modalidade` (`remoto`, `hibrido` ou `presencial`) e `dias_presenciais_max` (inteiro ou `null`, só para híbrido) |
+| `regimes` | lista (`clt`, `pj`) | sim | Regimes aceitos neste alvo |
+| `exclusoes` | objeto (`empresas`, `termos_titulo`, `tipos`) | não | O que nunca deve entrar. Aplicado por script no filtro 1.5 |
+| `preferencias.termos` | lista de textos | não | Termos de apoio. Só avaliação, nunca consulta nem filtro |
+| `preferencias.porte` | lista (`pequeno`, `medio`, `grande`) | não | Três faixas fixas |
+| `preferencias.setor` | lista de textos | não | Lista livre, digitada pela pessoa |
+| `pretensao.piso_mensal` | número | só se `escopo_piso` for `por_alvo` | No regime de `config.pretensao.regime` |
+| `pretensao.alvo_mensal` | número | só se `escopo_alvo` for `por_alvo` | No regime de `config.pretensao.regime` |
+| `referencia_salarial` | lista | não | Uma entrada por cargo e local (ver abaixo) |
+| `cv_base` | texto | sim | Caminho do CV base do alvo |
+
+**Entrada de `referencia_salarial`:** `cargo`, `local`, `minimo`, `maximo`, `regime` (como a fonte informa), `fonte`, `consultada_em` e `amostra` (inteiro, tamanho da amostra da fonte). Sem média consolidada: cada cargo é uma linha. A referência só é exibida, não entra em cálculo.
+
+**Preferências do alvo só sinalizam.** `termos`, `porte` e `setor` são usados na avaliação para compor "O que encaixa" e nunca alteram a nota. O sinal só aparece quando a descrição ou os dados da empresa trazem a informação e ela bate. Nada é adivinhado.
 
 ### 4.2 Fatos da carreira: `dados/fatos.json`
 
@@ -98,14 +127,16 @@ Os prazos da regra de silêncio (aviso aos 14 dias e encerramento com cerca de 4
 | `formacao` | lista | `instituicao`, `curso`, `ano` |
 | `idiomas` | lista | `idioma`, `nivel` |
 | `competencias` | lista de textos | Competências confirmadas |
-| `origem` | objeto | `fonte` (`linkedin` ou `manual`) e `lido_em` |
+| `origem` | objeto | `fonte` (`linkedin`, `arquivo` ou `manual`) e `lido_em`. Para `arquivo`, também o `tipo` (`pdf`, `docx` ou `txt`) |
 | `confirmado_em` | data | Quando a pessoa aprovou o conjunto. Sem essa data, nada entra no CV |
 
-### 4.3 CV base: `dados/cv/<perfil>/base.json` e `base.pdf`
+**Importação de arquivo.** PDF e TXT são lidos pelo Claude. DOCX só é aceito quando o ambiente do usuário já sabe lê-lo (skill ou configuração do Claude). O produto não cria nenhum mecanismo de leitura de DOCX. A tela de importação lista os tipos disponíveis, e quando o DOCX não está disponível diz como converter para PDF.
+
+### 4.3 CV base: `dados/cv/<alvo>/base.json` e `base.pdf`
 
 | Campo | Tipo | Descrição |
 |---|---|---|
-| `perfil` | texto | Nome do perfil a que pertence |
+| `alvo` | texto | Nome do alvo a que pertence |
 | `idioma` | texto | Idioma do CV |
 | `resumo` | texto | Resumo profissional |
 | `qualificacoes` | lista de textos | Qualificações principais |
@@ -125,18 +156,24 @@ O Markdown guarda só a descrição integral. O JSON guarda todo o resto.
 | `empresa`, `titulo`, `local` | texto | Dados básicos |
 | `modalidade` | `remoto`, `hibrido`, `presencial` ou `nao_informada` | |
 | `dias_presenciais` | inteiro ou `null` | |
-| `salario`, `publicada` | texto ou `null` | Como veio na fonte |
+| `salario`, `publicada` | texto ou `null` | Como veio na fonte. Quase sempre `null` em `salario` |
 | `candidaturas_na_fonte` | inteiro ou `null` | Quando a fonte informa |
 | `estado` | ver seção 5 | |
-| `motivo` | texto ou `null` | Para `filtrada`, `descartada` e `expirada` |
-| `perfil` | texto ou `null` | Perfil em que a vaga encaixa |
+| `motivo` | texto ou `null` | Para `filtrada` e `expirada`: o motivo do filtro ou do prazo |
+| `motivo_descarte` | texto ou `null` | Só para `descartada`: `fora_do_que_busco`, `salario_abaixo_do_piso`, `local_ou_modalidade` ou `nivel_ou_escopo` |
+| `motivo_descarte_nota` | texto ou `null` | Campo livre opcional |
+| `alvo` | texto ou `null` | O único alvo em que a vaga encaixa. A pessoa pode trocá-lo na decisão |
 | `capturada_em`, `lida_em`, `decidida_em` | data ou `null` | |
 | `avaliacao.nota` | inteiro de 1 a 5 | |
-| `avaliacao.fatores` | objeto | `modalidade`, `nivel`, `salario`, `encaixe` |
+| `avaliacao.resumo` | texto | Uma frase sobre o que é a vaga |
+| `avaliacao.fatores` | objeto | `modalidade`, `nivel`, `encaixe` e, só quando a vaga informa, `salario` |
+| `avaliacao.encaixa` | lista de textos | O que encaixa, incluindo os sinais de termos, porte e setor do alvo |
 | `avaliacao.lacunas` | lista de até 3 | Cada item: `vaga_pede` e `seu_registro` |
 | `avaliacao.atencao` | lista de textos | Só o que pesa contra ou exige ação |
-| `avaliacao.leitura` | texto | Uma frase com o encaixe e o motivo |
+| `avaliacao.leitura` | texto | A "minha leitura": uma frase com o encaixe e o motivo |
 | `descricao_arquivo` | texto | Caminho do `.md` |
+
+Campo vazio é omitido na tela. O fator `salario` não existe quando a vaga não informa salário.
 
 ### 4.5 Candidatura: `dados/candidaturas/<id>/`
 
@@ -145,7 +182,7 @@ O Markdown guarda só a descrição integral. O JSON guarda todo o resto.
 | Campo | Tipo | Descrição |
 |---|---|---|
 | `id` | texto | O mesmo id da vaga |
-| `perfil` | texto | |
+| `alvo` | texto | |
 | `enviada_em` | data | |
 | `cv_enviado` | texto | Caminho do PDF congelado |
 | `pretensao_informada` | objeto ou `null` | `regime` e `valor` |
@@ -155,11 +192,15 @@ O Markdown guarda só a descrição integral. O JSON guarda todo o resto.
 
 `ajuste.json` (o ajuste leve da fase 4): `palavras_chave`, `resumo` e `alteracoes` (lista de `campo`, `de` e `para`), para mostrar o que mudou. Junto fica `cv-enviado.pdf`, que nunca é alterado depois do envio.
 
-### 4.6 Preferência: `dados/preferencias.json`
+### 4.6 Preferências globais: `dados/preferencias.json`
 
-Lista de regras, cada uma com `id`, `tipo`, `valor`, `criada_em` e `origem` (`manual` ou o id da vaga cujo descarte a motivou). Tipos: `excluir_empresa`, `excluir_termo_titulo`, `excluir_modalidade`, `excluir_fonte` e `nota_livre`. Os quatro primeiros são aplicados por script. `nota_livre` é lida pelo Claude na avaliação.
+Regras globais registradas pela pessoa (P.1), à parte das preferências de cada alvo. Lista de regras, cada uma com `id`, `tipo`, `valor`, `criada_em` e `origem` (`manual` ou o id da vaga cujo descarte a motivou). Tipos: `excluir_empresa`, `excluir_termo_titulo`, `excluir_modalidade`, `excluir_fonte` e `nota_livre`. Os quatro primeiros são aplicados por script. `nota_livre` é lida pelo Claude na avaliação.
 
-### 4.7 Evento: `dados/eventos.jsonl`
+### 4.7 Estado das fontes: `dados/fontes-estado.json`
+
+Resultado do último teste de cada fonte, para a tela de fontes: por fonte, `estado` (`ok`, `login_necessario`, `verificacao` ou `quebrada`), `testada_em` e `detalhe`. Fonte nunca testada não tem entrada, e a tela a mostra como "não testada".
+
+### 4.8 Evento: `dados/eventos.jsonl`
 
 Uma linha por mudança de estado: `ts`, `tipo`, `id`, `de`, `para`, `detalhe`. Tipos: `busca`, `captura`, `filtro`, `leitura`, `avaliacao`, `decisao`, `expiracao`, `preparo`, `envio`, `resposta`, `encerramento` e `config`. É a base da salvaguarda S.2 e do resumo de retomada.
 
@@ -200,7 +241,10 @@ Entrada e saída em JSON, validadas por schema.
 | `estado_sessao` | `fonte` | `estado`: `ok`, `login_necessario`, `verificacao` ou `quebrada` |
 | `buscar` | `fonte`, `consulta` (`termos`, `local`, `modalidade`, `periodo_dias`), `limite` | `resultado` (`completo`, `parcial` ou `bloqueio`), `candidatas` (`id_fonte`, `titulo`, `empresa`, `local`, `url`), `vistas`, `erros` |
 | `ler_vaga` | `fonte`, `id_fonte` ou `url`, `arquivo_saida` | `estado` (`ok`, `fora_do_ar`, `incompleta` ou `bloqueio`) e os metadados da vaga. A descrição é **gravada direto em `arquivo_saida`** e não volta na resposta |
-| `ler_perfil_linkedin` | (nenhuma) | `estado` e `perfil` (título, resumo, experiências, formação, competências, idiomas) |
+| `ler_perfil_linkedin` | (nenhuma) | `estado` e `perfil` (título, resumo, experiências, formação, competências, idiomas). Independe de o LinkedIn estar ativo na busca |
+| `consultar_referencia_salarial` | `fonte`, `cargo`, `local` | `estado` e `referencias`: lista com `cargo`, `local`, `minimo`, `maximo`, `regime`, `amostra` e `consultada_em`. Lê o que a fonte mostra, nunca estima |
+
+Nas consultas de `buscar`, `termos` são os cargos do alvo. Os termos de apoio das preferências nunca entram.
 
 Exemplo de saída de `buscar`:
 
@@ -257,7 +301,7 @@ O driver padrão é `claude-in-chrome`. Trocar de mecanismo é escrever outro ar
 
 `produto/fontes/<fonte>/playbook.md`, com estas seções:
 
-- **Identificação:** nome, se exige login e quais estados podem ocorrer.
+- **Identificação:** nome, grupo no catálogo (`primaria`, `sugerida` ou `disponivel`), se exige login, quais operações a fonte atende (`buscar`, `ler_vaga`, `ler_perfil_linkedin`, `consultar_referencia_salarial`) e quais estados podem ocorrer.
 - **Consultas:** como montar o endereço de busca a partir de `termos`, `local`, `modalidade` e `periodo_dias`.
 - **Extratores:** os extratores da lista de resultados e da página da vaga, em arquivos ao lado.
 - **Controles de leitura:** os controles que o `revelar` pode acionar, cada um com seletor e efeito esperado.
@@ -266,51 +310,89 @@ O driver padrão é `claude-in-chrome`. Trocar de mecanismo é escrever outro ar
 - **Problemas conhecidos.**
 - **Amostras:** páginas salvas para testar os extratores sem navegar.
 
+**Catálogo de fontes de referência salarial.** A lista de fontes que atendem `consultar_referencia_salarial` (Glassdoor e outras) é definida pela declaração de operações dos playbooks. Quais delas funcionam é verificado na etapa E.
+
 ### 6.6 Diagnóstico
 
-O comando `/diagnostico` roda por fonte:
+O diagnóstico roda por fonte ativa:
 - `estado_sessao`;
 - uma busca mínima, para ver se o playbook ainda extrai resultados;
 - um **teste de acesso do subagente** ao navegador e da execução de JavaScript na página, porque a documentação oficial não os cobre e o produto depende do comportamento observado.
 
-## 7. Skills e agente
+Fontes inativas não são testadas. O resultado de cada fonte vai para `dados/fontes-estado.json`.
 
-### 7.1 Skills
+## 7. Skills e agentes
 
-Uma pasta por comando em `.claude/skills/<comando>/SKILL.md`. Os comandos separados do formato antigo foram unificados com as skills, e o nome da pasta vira o comando.
+### 7.1 Divisão por domínio
 
-| Skill | Fase | Grava dados |
+O critério de divisão é **domínio mais restrição de ferramentas e contexto**. Reuso, por si só, não separa uma skill: o procedimento compartilhado vai para um arquivo em `produto/procedimentos/`, citado por quem o usa.
+
+| Skill | Domínio | Escreve em | Ferramentas |
+|---|---|---|---|
+| `minha-vaga` | Orquestração: retomar, roteamento, atualizar | Só pelos scripts | Scripts de estado e as outras skills |
+| `minha-vaga-alvos` | Alvos, fatos, CV base, pretensão, preferências, idioma e prazos | `alvos/`, `fatos.json`, `cv/`, `preferencias.json`, `config.json` | Scripts, leitura de arquivo (CV importado) e perguntas. Chama `minha-vaga-fontes` para o perfil do LinkedIn e a referência salarial |
+| `minha-vaga-fontes` | Catálogo, seleção, diagnóstico e acesso | `config.json` (fontes ativas), `fontes-estado.json` | Scripts, perguntas e o agente leitor. Única com o navegador |
+| `minha-vaga-triagem` | Buscar, avaliar e decidir vagas | `vagas/` | Scripts, perguntas e o agente avaliador. Chama `minha-vaga-fontes` para buscar e ler |
+| `minha-vaga-candidaturas` | Preparar, enviar e acompanhar | `candidaturas/`, `cv/` | Scripts e perguntas. Sem navegador |
+
+| Agente | Papel | Ferramentas |
 |---|---|---|
-| `vaga` | Retomar | Não |
-| `comecar` | 0 | Sim |
-| `buscar` | 1 | Sim |
-| `avaliar` | 2 e 3 | Sim |
-| `preparar` | 4 | Sim |
-| `enviei` | 5 | Sim |
-| `acompanhar` | 6 | Sim |
-| `preferencias` | Config | Sim |
-| `fontes` | Config | Sim |
-| `diagnostico` | Config | Não |
-| `atualizar` | Manutenção | Sim |
+| `leitor-de-fonte` | Executa as operações do contrato no navegador | As ferramentas do navegador (`mcp__claude-in-chrome__*`) e as de leitura e gravação estritamente necessárias |
+| `avaliador-de-vaga` | Lê descrições salvas e devolve a avaliação estruturada | Leitura de `vagas/` e scripts. Sem navegador |
 
-- **Toda skill que grava dados leva `disable-model-invocation: true`,** para só rodar quando o usuário a invocar.
-- **Skills que usam o navegador levam `disallowed-tools` das ferramentas do navegador,** para a sessão principal não navegar. Quem navega é o agente leitor.
+### 7.2 Como o usuário aciona
+
+Só a `minha-vaga` é digitada (`/minha-vaga`, com argumento opcional). Também dispara por frase natural. As outras quatro skills respondem a frases naturais e são chamadas pela orquestradora quando o argumento pede. Os nomes são distintos de skills comuns, e as quatro especialistas ficam fora da lista de comandos digitáveis.
+
+| Argumento | Skill que atende | Frases que também disparam |
+|---|---|---|
+| (nenhum) | `minha-vaga` | "onde parei?", "o que faço hoje?" |
+| `alvos` | `minha-vaga-alvos` | "quero mudar meus alvos", "atualizar meu CV base". Na primeira vez, é o onboarding |
+| `buscar` | `minha-vaga-triagem` | "buscar vagas novas" |
+| `avaliar` | `minha-vaga-triagem` | "tenho vagas para decidir?" |
+| `preparar <vaga>` | `minha-vaga-candidaturas` | "preparar a candidatura da Empresa A" |
+| `candidaturas` | `minha-vaga-candidaturas` | "enviei a da Empresa A", "a Empresa B recusou" |
+| `fontes` | `minha-vaga-fontes` | "testar as fontes", "ativar o Indeed" |
+| `ajustes` | `minha-vaga-alvos` | "não quero mais vaga de estágio", "mudar o prazo para 30 dias" |
+| `atualizar` | `minha-vaga` | "atualizar o minha-vaga" |
+
+A `minha-vaga` tem um `SKILL.md` curto, com a descrição que lista as situações e a tabela de roteamento. Cada especialista guarda um arquivo por procedimento dentro da sua pasta, lido só quando o fluxo pede.
+
+### 7.3 Procedimentos compartilhados
+
+`produto/procedimentos/` guarda o que mais de uma skill usa, sem virar skill:
+
+- `cv.md`: montar o CV base (fase 0) e ajustar o CV da vaga (fase 4);
+- `apresentar-telas.md`: widget ou texto, e a regra de copiar a saída do script sem alterar;
+- `pretensao.md`: leitura do cálculo e da régua;
+- `importar-fatos.md`: as três origens dos fatos.
+
+### 7.4 Segurança das skills
+
+- **Nenhuma skill leva `disable-model-invocation`,** porque o disparo por frase natural é desejado. A proteção fica dentro dos procedimentos: toda ação que apaga, encerra ou muda estado pede confirmação, e nada externo é feito sem o usuário (S.1).
+- **As quatro especialistas não podem ser digitadas** pelo usuário (verificar o campo exato, seção 9).
+- **As skills sem navegador levam `disallowed-tools` das ferramentas do navegador.** Quem navega é o agente leitor, chamado só pela `minha-vaga-fontes`.
 - **Campos desconhecidos no cabeçalho são ignorados em silêncio,** então um teste automático confere os nomes dos campos de cada skill e agente.
 
-### 7.2 Agente leitor
+### 7.5 Agente leitor e agente avaliador
 
 `.claude/agents/leitor-de-fonte.md`:
-- `tools`: as ferramentas do navegador (`mcp__claude-in-chrome__*`) e as de leitura e gravação estritamente necessárias;
+- `tools`: as ferramentas do navegador e as de leitura e gravação estritamente necessárias;
 - só o contrato de fontes, nunca outras ações;
 - devolve só o JSON da operação, e grava a descrição direto no arquivo indicado.
 
-Essa restrição vale para o agente. Ela não impede a sessão principal de usar o navegador, o que é tratado pelo `disallowed-tools` das skills.
+`.claude/agents/avaliador-de-vaga.md`:
+- sem ferramentas do navegador;
+- lê as descrições salvas do lote, o alvo e os fatos, e devolve o JSON da avaliação, que um script valida e grava;
+- o contexto isolado impede que as descrições inflem a conversa principal.
 
-### 7.3 Permissões e configuração do projeto
+A restrição de ferramentas vale para o agente. Ela não impede a sessão principal de usar o navegador, o que é tratado pelo `disallowed-tools` das skills.
+
+### 7.6 Permissões e configuração do projeto
 
 `.claude/settings.json` contém:
 - permissões para rodar os scripts do produto sem perguntar a cada chamada. As regras `allow` só valem depois que o usuário aceita a confiança na pasta, e o README deve dizer isso;
-- a linha de status, por um script do produto que lê os dados e imprime a linha;
+- a linha de status, por um script do produto que lê os dados e imprime a linha, com a próxima frase sugerida (por exemplo, "4 a decidir");
 - o gancho de início de sessão, que **injeta o resumo no contexto do Claude**, mas não o mostra ao usuário (ver o plano técnico);
 - o gancho que bloqueia `git commit` quando há arquivo de `dados/` na área de preparação, como segunda camada. O bloqueio só alcança commits feitos pelo Claude, e a proteção real continua sendo o `.gitignore`.
 
@@ -325,14 +407,31 @@ Essa restrição vale para o agente. Ela não impede a sessão principal de usar
 - O formato completo do gancho de início de sessão.
 - O comando da linha de status no Windows, que usa barras normais no caminho.
 - O lançador do Python (`python` ou `py`) em cada sistema.
+- Os nomes exatos dos campos de skill para esconder a skill da lista de comandos, isolar contexto e vincular um agente.
+- Se o disparo de uma skill por outra, por instrução no procedimento, se comporta de forma estável.
+- Quais fontes atendem `consultar_referencia_salarial` na prática.
 
-## 10. Decisões da etapa A
+## 10. Decisões
+
+### Etapa A
 
 | Tema | Decisão |
 |---|---|
 | Vaga | Dois arquivos: JSON com o estado e Markdown com a descrição |
 | Validação | Validador mínimo próprio, sem biblioteca externa |
 | Cliques | Ação `revelar`, só em controles de leitura declarados no playbook, com lista global de proibidos |
-| Subagentes e navegador | Confirmado pela prática. O `/diagnostico` testa o acesso, e não há plano B |
-| Comandos | Só skills, com o nome da pasta como comando |
+| Subagentes e navegador | Confirmado pela prática. O diagnóstico testa o acesso, e não há plano B |
 | Formato dos dados | JSON, mais Markdown para texto longo |
+
+### Etapa B
+
+| Tema | Decisão |
+|---|---|
+| Unidade de busca | Alvo, com formatos em pares, regimes por alvo e preferências (termos, porte, setor) que só sinalizam |
+| Pretensão | Piso e alvo salarial com escopo geral ou por alvo, em `config.pretensao`, e valores por alvo no arquivo do alvo |
+| Referência salarial | Quinta operação do contrato, guardada no alvo com fonte, data e amostra |
+| Fatos | Três origens (LinkedIn, arquivo, manual). DOCX depende do ambiente do usuário |
+| Fontes | Catálogo de 12 sempre visível, LinkedIn desativável, estado do teste em `fontes-estado.json` |
+| Salário da vaga | Fator omitido quando a vaga não informa |
+| Skills | Cinco skills por domínio e dois agentes. Só a `minha-vaga` é digitável, e as demais respondem a frases |
+| Descarte | Quatro motivos fixos mais nota livre |

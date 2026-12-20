@@ -5,7 +5,7 @@ Decisões técnicas e etapas de construção da primeira versão. Parte do [plan
 ## 1. Diretrizes de partida
 
 1. **Pouca variação na apresentação.** A maioria do que o usuário lê sai de templates, para variar o mínimo possível.
-2. **Sistema todo baseado em skills, templates e scripts.** Os comandos são skills: o nome da pasta da skill vira o comando. Sem servidor, sem aplicativo à parte.
+2. **Sistema todo baseado em skills, templates e scripts.** Uma skill orquestradora, a única que o usuário digita (`/minha-vaga`), e quatro especialistas por domínio, acionadas por ela ou por frases em texto natural. Sem servidor, sem aplicativo à parte.
 3. **Instalação por clone.** O usuário clona o repositório e começa a usar, sem instalar marketplace nem plugin.
 4. **Acesso às fontes por um único mecanismo, o Claude in Chrome, centralizado e trocável.** Se ele parar de funcionar ou for substituído, a troca deve ser fácil.
 5. **Aproveitar os recursos do Claude Code e do cliente** para uma boa experiência.
@@ -14,11 +14,11 @@ Decisões técnicas e etapas de construção da primeira versão. Parte do [plan
 
 O Claude Code lê `CLAUDE.md`, `.claude/skills`, `.claude/commands`, `.claude/agents` e `.claude/settings.json` da pasta do projeto. Por isso o clone funciona sem plugin.
 
-- **Forma padrão: clone.** Não exige conta no GitHub. A atualização é um `git pull` mais as migrações de formato, executados pelo comando `/atualizar`.
+- **Forma padrão: clone.** Não exige conta no GitHub. A atualização é um `git pull` mais as migrações de formato, executados pelo argumento `atualizar` da skill `minha-vaga`.
 - **Regra que torna a atualização limpa:** o usuário nunca edita arquivo rastreado pelo git. Toda personalização vive em `dados/`.
 - **Dados pessoais ficam em `dados/`, ignorada pelo git.** Há um script que bloqueia o commit se qualquer arquivo de `dados/` estiver na área de preparação.
 - **Template do GitHub:** opção para quem quiser backup privado na própria conta. Não é o caminho padrão.
-- **Plugin:** possibilidade futura, se houver demanda. A estrutura de skills e comandos é a mesma, então migrar é barato.
+- **Plugin:** possibilidade futura, se houver demanda. A estrutura de skills é a mesma, então migrar é barato.
 
 **Pré-requisitos que o clone não traz** (o README deve listá-los):
 - Claude Code;
@@ -36,8 +36,8 @@ O Claude Code lê `CLAUDE.md`, `.claude/skills`, `.claude/commands`, `.claude/ag
 
 | Camada | Responsabilidade | Feita por |
 |---|---|---|
-| Entrada | Uma skill por comando, que dispara o procedimento de cada fase | skills |
-| Julgamento | Nota, lacunas, encaixe em perfil, rascunho do CV | Claude, dentro de regras fixas |
+| Entrada | A skill `minha-vaga` entende a intenção e aciona a skill do domínio, que dispara o procedimento de cada fase | skills |
+| Julgamento | Nota, resumo, lacunas, encaixe em um alvo, rascunho do CV | Claude, dentro de regras fixas |
 | Regra fixa | Pretensão, fila, expiração, regra de silêncio, duplicidade, resumo | scripts |
 | Apresentação | Tudo o que o usuário lê | templates preenchidos por script |
 | Dados | Estado do usuário | arquivos em `dados/` |
@@ -49,7 +49,7 @@ O Claude Code lê `CLAUDE.md`, `.claude/skills`, `.claude/commands`, `.claude/ag
 
 Três peças separadas:
 
-1. **Contrato.** Quatro operações, com entrada e saída em JSON validado por schema: buscar vagas, ler uma vaga, ler o perfil do LinkedIn e verificar o estado da sessão da fonte. Nenhuma skill fala com o navegador diretamente, só com o contrato.
+1. **Contrato.** Cinco operações, com entrada e saída em JSON validado por schema: buscar vagas, ler uma vaga, ler o perfil do LinkedIn, consultar a referência salarial e verificar o estado da sessão da fonte. Nenhuma skill fala com o navegador diretamente, só com o contrato, e só a skill `minha-vaga-fontes` aciona o agente leitor.
 2. **Driver.** O único arquivo que traduz ações abstratas (abrir endereço, esperar, rolar, extrair) nas ferramentas do navegador. O padrão é o Claude in Chrome. Trocar de mecanismo é escrever outro driver e mudar uma linha da configuração. Candidatos futuros: o navegador embutido do app desktop ou um navegador automatizado.
 3. **Playbook por fonte.** O passo a passo de cada site em ações abstratas, mais os extratores. A fragilidade fica isolada aqui: quando um site muda, só o playbook dele muda.
 
@@ -60,28 +60,29 @@ Três peças separadas:
 - **Estados padronizados por fonte:** `ok`, `login_necessario`, `verificacao`, `quebrada`. O produto para só aquela fonte, avisa e segue com as outras. Nunca faz login.
 - **Uma fonte logada por vez,** ritmo humano e limite de vagas por execução.
 - **Economia de contexto:** a descrição lida vai direto para arquivo, e o agente devolve só metadados.
-- **Comando `/diagnostico`:** testa cada fonte com uma sondagem leve e mostra qual playbook quebrou.
+- **Diagnóstico de fontes** (argumento `fontes`): testa cada fonte ativa com uma sondagem leve, mostra qual playbook quebrou e o que a pessoa precisa fazer para destravar a fonte.
 - **Duplicidade entre fontes** é reconhecida por empresa e título, porque os ids não coincidem.
 
 ## 5. Dados
 
 Arquivos legíveis em `dados/`, e não um banco de dados:
 
-- `config`: idioma, fontes ativas, prazo de expiração, driver de acesso;
-- `perfis/`: um por perfil, com restrições, pretensão e CV base;
+- `config`: idioma, fontes ativas, prazo de expiração, período de publicação, piso e alvo salarial gerais, driver de acesso;
+- `alvos/`: um por alvo, com cargos, formatos, regimes, preferências, referência salarial e CV base;
 - `fatos`: os fatos da carreira confirmados;
 - `vagas/`: um arquivo por vaga, com estado e descrição completa;
 - `candidaturas/`: um registro por candidatura, com o CV congelado;
-- `preferencias`;
+- `preferencias`: regras globais;
+- `fontes-estado`: resultado do último teste de cada fonte;
 - `eventos`: log só de acréscimo, base da salvaguarda S.2 e do resumo de retomada.
 
-O resumo de retomada é calculado por script a partir desses arquivos, e não "lembrado" pelo Claude. Cada arquivo leva um número de versão do formato, e o `/atualizar` roda migrações quando o formato mudar. Os contratos detalhados (schemas) são entregues na etapa A.
+O resumo de retomada é calculado por script a partir desses arquivos, e não "lembrado" pelo Claude. Cada arquivo leva um número de versão do formato, e o `atualizar` roda migrações quando o formato mudar. Os contratos detalhados estão na [estrutura técnica](estrutura-tecnica.md).
 
 ## 6. Interface
 
 ### Templates
 
-Tudo o que o usuário lê sai de um template: resumo de retomada, lote de vagas, ficha do CV, pretensão, painel de candidaturas, mensagens de bloqueio de fonte e confirmações de registro. Os templates ficam por idioma (`templates/pt-BR/` e equivalentes). O idioma padrão é pt-BR, e outros idiomas entram como traduções dos templates.
+Tudo o que o usuário lê sai de um template: resumo de retomada, lote de vagas, meus alvos, fontes, ficha do CV, pretensão, painel de candidaturas, mensagens de bloqueio de fonte e confirmações de registro. O desenho de cada tela está em [interface](interface.md). Os templates ficam por idioma (`templates/pt-BR/` e equivalentes). O idioma padrão é pt-BR, e outros idiomas entram como traduções dos templates.
 
 ### Widgets
 
@@ -90,8 +91,8 @@ O painel é um **widget exibido dentro da conversa**, e não um arquivo a abrir 
 **Restrições a respeitar:**
 
 1. **Depende do cliente.** A ferramenta de widgets existe no app desktop. Em outros clientes, a disponibilidade deve ser verificada. Por isso **todo template tem duas versões, widget e texto**, e a skill usa o texto quando a ferramenta não está disponível.
-2. **O widget só exibe.** No máximo tem botões que colocam um texto (por exemplo, `/avaliar`) na caixa de mensagem do usuário, para ele enviar. Não grava nada.
-3. **Decisão e seleção ficam em perguntas com opções fixas,** que aceitam até 4 opções por pergunta. Por isso o lote de vagas tem 4 vagas. A escolha de fontes (são 12 no catálogo) pede um desenho próprio, definido na etapa B.
+2. **O widget só exibe.** No máximo tem botões que colocam um texto (por exemplo, `/minha-vaga avaliar`) na caixa de mensagem do usuário, para ele enviar. Não grava nada.
+3. **Decisão e seleção ficam em perguntas com opções fixas,** que aceitam até 4 opções por pergunta. Por isso o lote de vagas tem 4 vagas. A escolha de fontes (são 12 no catálogo) usa três perguntas de múltipla escolha, uma por bloco de quatro, depois de a tela mostrar o que está ativo.
 4. **O Claude escreve o HTML na chamada.** Isso custa tokens e abre pequena chance de variação. Mitigação: widgets compactos, poucos pontos variáveis e instrução de copiar a saída do script sem alterar.
 5. **O tema vem do cliente.** Modo claro e escuro são automáticos, desde que o template use as variáveis de cor do cliente.
 6. **Os widgets seguem uma biblioteca comum** (cartão de métrica, selo de situação, tabela, régua), para o visual ficar consistente.
@@ -103,36 +104,36 @@ O painel é um **widget exibido dentro da conversa**, e não um arquivo a abrir 
 | Resumo de retomada e painel de candidaturas | Widget | Cartões de métrica, próxima ação e tabela com selos de situação |
 | Lote de vagas (nota, fatores, lacunas) | Widget para ler, pergunta para decidir | Lote de 4 |
 | Pretensão salarial | Widget em régua | Piso, alvo e equivalente CLT e PJ; sem gradiente de cores |
-| Escolha de fontes | Widget para ver, comando para alterar | Os três grupos, com o estado de cada fonte |
-| Diagnóstico de fontes | Widget | Estados: ok, login necessário, verificação, quebrada |
-| Resumo dos perfis no onboarding | Widget | Perfis, restrições e pretensão |
+| Fontes e diagnóstico | Widget para ver, perguntas para alterar | As 12 fontes sempre visíveis, em três grupos, com situação, login exigido e estado do teste (ok, login necessário, verificação, quebrada, não testada) |
+| Meus alvos | Widget | Piso e prazos no topo, e um cartão por alvo: cargos, formatos, regimes, preferências, exclusões e alvo salarial |
+| Referência salarial | Widget | Uma barra por cargo, em escala comum, com fonte, amostra e data |
 | Linha de status | Texto | Sempre visível: "N a decidir · M candidaturas abertas · última busca há X dias" |
 
 ### Outros recursos de experiência
 
-- **Perguntas com opções fixas** para as decisões (candidatar ou descartar).
-- **Gancho de início de sessão** que injeta o resumo de retomada no contexto do Claude. O gancho **não mostra nada ao usuário**: o que ele vê sozinho é a linha de status, e o painel aparece ao digitar `/vaga`.
+- **Perguntas com opções fixas** para as decisões (candidatar ou descartar, e o motivo do descarte).
+- **Gancho de início de sessão** que injeta o resumo de retomada no contexto do Claude. O gancho **não mostra nada ao usuário**: o que ele vê sozinho é a linha de status, e o painel aparece ao digitar `/minha-vaga` ou perguntar "onde parei?".
 - **Linha de status** com o estado da fila.
 - **Lista de tarefas visível** durante a captura, para o usuário ver o avanço.
 - **Aviso automático** quando a busca em segundo plano termina.
 
-## 7. Comandos propostos
+## 7. Skills e uso
 
-| Comando | Fase | Função |
+Detalhe na [estrutura técnica](estrutura-tecnica.md), seção 7. O critério de divisão é domínio mais restrição de ferramentas e contexto.
+
+| Skill | Domínio | Quem a aciona |
 |---|---|---|
-| `/vaga` | Retomar | Resumo de onde parou, próxima ação e menu |
-| `/comecar` | 0 | Onboarding: perfis, fatos, CV base, pretensão, idioma e prazo de expiração |
-| `/buscar` | 1 | Escolha de fontes, consultas e captura |
-| `/avaliar` | 2 e 3 | Apresenta o lote e registra a decisão |
-| `/preparar` | 4 | CV do perfil com ajuste leve, PDF e pretensão da vaga |
-| `/enviei` | 5 | Registra o envio da candidatura |
-| `/acompanhar` | 6 | Painel, respostas e regra de silêncio |
-| `/preferencias` | Config | Registrar, editar e remover preferências |
-| `/fontes` | Config | Ver e alterar as fontes ativas |
-| `/diagnostico` | Config | Testar o acesso a cada fonte |
-| `/atualizar` | Manutenção | Trazer novidades do repositório original e migrar formatos |
+| `minha-vaga` | Orquestração: retomar, roteamento, atualizar | O usuário (`/minha-vaga` ou frase natural) |
+| `minha-vaga-alvos` | Alvos, fatos, CV base, pretensão, preferências e ajustes | A orquestradora, ou frase natural |
+| `minha-vaga-fontes` | Catálogo, seleção, diagnóstico e acesso às fontes | A orquestradora, a triagem e os alvos, ou frase natural |
+| `minha-vaga-triagem` | Buscar, avaliar e decidir vagas | A orquestradora, ou frase natural |
+| `minha-vaga-candidaturas` | Preparar, enviar e acompanhar | A orquestradora, ou frase natural |
 
-Cada comando é uma skill. Toda skill que grava dados só roda quando o usuário a invoca (`disable-model-invocation`).
+Dois agentes isolados: `leitor-de-fonte` (único com o navegador) e `avaliador-de-vaga` (lê descrições salvas, sem navegador).
+
+**Argumentos da `minha-vaga`:** nenhum (retomar), `alvos`, `buscar`, `avaliar`, `preparar <vaga>`, `candidaturas`, `fontes`, `ajustes` e `atualizar`. Cada um também dispara por frases em português, como "tenho vagas para decidir?" ou "enviei a da Empresa A".
+
+**Segurança:** com o disparo por frase natural, nenhuma skill usa `disable-model-invocation`. A proteção fica dentro dos procedimentos: confirmação antes de apagar, encerrar ou mudar estado, e nada externo é feito sem o usuário.
 
 ## 8. Runtime, PDF e plataformas
 
@@ -149,19 +150,19 @@ Cada comando é uma skill. Toda skill que grava dados só roda quando o usuário
 
 ## 10. Riscos técnicos
 
-1. **Fragilidade das fontes:** os sites mudam sem aviso. Mitigação: playbooks isolados, `/diagnostico` e testes com páginas salvas.
+1. **Fragilidade das fontes:** os sites mudam sem aviso. Mitigação: playbooks isolados, diagnóstico de fontes e testes com páginas salvas.
 2. **Dependência do Claude in Chrome:** é uma extensão com pré-requisitos próprios. Mitigação: driver trocável.
 3. **Termos de uso das fontes:** automatizar a leitura de alguns sites, o LinkedIn em especial, pode contrariar os termos e levar a restrição da conta. O desenho reduz o risco (só leitura, ritmo humano, uma fonte por vez, limite por execução), mas não o elimina. O README deve avisar isso com clareza, e a decisão de usar é do usuário.
 4. **Contexto e custo em buscas grandes:** mitigados pelo limite por execução e pela gravação direta em arquivo.
 5. **Widgets indisponíveis em alguns clientes:** mitigado pela versão em texto de todo template.
-6. **Dependência de comportamento não documentado:** o uso do navegador por subagentes em segundo plano e a execução de JavaScript na página funcionam na prática, mas a documentação oficial não os cobre. Mitigação: o `/diagnostico` testa os dois.
+6. **Dependência de comportamento não documentado:** o uso do navegador por subagentes em segundo plano e a execução de JavaScript na página funcionam na prática, mas a documentação oficial não os cobre. Mitigação: o diagnóstico de fontes testa os dois.
 7. **Pré-requisitos do Claude in Chrome:** plano direto da Anthropic, sem WSL, e a ativação não pode ser feita pelo projeto. Mitigação: README claro e driver trocável.
 
 ## 11. Decisões registradas
 
 | Tema | Decisão |
 |---|---|
-| Instalação | Clone puro; `dados/` ignorada pelo git; `/atualizar` = `git pull` mais migrações |
+| Instalação | Clone puro; `dados/` ignorada pelo git; `atualizar` (argumento da `minha-vaga`) = `git pull` mais migrações |
 | Template do GitHub | Opcional, só para quem quiser backup privado |
 | Runtime | Python 3.10 ou mais novo, biblioteca padrão |
 | Idioma das instruções internas | Português, com templates por idioma já preparados |
@@ -169,24 +170,28 @@ Cada comando é uma skill. Toda skill que grava dados só roda quando o usuário
 | Acesso às fontes | Contrato + driver + playbooks; Claude in Chrome como driver padrão |
 | Dados | Arquivos legíveis em `dados/`, e não um banco |
 | Decisão do usuário | Perguntas com opções fixas; lote de 4 vagas |
-| Comandos | Só skills; o nome da pasta vira o comando |
+| Skills | Cinco skills por domínio e dois agentes. Só a `minha-vaga` é digitável; as demais respondem a frases |
+| Unidade de busca | Alvo, no lugar de perfil |
+| Fontes | Catálogo de 12 sempre visível; LinkedIn desativável; escolha por três perguntas de quatro opções |
+| Referência salarial | Quinta operação do contrato, lida da fonte, sem estimativa |
+| DOCX | O produto não cria leitor; depende do ambiente do usuário |
 | Cliques nas fontes | Ação `revelar`, só em controles de leitura declarados, com lista global de proibidos |
-| Subagentes e navegador | Confirmado pela prática; o `/diagnostico` testa o acesso |
+| Subagentes e navegador | Confirmado pela prática; o diagnóstico de fontes testa o acesso |
 | Dados de cada vaga | Dois arquivos: JSON com o estado e Markdown com a descrição |
 | Validação | Validador mínimo próprio, sem biblioteca externa |
-| Resumo ao abrir a sessão | Linha de status sempre visível e painel por `/vaga` (o gancho não mostra mensagem ao usuário) |
+| Resumo ao abrir a sessão | Linha de status sempre visível e painel por `/minha-vaga` (o gancho não mostra mensagem ao usuário) |
 
 ## 12. Etapas de construção
 
 | Etapa | O que acontece | Resultado |
 |---|---|---|
 | **A. Estrutura técnica** (concluída) | Pastas, convenções, configuração, contratos de dados e contrato de fontes | [Estrutura técnica](estrutura-tecnica.md) |
-| **B. Interface visual** | Refinar com o usuário cada tela (detalhes abaixo) | Catálogo de templates aprovado |
+| **B. Interface visual** (em andamento) | Refinar com o usuário cada tela (detalhes abaixo) | [Interface](interface.md): catálogo de telas aprovado |
 | **C. Templates e renderização** | Versões finais em widget e texto, e os scripts que as montam | Templates validados |
 | **D. Regras fixas** | Scripts de pretensão, fila, expiração, regra de silêncio, duplicidade e resumo | Núcleo testado |
 | **E. Acesso a fontes** | Contrato, driver Claude in Chrome, playbook do LinkedIn, depois as demais fontes e o diagnóstico | Captura funcionando |
-| **F. Skills e comandos** | Um fluxo por fase, de 0 a 6 | Jornada completa |
-| **G. Empacotamento** | README, pré-requisitos, aviso sobre termos das fontes, `/atualizar` e gancho de início | Pronto para compartilhar |
+| **F. Skills e agentes** | As cinco skills e os dois agentes, com um procedimento por fluxo, de 0 a 6 | Jornada completa |
+| **G. Empacotamento** | README, pré-requisitos, aviso sobre termos das fontes, `atualizar` e gancho de início | Pronto para compartilhar |
 | **H. Teste de ponta a ponta** | Dados fictícios e depois o autor como primeiro usuário | Ajustes finais |
 
 ### Etapa B: interface visual
@@ -198,9 +203,11 @@ Vem depois da A porque os widgets dependem dos contratos de dados, e antes da C 
 - os estados que não são o caso feliz: tela vazia, erro, fonte bloqueada, nenhuma vaga nova;
 - verificação em modo escuro e a versão em texto de cada widget;
 - a biblioteca de componentes compartilhados (cartão, selo, tabela, régua);
-- o desenho da escolha de fontes, dado o limite de opções das perguntas.
+- o desenho da escolha de fontes, dado o limite de opções das perguntas (resolvido: três perguntas de quatro opções).
+
+O andamento, com as telas já aprovadas e as que faltam, está em [interface](interface.md).
 
 ## 13. A verificar antes de implementar
 
 - Disponibilidade da ferramenta de widgets em cada cliente suportado.
-- A sintaxe exata da regra de permissão para rodar scripts Python, o formato completo do gancho de início de sessão e o comando da linha de status no Windows (lista completa na [estrutura técnica](estrutura-tecnica.md)).
+- A sintaxe exata da regra de permissão para rodar scripts Python, o formato completo do gancho de início de sessão, o comando da linha de status no Windows, os nomes dos campos de skill para esconder da lista e isolar contexto, e quais fontes atendem a referência salarial (lista completa na [estrutura técnica](estrutura-tecnica.md)).

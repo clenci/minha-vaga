@@ -17,23 +17,34 @@ Um profissional experiente que está em processo de recolocação. Ele perdeu ou
 
 ## 3. Princípios
 
-- **O processo é fixo e igual para todos.** O que muda de pessoa para pessoa fica só na configuração: perfis de vaga e preferências.
+- **O processo é fixo e igual para todos.** O que muda de pessoa para pessoa fica só na configuração: alvos e preferências.
 - **A decisão é sempre do usuário.** O produto sugere, não decide.
 - **O produto nunca age em nome do usuário.** Não se candidata, não escreve a recrutador, não faz login nem preenche formulário.
-- **O CV é aprovado uma vez, na fase 0.** O ajuste por vaga só reordena e enfatiza o que já existe, e nunca acrescenta fato.
+- **Nada é inventado.** O CV é aprovado uma vez, na fase 0, e o ajuste por vaga só reordena e enfatiza o que já existe. A referência salarial é lida de uma fonte, com data e amostra, e nunca estimada pelo produto.
 - **Todo estado é registrado na hora.** Nada espera um "fim de sessão".
 
-## 4. Jornada
+## 4. Termos usados
+
+| Termo | Significado |
+|---|---|
+| **Alvo** | Um alvo de busca: cargos, formatos de atuação, regimes, preferências e o CV base. A pessoa tem um ou mais |
+| **Perfil do LinkedIn** | A página da pessoa no LinkedIn, lida no onboarding para montar os fatos da carreira. Não é um alvo |
+| **Fila** | As vagas avaliadas que aguardam decisão |
+| **Referência salarial** | Mínimo e máximo de mercado por cargo e local, lidos de uma fonte |
+| **Piso** | Valor mensal abaixo do qual a pessoa não se candidata |
+| **Alvo salarial** | Valor mensal que a pessoa quer receber, e que o produto sugere como pretensão |
+
+## 5. Jornada
 
 A jornada é um ciclo, não uma linha reta: o usuário entra e sai dela várias vezes.
 
 | # | Fase | O usuário quer... | Decisão que é só dele |
 |---|---|---|---|
-| 0 | **Definir o alvo** | descrever um ou mais perfis de vaga, com a pretensão de cada um e o CV base | o que conta como boa vaga |
+| 0 | **Definir o alvo** | descrever um ou mais alvos de busca, com a referência e a pretensão salarial e o CV base de cada um | o que conta como boa vaga |
 | 1 | **Descobrir** | encontrar vagas novas sem rever as que já viu | quais fontes usar |
-| 2 | **Avaliar** | saber se a vaga encaixa em algum perfil, com razões claras e lacunas honestas | nenhuma (recebe uma leitura) |
+| 2 | **Avaliar** | saber se a vaga encaixa em algum alvo, com razões claras e lacunas honestas | nenhuma (recebe uma leitura) |
 | 3 | **Decidir** | escolher entre **candidatar** e **descartar** | tudo |
-| 4 | **Preparar** | ter o CV do perfil da vaga, com ajuste leve, e a pretensão calculada | aprovar o que vai enviar |
+| 4 | **Preparar** | ter o CV do alvo da vaga, com ajuste leve, e a pretensão calculada | aprovar o que vai enviar |
 | 5 | **Candidatar-se** | enviar e registrar o envio | enviar |
 | 6 | **Acompanhar** | saber o que está aberto e o que esfriou, e encerrar o que não voltou | quando desistir |
 | ↻ | **Retomar** | voltar depois de dias e saber onde parou | o que fazer na sessão |
@@ -47,68 +58,74 @@ A jornada é um ciclo, não uma linha reta: o usuário entra e sai dela várias 
 - **Fase 6:** o silêncio. A maioria das candidaturas não recebe resposta, e o usuário precisa de uma regra para encerrar sem culpa.
 - **Retomar:** se o usuário não souber onde parou, abandona o fluxo.
 
-## 5. Jobs por fase
+## 6. Jobs por fase
 
 Cada job traz o critério de "pronto".
 
 | # | Fase | Job (quando... quero... para...) | Pronto quando |
 |---|---|---|---|
-| 0 | Definir o alvo | Quando começo a busca, quero descrever que tipo de vaga procuro, o que não aceito e quanto espero ganhar, para que o resto do processo trabalhe a meu favor sem eu repetir isso a cada vaga. | Tenho ao menos um perfil completo: papéis, restrições, pretensão e CV base. |
-| 1 | Descobrir | Quando quero ver vagas novas, quero que apareçam só as que ainda não vi e que têm chance de encaixar, para não gastar tempo com repetição nem ruído. | Recebi uma lista de vagas novas, sem duplicadas e sem as que violam minhas restrições. |
-| 2 | Avaliar | Quando uma vaga parece promissora, quero saber se ela encaixa em algum dos meus perfis, com razões e lacunas ditas com franqueza, para decidir sem ler a descrição inteira. | Sei em qual perfil a vaga cai, o que encaixa e o que pesa contra. |
+| 0 | Definir o alvo | Quando começo a busca, quero descrever que tipo de vaga procuro, o que não aceito e quanto espero ganhar, para que o resto do processo trabalhe a meu favor sem eu repetir isso a cada vaga. | Tenho ao menos um alvo completo: cargos, formatos, regimes, pretensão e CV base. |
+| 1 | Descobrir | Quando quero ver vagas novas, quero que apareçam só as que ainda não vi e que têm chance de encaixar, para não gastar tempo com repetição nem ruído. | Recebi uma lista de vagas novas, sem duplicadas e sem as que violam meus alvos. |
+| 2 | Avaliar | Quando uma vaga parece promissora, quero saber se ela encaixa em algum dos meus alvos, com razões e lacunas ditas com franqueza, para decidir sem ler a descrição inteira. | Sei em qual alvo a vaga cai, o que encaixa e o que pesa contra. |
 | 3 | Decidir | Quando já tenho a leitura de uma vaga, quero escolher candidatar ou descartar sem estado intermediário, para manter a fila limpa e não carregar pendências. | A vaga saiu da fila com uma das duas saídas, e o motivo do descarte ficou registrado. |
-| 4 | Preparar | Quando decido candidatar, quero o CV do perfil da vaga, com um ajuste leve, e a pretensão calculada, para enviar rápido sem inventar nada e sem refazer o CV do zero. | Tenho o CV final aprovado e o valor de pretensão em mãos. |
+| 4 | Preparar | Quando decido candidatar, quero o CV do alvo da vaga, com um ajuste leve, e a pretensão calculada, para enviar rápido sem inventar nada e sem refazer o CV do zero. | Tenho o CV final aprovado e o valor de pretensão em mãos. |
 | 5 | Candidatar-se | Quando envio a candidatura, quero registrá-la na hora com data, CV usado e pretensão informada, para não perder o rastro do que mandei. | A candidatura está registrada com os três dados. |
 | 6 | Acompanhar | Quando as candidaturas ficam sem resposta, quero ver o que está aberto e há quanto tempo, e ter uma regra para encerrar o que esfriou, para não carregar culpa nem pendência indefinida. | Sei o estado de cada candidatura e encerrei as que passaram do prazo. |
 | ↻ | Retomar | Quando volto depois de dias, quero ver onde parei e o que merece atenção agora, para não gastar a sessão me reorientando. | Em um resumo curto, sei o que fazer a seguir. |
 | Config | Preferências | Quando percebo um padrão na minha busca (um motivo de descarte que se repete, uma fonte que não rende), quero registrar isso como preferência, para que o processo passe a respeitar sem eu repetir. | A preferência vale para as próximas vagas sem eu lembrar de reaplicá-la. |
 
-## 6. Funcionalidades da primeira versão
+## 7. Funcionalidades da primeira versão
 
 Nada fora desta lista entra na primeira versão.
 
 ### Fase 0: Definir o alvo
 
-- **0.1 Perfil de vaga.** Cadastrar um ou mais perfis, cada um com nome, papéis e títulos buscados e nível.
-- **0.2 Restrições do perfil.** Local, modalidade aceita e exclusões (tipos de vaga, empresas).
-- **0.3 Pretensão do perfil.** Os parâmetros descritos na seção 7.
-- **0.4 Fatos da carreira.** O produto lê o perfil do LinkedIn da pessoa e monta um rascunho enxuto dos fatos (cargos, períodos, resultados citados). A pessoa ajusta o que estiver errado ou faltando. Esse ajuste é a confirmação.
-- **0.5 CV base por perfil.** Montado a partir dos fatos confirmados, revisado e aprovado pela pessoa, com PDF gerado.
-- **0.6 Edição de perfis.** Alterar um perfil já criado.
-- **0.7 Onboarding guiado.** Parte do perfil do LinkedIn, propõe um rascunho de perfis, fatos e CV base, e a pessoa só corrige. A conversa existe apenas para o que o LinkedIn não traz: restrições, pretensão, prazo de expiração e idioma.
+- **0.1 Alvo de busca.** Cadastrar um ou mais alvos. Cada alvo tem:
+  - nome, cargos buscados e nível;
+  - **formatos de atuação, em pares de local e formato** (remoto, híbrido ou presencial), com o máximo de dias presenciais por semana quando for híbrido;
+  - **regimes aceitos** (CLT, PJ ou ambos);
+  - exclusões (empresas e termos de título que nunca devem entrar);
+  - preferências (termos de apoio, porte e setor da empresa), usadas só na avaliação, e que apenas sinalizam em "O que encaixa". Não filtram a busca e nunca baixam a nota.
+- **0.2 Referência salarial.** Para cada alvo, o produto oferece consultar mínimo e máximo de mercado por cargo e local em Glassdoor e outras fontes. A pessoa pode recusar e digitar os valores. O resultado aparece por cargo, com fonte, data e tamanho da amostra, sem média consolidada.
+- **0.3 Piso e alvo salarial.** Duas perguntas separadas: o **piso** é geral ou por alvo? O **alvo salarial** é geral ou por alvo? A pessoa define os valores olhando a referência e indica em que regime pensa (CLT ou PJ). O outro regime é calculado pelo fator de conversão.
+- **0.4 Fatos da carreira.** Três origens possíveis: o perfil do LinkedIn, um arquivo de CV importado (PDF e TXT, e DOCX quando o ambiente do usuário souber ler) ou preenchimento à mão. O produto monta um rascunho enxuto (cargos, períodos, resultados), e a pessoa ajusta o que estiver errado ou faltando. Esse ajuste é a confirmação.
+- **0.5 CV base por alvo.** Montado a partir dos fatos confirmados, revisado e aprovado pela pessoa, com PDF gerado.
+- **0.6 Edição de alvos e fatos.** Alterar o que foi definido, a qualquer momento.
+- **0.7 Onboarding guiado.** Parte do LinkedIn, de um arquivo ou do preenchimento manual, propõe um rascunho de alvos, fatos e CV base, e a pessoa só corrige. A conversa existe apenas para o que as origens não trazem: formatos, regimes, pretensão, prazo de expiração e idioma.
 - **0.8 Idioma.** O padrão é português (pt-BR). A pessoa pode escolher outro idioma, uma vez, e a escolha vale para o produto e para o CV.
 - **0.9 Prazo de expiração.** Pergunta explícita: quantos dias uma vaga parada na fila leva para ser considerada expirada. Sugestão: 45 dias.
+- **0.10 Período de publicação.** Configuração global: a busca considera vagas publicadas nos últimos N dias. Sugestão: 30 dias.
 
 ### Fase 1: Descobrir
 
-- **1.1 Escolha de fontes.** A tela abre com o padrão marcado (seção 8), e a pessoa adiciona ou remove fontes sem custo.
-- **1.2 Consultas sugeridas.** O produto propõe consultas a partir dos perfis, e a pessoa aprova antes de rodar.
-- **1.3 Captura automática.** Coleta o essencial de cada vaga (título, empresa, local, link) nas fontes escolhidas. É a parte central do produto.
+- **1.1 Escolha de fontes.** O catálogo de 12 fontes aparece sempre inteiro, com o padrão marcado (seção 9). A pessoa ativa e desativa fontes sem custo, inclusive o LinkedIn.
+- **1.2 Consultas sugeridas.** O produto monta as consultas só com os cargos e os pares de local e formato de cada alvo, usando o período de publicação global. A pessoa aprova antes de rodar.
+- **1.3 Captura automática.** Coleta o essencial de cada vaga (título, empresa, local, link) nas fontes ativas. É a parte central do produto.
 - **1.4 Memória do que já foi visto.** Remove vagas já vistas, decididas ou enviadas. Reconhece a mesma vaga entre fontes por empresa e título, e não só pelo id da fonte.
-- **1.5 Filtro por restrições.** Descarta o que viola as restrições do perfil e as preferências, sem ocupar a pessoa.
+- **1.5 Filtro pelos alvos.** Descarta o que viola os formatos, as exclusões e as preferências de exclusão, sem ocupar a pessoa.
 - **1.6 Entrada manual.** Exceção: colar o link ou o texto de uma vaga que a pessoa encontrou por conta própria (indicação, recrutador).
 
 ### Fase 2: Avaliar
 
 - **2.1 Leitura da descrição completa,** guardada, porque a vaga pode sair do ar.
-- **2.2 Encaixe em perfil.** Indica em qual perfil a vaga cai, ou que não cai em nenhum.
-- **2.3 Nota de 1 a 5,** com fatores lado a lado: modalidade, nível, salário (mesmo ausente) e encaixe.
-- **2.4 Lacunas e pontos de atenção,** ditos com franqueza e baseados nos fatos confirmados.
-- **2.5 Apresentação em lotes pequenos,** em formato fixo, para a pessoa decidir sem se perder.
+- **2.2 Encaixe em um único alvo.** A vaga é atribuída ao alvo de melhor encaixe, para o CV não ficar ambíguo. A pessoa pode trocar o alvo na hora de decidir.
+- **2.3 Nota de 1 a 5,** com fatores lado a lado: modalidade, nível e encaixe. O salário só aparece quando a vaga o informa.
+- **2.4 Resumo, o que encaixa, lacunas e atenção.** Uma frase sobre o que é a vaga. "O que encaixa" inclui os termos, o porte e o setor das preferências do alvo, quando a descrição os traz e eles batem. Lacunas ficam no formato "a vaga pede X / o seu registro tem Y", com no máximo 3. Campo sem conteúdo não aparece.
+- **2.5 Apresentação em lotes de 4 vagas,** com quadro-resumo no topo e formato fixo.
 
 ### Fase 3: Decidir
 
 - **3.1 Duas saídas:** candidatar ou descartar.
-- **3.2 Motivo do descarte.** Lista curta mais campo livre.
+- **3.2 Motivo do descarte.** Quatro motivos fixos (fora do que busco, salário abaixo do piso, local ou modalidade, nível ou escopo) mais campo livre.
 - **3.3 Fila única de decisão,** sem estado intermediário.
 - **3.4 Expiração.** A vaga que passa do prazo definido em 0.9 sem decisão expira sozinha como descarte "expirada", com aviso antes.
 
 ### Fase 4: Preparar
 
-- **4.1 Seleção do CV do perfil** da vaga.
+- **4.1 Seleção do CV do alvo** da vaga.
 - **4.2 Ajuste leve por vaga.** Palavras-chave e ênfase do resumo, sempre dentro dos fatos já confirmados, com o que mudou à vista.
 - **4.3 Aprovação e PDF final,** só depois do "ok" da pessoa.
-- **4.4 Pretensão sugerida da vaga** (CLT e PJ), mostrada à parte e **nunca dentro do CV**.
+- **4.4 Pretensão sugerida da vaga,** mostrada à parte, em CLT e PJ, numa régua com o piso, o alvo salarial e a referência de mercado. É o alvo salarial do alvo (ou o geral), e **nunca entra no CV**.
 
 ### Fase 5: Candidatar-se
 
@@ -131,7 +148,7 @@ Nada fora desta lista entra na primeira versão.
 
 ### Preferências
 
-- **P.1 Registrar preferência,** manualmente, a partir de um padrão que a pessoa percebeu.
+- **P.1 Registrar preferência,** manualmente, a partir de um padrão que a pessoa percebeu (por exemplo, excluir uma empresa ou um termo de título).
 - **P.2 Aplicação automática** das preferências na descoberta e na avaliação.
 - **P.3 Editar e remover preferências.**
 
@@ -141,34 +158,37 @@ Nada fora desta lista entra na primeira versão.
 - **S.2** Toda mudança de estado é registrada na hora.
 - **S.3** O CV base é aprovado pela pessoa na fase 0. O ajuste por vaga só reordena e enfatiza o que já existe, e nunca acrescenta fato.
 
-## 7. Pretensão salarial
+## 8. Pretensão salarial
 
-Por perfil, três parâmetros:
+A pretensão tem três partes, todas definidas na fase 0:
 
-1. **Regime de referência:** CLT ou PJ.
-2. **Valor-alvo mensal** nesse regime.
-3. **Piso mensal,** abaixo do qual a pessoa não se candidata.
+1. **Referência de mercado (0.2).** Mínimo e máximo por cargo e local, lidos de fontes como Glassdoor, com fonte, data e amostra. É só uma referência de terceiros: não entra em nenhum cálculo.
+2. **Piso (0.3).** Geral ou por alvo, à escolha da pessoa.
+3. **Alvo salarial (0.3).** Geral ou por alvo, à escolha da pessoa.
 
-O produto devolve o equivalente no outro regime por **um único fator de conversão**, com valor padrão que a pessoa pode ajustar. Não há parâmetros de deslocamento, de mercado, de degraus nem de histórico.
+O regime de referência da pretensão (CLT ou PJ) é uma escolha da pessoa. O equivalente no outro regime sai de **um único fator de conversão**, com valor padrão que ela pode ajustar. A pretensão sugerida de cada vaga é o alvo salarial, porque as vagas quase nunca informam salário, e quando informam é tarde no processo. Não há parâmetros de deslocamento, de degraus nem de histórico.
 
-## 8. Fontes de vagas
+## 9. Fontes de vagas
 
-O produto tem um catálogo de fontes que sabe consultar. Não há classificação de qualidade, porque ela depende do alvo de cada pessoa.
+O produto tem um catálogo de 12 fontes que sabe consultar, sempre visível por inteiro. Não há classificação de qualidade, porque ela depende do alvo de cada pessoa.
 
 | Grupo | Fontes | Comportamento |
 |---|---|---|
-| **Primária (padrão)** | LinkedIn | Já vem selecionada |
+| **Primária (padrão)** | LinkedIn | Já vem selecionada, mas pode ser desativada |
 | **Sugeridas (padrão)** | Gupy, Catho, Indeed | Já vêm sugeridas na escolha de fontes, e a pessoa pode tirá-las |
-| **Disponíveis** | Michael Page, Jobgether, Glassdoor, InfoJobs, Vagas.com, carreiras de consultorias (Thoughtworks, EY, PwC) | A pessoa adiciona se quiser |
+| **Disponíveis** | Michael Page, Jobgether, Glassdoor, InfoJobs, Vagas.com, Thoughtworks, EY, PwC | A pessoa adiciona se quiser |
 
 **Fora do catálogo:** Revelo e buscas de executive search, que não têm listagem pública de vagas. O recrutador que escreve diretamente entra pela entrada manual (1.6).
 
+**Fontes de referência salarial:** uma lista à parte, com Glassdoor e outras, definida e testada na construção.
+
 **Regras de produto:**
 
-- Nas fontes que exigem a pessoa logada ou pedem verificação anti-robô, o produto para só aquela fonte, avisa e segue com as outras. Ele nunca faz o login.
+- Nas fontes que exigem a pessoa logada ou pedem verificação anti-robô, o produto para só aquela fonte, avisa o que fazer e segue com as outras. Ele nunca faz o login.
 - Cada fonte do catálogo declara o que exige (por exemplo, login).
+- O LinkedIn desativado na busca continua podendo ser lido no onboarding, para montar os fatos.
 
-## 9. Fora do escopo
+## 10. Fora do escopo
 
 Nada disto entra na primeira versão nem está planejado:
 
@@ -177,20 +197,33 @@ Nada disto entra na primeira versão nem está planejado:
 - Carta de apresentação.
 - Histórico de buscas, aviso de vaga que reaparece após descarte, sinalização de vaga fora do ar e conferência se a vaga segue no ar.
 - Contadores de progresso.
-- Duplicar e desativar perfis.
+- Duplicar e desativar alvos.
 - Sugestão automática de preferências a partir de padrões.
 - Fluxo de desfecho positivo: quem é contratado simplesmente para de usar o sistema.
+- Remuneração anterior como base para a pretensão.
+- Faixa salarial observada nas vagas e salário da vaga como marcador na régua.
+- Estimativa de mercado feita pelo próprio produto, sem fonte.
+- Mecanismo próprio de leitura de DOCX: a importação depende do que o Claude do usuário já sabe ler.
+- Porte, setor e termos de apoio como filtro de busca.
 
-## 10. Decisões registradas
+## 11. Decisões registradas
 
 | Tema | Decisão |
 |---|---|
+| Unidade de busca | "Alvo", com cargos, formatos em pares de local e formato, regimes aceitos por alvo, exclusões e preferências |
+| Vaga e alvo | Uma vaga pertence a um único alvo, o de melhor encaixe |
+| Preferências do alvo | Termos de apoio, porte e setor só sinalizam em "O que encaixa". Nunca filtram nem baixam a nota |
+| Período de publicação | Configuração global, sugestão de 30 dias |
+| Referência salarial | Lida de fontes na fase 0, por cargo, com fonte, data e amostra. Sem média consolidada |
+| Piso e alvo salarial | Duas perguntas separadas, cada uma geral ou por alvo |
+| Salário da vaga | Aparece só quando informado. Não entra na régua nem altera a pretensão |
+| Pretensão sugerida da vaga | O alvo salarial, nunca no CV |
 | Ajuste do CV por vaga | Ajuste leve é permitido; o CV base nasce na fase 0 |
 | Carta de apresentação | Fora |
-| Decidir | Só candidatar ou descartar |
-| Remuneração | Parte da definição do alvo, por perfil |
+| Decidir | Só candidatar ou descartar, com quatro motivos de descarte mais campo livre |
 | Expiração da fila | Sim, com prazo perguntado na fase 0 (sugestão: 45 dias) |
 | Idioma | pt-BR por padrão, outro idioma escolhido na fase 0 |
-| Fatos da carreira | A partir do perfil do LinkedIn, com ajuste da pessoa |
+| Fatos da carreira | Três origens: LinkedIn, arquivo ou manual, sempre com ajuste da pessoa |
 | Captura de vagas | Automática no LinkedIn e em mais fontes; entrada manual só como exceção |
-| Fontes padrão | LinkedIn primária; Gupy, Catho e Indeed sugeridas |
+| Fontes | Catálogo de 12 sempre visível. Padrão: LinkedIn primária; Gupy, Catho e Indeed sugeridas. O LinkedIn pode ser desativado |
+| Lote de vagas | 4 vagas, com quadro-resumo |

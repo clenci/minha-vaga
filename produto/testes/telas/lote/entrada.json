@@ -65,7 +65,7 @@
       "fonte": "Catho",
       "resumo": "Definir a arquitetura de referência de um banco digital.",
       "fatores": [
-        {"rotulo": "Modalidade", "valor": "Presencial, Campinas"},
+        {"rotulo": "Modalidade", "valor": "Não informada"},
         {"rotulo": "Nível", "valor": "Compatível"},
         {"rotulo": "Encaixe", "valor": "Médio"}
       ],
@@ -73,8 +73,8 @@
         {"vaga_pede": "certificação AWS", "seu_registro": "sem certificação"},
         {"vaga_pede": "5 anos com arquitetura orientada a eventos", "seu_registro": "3 anos"}
       ]},
-      "atencao": {"itens": ["Presencial em Campinas, fora dos seus formatos."]},
-      "leitura": "Só vale se o presencial não for impeditivo.",
+      "atencao": {"itens": ["A descrição não informa a modalidade nem o local."]},
+      "leitura": "Confirme a modalidade antes de preparar o CV.",
       "url": "https://www.catho.com.br/vagas/arquiteto-principal/9981"
     },
     {

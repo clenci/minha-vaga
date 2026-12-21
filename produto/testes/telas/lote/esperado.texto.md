@@ -53,7 +53,7 @@ Catho · alvo Arquitetura
 
 Definir a arquitetura de referência de um banco digital.
 
-- Modalidade: Presencial, Campinas
+- Modalidade: Não informada
 - Nível: Compatível
 - Encaixe: Médio
 
@@ -62,9 +62,9 @@ Lacuna:
 - A vaga pede 5 anos com arquitetura orientada a eventos. O seu registro tem 3 anos.
 
 Atenção:
-- Presencial em Campinas, fora dos seus formatos.
+- A descrição não informa a modalidade nem o local.
 
-Minha leitura: Só vale se o presencial não for impeditivo.
+Minha leitura: Confirme a modalidade antes de preparar o CV.
 
 https://www.catho.com.br/vagas/arquiteto-principal/9981
 

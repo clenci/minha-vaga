@@ -210,10 +210,10 @@ def _vagas_do_lote_aprovado():
         encaixa=["Modalidade remota, como você prefere."], lacunas=[], atencao=["A descrição não cita o tamanho do time."],
         leitura="Boa opção, com escopo um pouco menor que o do seu último cargo.")
     vagas[2]["avaliacao"] = apoio.avaliacao(3, resumo="Definir a arquitetura de referência de um banco digital.",
-        fatores={"modalidade": "Presencial, Campinas", "nivel": "Compatível", "encaixe": "Médio"}, encaixa=[],
+        fatores={"modalidade": "Não informada", "nivel": "Compatível", "encaixe": "Médio"}, encaixa=[],
         lacunas=[{"vaga_pede": "certificação AWS", "seu_registro": "sem certificação"},
                  {"vaga_pede": "5 anos com arquitetura orientada a eventos", "seu_registro": "3 anos"}],
-        atencao=["Presencial em Campinas, fora dos seus formatos."], leitura="Só vale se o presencial não for impeditivo.")
+        atencao=["A descrição não informa a modalidade nem o local."], leitura="Confirme a modalidade antes de preparar o CV.")
     vagas[3]["avaliacao"] = apoio.avaliacao(2, resumo="Liderar um time pequeno de engenharia de dados em uma consultoria.",
         fatores={"modalidade": "Remoto", "nivel": "Abaixo do seu", "encaixe": "Baixo"}, encaixa=[], lacunas=[],
         atencao=["O escopo é de coordenação de um time de 4 pessoas."], leitura="")

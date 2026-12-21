@@ -40,6 +40,8 @@ Atenção:
 
 Minha leitura: {{.}}
 {{/leitura}}
+{{#url}}
 
-{{url}}
+{{.}}
+{{/url}}
 {{/vagas}}

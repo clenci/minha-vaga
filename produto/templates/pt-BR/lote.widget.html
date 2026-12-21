@@ -48,7 +48,9 @@
 <div class="mv-l">Minha leitura</div>
 <div>{{.}}</div>
 {{/leitura}}
-<div style="margin-top:10px"><a href="{{url}}">Abrir a vaga</a></div>
+{{#url}}
+<div style="margin-top:10px"><a href="{{.}}">Abrir a vaga</a></div>
+{{/url}}
 </div>
 {{/vagas}}
 </div>

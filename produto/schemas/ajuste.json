@@ -1,0 +1,77 @@
+{
+  "type": "object",
+  "required": [
+    "versao_formato"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "versao_formato": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "titulo": {
+      "type": "string"
+    },
+    "resumo": {
+      "type": "string"
+    },
+    "palavras_chave": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "destaques": {
+      "type": "object"
+    },
+    "competencias_agrupadas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "grupo",
+          "itens"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "grupo": {
+            "type": "string"
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "alteracoes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "campo",
+          "para"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "campo": {
+            "enum": [
+              "resumo",
+              "titulo",
+              "palavras_chave",
+              "enfase"
+            ]
+          },
+          "de": {
+            "type": "string"
+          },
+          "para": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

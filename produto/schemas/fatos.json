@@ -1,0 +1,203 @@
+{
+  "type": "object",
+  "required": [
+    "versao_formato",
+    "pessoa",
+    "experiencias"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "versao_formato": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "pessoa": {
+      "type": "object",
+      "required": [
+        "nome"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "nome": {
+          "type": "string"
+        },
+        "localidade": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "telefone": {
+          "type": "string"
+        },
+        "linkedin": {
+          "type": "string"
+        }
+      }
+    },
+    "experiencias": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "empresa",
+          "cargo",
+          "inicio"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "empresa": {
+            "type": "string"
+          },
+          "cargo": {
+            "type": "string"
+          },
+          "inicio": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          },
+          "fim": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          },
+          "resumo": {
+            "type": "string"
+          },
+          "resultados": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "formacao": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "curso",
+          "instituicao"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "tipo": {
+            "type": "string"
+          },
+          "curso": {
+            "type": "string"
+          },
+          "instituicao": {
+            "type": "string"
+          },
+          "situacao": {
+            "enum": [
+              "concluido",
+              "em_andamento",
+              "incompleto"
+            ]
+          },
+          "conclusao": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          }
+        }
+      }
+    },
+    "certificacoes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "titulo",
+          "emissor"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "titulo": {
+            "type": "string"
+          },
+          "emissor": {
+            "type": "string"
+          },
+          "emitida_em": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          },
+          "validade": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          }
+        }
+      }
+    },
+    "idiomas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "idioma",
+          "nivel"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "idioma": {
+            "type": "string"
+          },
+          "nivel": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "competencias": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "origem": {
+      "type": "object",
+      "required": [
+        "fonte",
+        "lido_em"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fonte": {
+          "enum": [
+            "linkedin",
+            "arquivo",
+            "manual"
+          ]
+        },
+        "lido_em": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "tipo": {
+          "enum": [
+            "pdf",
+            "docx",
+            "txt"
+          ]
+        }
+      }
+    },
+    "confirmado_em": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    }
+  }
+}

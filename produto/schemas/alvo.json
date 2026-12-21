@@ -1,0 +1,201 @@
+{
+  "type": "object",
+  "required": [
+    "versao_formato",
+    "nome",
+    "ativo",
+    "cargos",
+    "formatos",
+    "regimes",
+    "cv_base"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "versao_formato": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "nome": {
+      "type": "string"
+    },
+    "ativo": {
+      "type": "boolean"
+    },
+    "cargos": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "nivel": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "formatos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "local",
+          "modalidade",
+          "dias_presenciais_max"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "local": {
+            "type": "string"
+          },
+          "modalidade": {
+            "enum": [
+              "remoto",
+              "hibrido",
+              "presencial"
+            ]
+          },
+          "dias_presenciais_max": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "regimes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "clt",
+          "pj"
+        ]
+      },
+      "minItems": 1
+    },
+    "exclusoes": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "empresas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "termos_titulo": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "preferencias": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "termos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "porte": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "pequeno",
+              "medio",
+              "grande"
+            ]
+          }
+        },
+        "setor": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "pretensao": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "piso_mensal": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "alvo_mensal": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "referencia_salarial": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "cargo",
+          "local",
+          "minimo",
+          "maximo",
+          "regime",
+          "fonte",
+          "consultada_em",
+          "amostra"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "cargo": {
+            "type": "string"
+          },
+          "local": {
+            "type": "string"
+          },
+          "minimo": {
+            "type": "number",
+            "minimum": 0
+          },
+          "maximo": {
+            "type": "number",
+            "minimum": 0
+          },
+          "regime": {
+            "enum": [
+              "clt",
+              "pj"
+            ]
+          },
+          "fonte": {
+            "type": "string"
+          },
+          "consultada_em": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "amostra": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "cv_base": {
+      "type": "string"
+    }
+  }
+}

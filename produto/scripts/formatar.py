@@ -37,8 +37,13 @@ def _filtros_pt_br():
             return "hoje"
         return "há 1 dia" if n == 1 else f"há {n} dias"
 
+    def mil(valor):
+        n = _numero(valor) / 1000
+        texto = str(int(n)) if float(n).is_integer() else f"{n:.1f}".replace(".", ",")
+        return f"R$ {texto} mil"
+
     return {"data": data, "data_hora": data_hora, "dinheiro": dinheiro,
-            "plural": plural, "ha_dias": ha_dias, "mes_ano": _mes_ano}
+            "plural": plural, "ha_dias": ha_dias, "mes_ano": _mes_ano, "mil": mil}
 
 
 def _mes_ano(valor):
@@ -71,8 +76,13 @@ def _filtros_en():
             return "today"
         return "1 day ago" if n == 1 else f"{n} days ago"
 
+    def mil(valor):
+        n = _numero(valor) / 1000
+        texto = str(int(n)) if float(n).is_integer() else f"{n:.1f}"
+        return f"R$ {texto}k"
+
     return {"data": data, "data_hora": data_hora, "dinheiro": dinheiro,
-            "plural": plural, "ha_dias": ha_dias, "mes_ano": _mes_ano}
+            "plural": plural, "ha_dias": ha_dias, "mes_ano": _mes_ano, "mil": mil}
 
 
 IDIOMAS = {"pt-BR": _filtros_pt_br, "en": _filtros_en}

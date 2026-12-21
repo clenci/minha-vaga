@@ -1,4 +1,4 @@
-# minha-vaga: estrutura técnica (etapa A)
+# minha-vaga: estrutura técnica
 
 Detalha a estrutura do produto: pastas, convenções, configuração, entidades de dados, estados, contrato de fontes, skills e agentes. Parte do [plano técnico](plano-tecnico.md) e do [plano de produto](plano-de-produto.md), cujos números de funcionalidade (0.1, 1.3, S.1 e assim por diante) são citados aqui. As telas estão em [interface](interface.md).
 
@@ -62,7 +62,7 @@ minha-vaga/
 {
   "versao_formato": 1,
   "idioma": "pt-BR",
-  "expiracao_dias": 45,
+  "expiracao_dias": 5,
   "periodo_publicacao_dias": 30,
   "fator_conversao": 1.35,
   "pretensao": {
@@ -82,7 +82,7 @@ minha-vaga/
 | Campo | Tipo | Origem | Observação |
 |---|---|---|---|
 | `idioma` | texto | 0.8 | Padrão `pt-BR`. Vale para o produto e para o CV |
-| `expiracao_dias` | inteiro | 0.9 | Sugestão de 45 |
+| `expiracao_dias` | inteiro | 0.9 | Prazo da fila, não da vaga na fonte. Sugestão de 5. Conta da avaliação (`avaliada_em`) |
 | `periodo_publicacao_dias` | inteiro | 0.10 | Global. Sugestão de 30. Entra em toda consulta |
 | `fator_conversao` | número | 0.3 | Equivalência entre CLT e PJ. Valor padrão ajustável |
 | `pretensao.regime` | `clt` ou `pj` | 0.3 | Regime em que a pessoa pensa os valores. O outro sai do fator |
@@ -109,7 +109,7 @@ Os prazos da regra de silêncio (aviso aos 14 dias e encerramento com cerca de 4
 | `nivel` | texto | não | Nível desejado |
 | `formatos` | lista de pares | sim | Cada par: `local`, `modalidade` (`remoto`, `hibrido` ou `presencial`) e `dias_presenciais_max` (inteiro ou `null`, só para híbrido) |
 | `regimes` | lista (`clt`, `pj`) | sim | Regimes aceitos neste alvo |
-| `exclusoes` | objeto (`empresas`, `termos_titulo`, `tipos`) | não | O que nunca deve entrar. Aplicado por script no filtro 1.5 |
+| `exclusoes` | objeto (`empresas`, `termos_titulo`) | não | O que nunca deve entrar. Aplicado por script no filtro 1.5 |
 | `preferencias.termos` | lista de textos | não | Termos de apoio. Só avaliação, nunca consulta nem filtro |
 | `preferencias.porte` | lista (`pequeno`, `medio`, `grande`) | não | Três faixas fixas |
 | `preferencias.setor` | lista de textos | não | Lista livre, digitada pela pessoa |
@@ -171,7 +171,7 @@ O Markdown guarda só a descrição integral. O JSON guarda todo o resto.
 | `motivo_descarte` | texto ou `null` | Só para `descartada`: `fora_do_que_busco`, `salario_abaixo_do_piso`, `local_ou_modalidade` ou `nivel_ou_escopo` |
 | `motivo_descarte_nota` | texto ou `null` | Campo livre opcional |
 | `alvo` | texto ou `null` | O único alvo em que a vaga encaixa. A pessoa pode trocá-lo na decisão |
-| `capturada_em`, `lida_em`, `decidida_em` | data ou `null` | |
+| `capturada_em`, `lida_em`, `avaliada_em`, `decidida_em` | data ou `null` | `avaliada_em` marca a entrada na fila e é de onde conta o prazo de expiração |
 | `avaliacao.nota` | inteiro de 1 a 5 | |
 | `avaliacao.resumo` | texto | Uma frase sobre o que é a vaga |
 | `avaliacao.fatores` | objeto | `modalidade`, `nivel`, `encaixe` e, só quando a vaga informa, `salario` |
@@ -210,7 +210,7 @@ Resultado do último teste de cada fonte, para a tela de fontes: por fonte, `est
 
 ### 4.8 Evento: `dados/eventos.jsonl`
 
-Uma linha por mudança de estado: `ts`, `tipo`, `id`, `de`, `para`, `detalhe`. Tipos: `busca`, `captura`, `filtro`, `leitura`, `avaliacao`, `decisao`, `expiracao`, `preparo`, `envio`, `resposta`, `encerramento`, `correcao` e `config`. É a base da salvaguarda S.2 e do resumo de retomada. O evento `correcao` guarda o `de` e o `para` da correção e restaura o estado anterior da última mudança, sem apagar nenhum evento.
+Uma linha por mudança de estado: `ts`, `tipo`, `entidade` (`vaga`, `candidatura` ou `sistema`), `id`, `de`, `para` e `detalhe`. Quando a mudança pode ser desfeita, leva também `antes` (o registro como estava) e, se criou arquivos, `criou` (por exemplo `["candidatura"]`). Tipos: `busca`, `captura`, `filtro`, `leitura`, `avaliacao`, `decisao`, `expiracao`, `preparo`, `envio`, `resposta`, `encerramento`, `correcao` e `config`. É a base da salvaguarda S.2 e do resumo de retomada. O evento `correcao` guarda o `de` e o `para` da correção e restaura o estado anterior da última mudança, sem apagar nenhum evento.
 
 ## 5. Estados e transições
 
@@ -224,7 +224,7 @@ Uma linha por mudança de estado: `ts`, `tipo`, `id`, `de`, `para`, `detalhe`. T
 | `candidatar` | Decidida, CV a preparar | `preparada` |
 | `preparada` | CV aprovado e pretensão decidida (ou "não informar") | `enviada` |
 | `descartada` | Saiu da fila, com motivo | (fim) |
-| `expirada` | Passou do prazo de `expiracao_dias` sem decisão | (fim) |
+| `expirada` | Passou do prazo de `expiracao_dias` sem decisão. Sem aviso antes: a pessoa é avisada quando a vaga expira | (fim) |
 | `enviada` | A partir daqui a vida passa para a candidatura | — |
 
 **Candidatura**
@@ -378,7 +378,7 @@ A `minha-vaga` tem um `SKILL.md` curto, com a descrição que lista as situaçõ
 ### 7.4 Segurança das skills
 
 - **Nenhuma skill leva `disable-model-invocation`,** porque o disparo por frase natural é desejado. A proteção fica dentro dos procedimentos: toda ação que apaga, encerra ou muda estado pede confirmação, e nada externo é feito sem o usuário (S.1).
-- **As quatro especialistas não podem ser digitadas** pelo usuário (verificar o campo exato, seção 10).
+- **As quatro especialistas não podem ser digitadas** pelo usuário (verificar o campo exato, seção 11).
 - **As skills sem navegador levam `disallowed-tools` das ferramentas do navegador.** Quem navega é o agente leitor, chamado só pela `minha-vaga-fontes`.
 - **Campos desconhecidos no cabeçalho são ignorados em silêncio,** então um teste automático confere os nomes dos campos de cada skill e agente.
 
@@ -435,12 +435,73 @@ Tudo o que o usuário lê sai de um template. As telas estão em [interface](int
   - o vínculo (CLT, PJ ou autônomo) e a carta de apresentação ficam fora do CV;
   - testes: modelo e HTML contra arquivos esperados, formato seguro (nada de grade, tabela ou imagem), cabeçalhos na ordem, períodos em mês e ano, escape de HTML, seções vazias que somem, limites do ajuste e do nome do arquivo. A geração do PDF real roda com `MINHA_VAGA_TESTE_PDF=1`.
 
-## 9. Validação e testes
+## 9. Regras fixas (etapa D)
+
+Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, só com a biblioteca padrão. Cada um tem uma linha de comando (`python produto/scripts/<módulo>.py <comando>`) que devolve JSON, e os que produzem tela aceitam `--formato widget|texto|json`. Erros saem em JSON, em `stderr`, com código 1, dizendo o arquivo e o campo e afirmando que nada foi gravado.
+
+| Módulo | Faz |
+|---|---|
+| `armazem.py` | Única porta de escrita em `dados/`: grava de forma atômica, valida contra o schema antes de gravar, mantém `versao_formato` e anexa o evento. `MINHA_VAGA_DADOS`, `MINHA_VAGA_HOJE` e `MINHA_VAGA_AGORA` trocam a pasta e o relógio nos testes |
+| `estados.py` | Tabela de transições da seção 5, `mudar_vaga` e `mudar_candidatura`, e a correção (S.4) |
+| `texto.py` | Normalização e chave de duplicidade |
+| `descoberta.py` | Memória do que já foi visto (1.4), filtro 1.5 nos dois momentos, entrada manual (1.6) |
+| `preferencias.py` | Regras globais (P.1): listar, adicionar, editar e remover |
+| `fila.py` | Registro da avaliação, fila ordenada, lotes de 4, decisão e expiração |
+| `pretensao.py` | Sugestão, conversão CLT e PJ, piso e referência salarial |
+| `candidaturas.py` | Preparo, envio, respostas, encerramento e painel |
+| `silencio.py` | Regra de silêncio |
+| `resumo.py` | Retomada (R.1) e próxima ação (R.2) |
+| `cadastro.py` | Telas de alvos, onboarding e fatos |
+| `confirmacoes.py`, `vazios.py` | Telas de confirmação, de estado vazio e de erro |
+| `telas.py` | Ajudas comuns: saída por formato, nome das fontes e papel da nota |
+
+**Gravação e correção**
+
+- Toda gravação passa pelo `armazem`. Uma gravação que falha na validação não deixa nada para trás.
+- A correção desfaz a última mudança que ainda vale, restaurando o `antes` do evento. Só vale uma correção seguida, a captura não pode ser desfeita, e corrigir um envio move `dados/candidaturas/<id>` para `dados/candidaturas-corrigidas/`. O histórico não perde nenhum evento: a correção é um evento a mais.
+
+**Duplicidade e filtro (1.4 e 1.5)**
+
+- A chave é `empresa|título`, sem acento, pontuação nem sufixo societário (ltda, sa e semelhantes). A memória considera todos os estados, inclusive `filtrada`.
+- O filtro age em dois momentos. Na captura, sobre título, empresa e fonte: `exclusoes.empresas` e `exclusoes.termos_titulo` do alvo e as regras globais `excluir_empresa`, `excluir_termo_titulo` e `excluir_fonte`. Depois da leitura, sobre modalidade, local e dias presenciais contra os `formatos` do alvo e `excluir_modalidade`.
+- Dado ausente nunca barra. Com vários alvos ativos, a vaga só é barrada se todos a barrarem, e as regras globais valem para todos.
+- A entrada manual (1.6) recebe o id `manual-<hash>` e não passa pelo filtro, mas passa pela checagem de duplicidade.
+
+**Fila, decisão e expiração**
+
+- Ordem: nota maior primeiro e, no empate, a avaliada há mais tempo. O lote é de 4 vagas.
+- `config.expiracao_dias` é o prazo da fila, e não o da vaga na fonte (que quase nunca é publicado). O padrão é 5 dias, escolhido no onboarding. A contagem parte de `avaliada_em`, e a vaga expira quando os dias na fila passam do prazo, não quando o igualam.
+- Não há aviso antes. A expiração roda na abertura da sessão (`resumo.py retomar`), sem processo em segundo plano, grava um evento `expiracao` por vaga e a pessoa é avisada naquele momento. A vaga continua guardada, com a descrição.
+- A avaliação só é aceita para vaga já lida, com alvo ativo, e sem o fator de salário quando a vaga não informa salário. O descarte exige um dos quatro motivos fixos. Se uma decisão do lote falha, as outras seguem.
+
+**Pretensão (2.x)**
+
+- A sugestão é o alvo salarial do alvo (ou o geral, conforme `escopo_alvo`). O piso vem de `escopo_piso`.
+- A conversão usa o `fator_conversao` fixo (padrão 1,35, uma regra prática): PJ = CLT x fator e CLT = PJ ÷ fator, arredondados ao R$ 50 mais próximo. A tela mostra o fator usado.
+- O aviso de valor abaixo do piso aparece uma vez. A escala da régua tem passos de 5 mil e 10% de folga. A referência salarial é só consulta e nunca entra nos cálculos.
+
+**Candidaturas e silêncio**
+
+- `preparar` recebe o PDF aprovado, as páginas e a decisão sobre a pretensão (informar o regime e o valor, ou não informar), e leva a vaga de `candidatar` a `preparada` num evento só. Os campos `cv_aprovado`, `paginas_cv` e `pretensao_informada` ficam na vaga, e o PDF em `dados/preparo/<id>/`.
+- `enviar` só registra o que a pessoa já fez por conta própria. Congela o CV como `dados/candidaturas/<id>/cv-enviado.pdf`, somente leitura, e cria o registro da candidatura com a pretensão informada. A data de envio não pode ser futura.
+- Regra de silêncio, fixa no produto e fora da configuração: aviso aos 14 dias e sugestão de encerrar aos 45. Os dias contam do último registro, que é o envio ou a última resposta de avanço. A candidatura em processo continua "Em processo", mas passa a ser sugerida para encerrar ao fim de 45 dias sem novidade. O produto nunca encerra sozinho: a pessoa confirma.
+- Resposta negativa encerra como `recusada`. Avanços seguidos são permitidos e ficam todos registrados.
+- O painel mostra as abertas da mais antiga para a mais recente e as dez encerradas mais recentes, com a contagem total no rodapé quando há mais.
+
+**Retomada**
+
+- A próxima ação é uma só, nesta ordem: concluir o onboarding, enviar a vaga pronta, preparar a vaga a candidatar, decidir a fila, decidir se encerra uma candidatura de 45 dias, acompanhar as que esfriaram e, por fim, buscar vagas novas.
+
+**Testes**
+
+- `python -m unittest discover -s produto/testes` roda tudo, cada teste com uma pasta de dados temporária e a data fixada em 2026-12-20. As telas montadas pelos scripts são comparadas, uma a uma, com as amostras aprovadas da etapa B.
+
+## 10. Validação e testes
 
 - **Validador mínimo próprio,** só com a biblioteca padrão: tipos, campos obrigatórios, listas de valores permitidos e limites numéricos. Todo JSON é validado antes de ser gravado.
 - **Testes:** extratores contra as páginas de amostra; templates renderizados contra versões esperadas; estados e transições; teste de playbook contra a lista de proibidos; teste dos cabeçalhos das skills e dos agentes; teste que recusa cor escrita direto nos templates (só variáveis do tema).
 
-## 10. A verificar na implementação
+## 11. A verificar na implementação
 
 - A sintaxe exata da regra de permissão para rodar scripts Python.
 - O formato completo do gancho de início de sessão.
@@ -450,7 +511,7 @@ Tudo o que o usuário lê sai de um template. As telas estão em [interface](int
 - Se o disparo de uma skill por outra, por instrução no procedimento, se comporta de forma estável.
 - Quais fontes atendem `consultar_referencia_salarial` na prática.
 
-## 11. Decisões
+## 12. Decisões
 
 ### Etapa A
 
@@ -480,3 +541,15 @@ Tudo o que o usuário lê sai de um template. As telas estão em [interface](int
 | Cores | Só variáveis do tema nos templates, com teste automático |
 | Motor de templates | Próprio, sem lógica, só com a biblioteca padrão. Jinja seria dependência externa |
 | Formato das telas | `config.telas`: `auto` ou `texto` |
+
+### Etapa D
+
+| Tema | Decisão |
+|---|---|
+| Prazo da fila | Padrão de 5 dias, configurável no onboarding. É o prazo do produto, não o da vaga na fonte |
+| Aviso de expiração | Nenhum antes. A pessoa é avisada quando a vaga expira, na abertura da sessão |
+| Silêncio | Aviso aos 14 dias e sugestão de encerrar aos 45, contados do último registro. Constantes do produto |
+| Conversão CLT e PJ | Fator fixo `fator_conversao` (padrão 1,35), arredondando ao R$ 50 mais próximo |
+| Escrita | Só pelo `armazem`, com validação antes de gravar e evento em `eventos.jsonl` |
+| Exclusões do alvo | `empresas` e `termos_titulo`. O campo `tipos` foi retirado, porque nenhum plano o definia |
+| Ordem dos alvos | Alfabética pelo nome |

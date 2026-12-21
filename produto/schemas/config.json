@@ -1,0 +1,119 @@
+{
+  "type": "object",
+  "required": [
+    "versao_formato",
+    "idioma",
+    "expiracao_dias",
+    "periodo_publicacao_dias",
+    "fator_conversao",
+    "pretensao",
+    "driver",
+    "fontes_ativas",
+    "telas",
+    "onboarding"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "versao_formato": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "idioma": {
+      "type": "string"
+    },
+    "expiracao_dias": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "periodo_publicacao_dias": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "fator_conversao": {
+      "type": "number",
+      "minimum": 1
+    },
+    "pretensao": {
+      "type": "object",
+      "required": [
+        "regime",
+        "escopo_piso",
+        "escopo_alvo",
+        "piso_mensal",
+        "alvo_mensal"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "regime": {
+          "enum": [
+            "clt",
+            "pj"
+          ]
+        },
+        "escopo_piso": {
+          "enum": [
+            "geral",
+            "por_alvo"
+          ]
+        },
+        "escopo_alvo": {
+          "enum": [
+            "geral",
+            "por_alvo"
+          ]
+        },
+        "piso_mensal": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "alvo_mensal": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "driver": {
+      "type": "string"
+    },
+    "fontes_ativas": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "telas": {
+      "enum": [
+        "auto",
+        "texto"
+      ]
+    },
+    "onboarding": {
+      "type": "object",
+      "required": [
+        "etapa",
+        "concluido_em"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "etapa": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "concluido_em": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "type": "object",
+  "required": [
+    "ts",
+    "tipo",
+    "entidade",
+    "id",
+    "de",
+    "para"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ts": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "tipo": {
+      "enum": [
+        "busca",
+        "captura",
+        "filtro",
+        "leitura",
+        "avaliacao",
+        "decisao",
+        "expiracao",
+        "preparo",
+        "envio",
+        "resposta",
+        "encerramento",
+        "correcao",
+        "config"
+      ]
+    },
+    "entidade": {
+      "enum": [
+        "vaga",
+        "candidatura",
+        "sistema"
+      ]
+    },
+    "id": {
+      "type": "string"
+    },
+    "de": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "para": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "detalhe": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "antes": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "criou": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

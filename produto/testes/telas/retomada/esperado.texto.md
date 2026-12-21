@@ -5,7 +5,7 @@
 - Pedem atenção: 2
 - Última busca: há 2 dias
 
-**Próxima ação:** Decidir as 8 vagas avaliadas. A mais antiga espera há 12 dias e expira em 33. Diga: "tenho vagas para decidir?".
+**Próxima ação:** Decidir as 8 vagas avaliadas. A mais antiga espera há 3 dias. Diga: "tenho vagas para decidir?".
 
 **2 candidaturas esfriaram** Empresa B (22 dias) e Empresa C (35 dias) passaram dos 14 dias sem retorno.
 

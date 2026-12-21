@@ -93,7 +93,7 @@ Nada fora desta lista entra na primeira versão.
 - **0.6 Edição de alvos e fatos.** Alterar o que foi definido, a qualquer momento.
 - **0.7 Onboarding guiado,** em seis etapas: sobre você (idioma e fatos), o que procura (alvos), quanto espera (referência, piso e alvo salarial), seu CV, como busca (prazos e fontes) e confirmação. Parte do LinkedIn, de um arquivo ou do preenchimento manual, propõe um rascunho de fatos e de alvos, e a pessoa só corrige. A conversa existe apenas para o que as origens não trazem. A pessoa pode parar a qualquer momento e continuar de onde parou.
 - **0.8 Idioma.** O padrão é português (pt-BR). A pessoa pode escolher outro idioma, uma vez, e a escolha vale para o produto e para o CV.
-- **0.9 Prazo de expiração.** Pergunta explícita: quantos dias uma vaga parada na fila leva para ser considerada expirada. Sugestão: 45 dias.
+- **0.9 Prazo de expiração.** Pergunta explícita: quantos dias uma vaga parada na fila leva para ser considerada expirada. É o prazo da fila, e não o da vaga na fonte. Sugestão: 5 dias.
 - **0.10 Período de publicação.** Configuração global: a busca considera vagas publicadas nos últimos N dias. Sugestão: 30 dias.
 
 ### Fase 1: Descobrir
@@ -118,7 +118,7 @@ Nada fora desta lista entra na primeira versão.
 - **3.1 Duas saídas:** candidatar ou descartar.
 - **3.2 Motivo do descarte.** Quatro motivos fixos (fora do que busco, salário abaixo do piso, local ou modalidade, nível ou escopo) mais campo livre.
 - **3.3 Fila única de decisão,** sem estado intermediário.
-- **3.4 Expiração.** A vaga que passa do prazo definido em 0.9 sem decisão expira sozinha como descarte "expirada", com aviso antes.
+- **3.4 Expiração.** A vaga que passa do prazo definido em 0.9 sem decisão expira sozinha como descarte "expirada". Não há aviso antes: a pessoa é avisada quando a vaga expira, e a vaga continua guardada com a descrição.
 
 ### Fase 4: Preparar
 
@@ -222,7 +222,7 @@ Nada disto entra na primeira versão nem está planejado:
 | Ajuste do CV por vaga | Ajuste leve é permitido; o CV base nasce na fase 0 |
 | Carta de apresentação | Fora |
 | Decidir | Só candidatar ou descartar, com quatro motivos de descarte mais campo livre |
-| Expiração da fila | Sim, com prazo perguntado na fase 0 (sugestão: 45 dias) |
+| Expiração da fila | Sim, com prazo perguntado na fase 0 (sugestão: 5 dias), sem aviso antes. Avisa só quando expira |
 | Idioma | pt-BR por padrão, outro idioma escolhido na fase 0 |
 | Fatos da carreira | Três origens: LinkedIn, arquivo ou manual, sempre com ajuste da pessoa |
 | Captura de vagas | Automática no LinkedIn e em mais fontes; entrada manual só como exceção |

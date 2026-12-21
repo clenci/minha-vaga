@@ -1,0 +1,49 @@
+{
+  "type": "object",
+  "required": [
+    "versao_formato",
+    "fontes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "versao_formato": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "fontes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "fonte",
+          "estado",
+          "testada_em",
+          "detalhe"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "fonte": {
+            "type": "string"
+          },
+          "estado": {
+            "enum": [
+              "ok",
+              "login_necessario",
+              "verificacao",
+              "quebrada"
+            ]
+          },
+          "testada_em": {
+            "type": "string"
+          },
+          "detalhe": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

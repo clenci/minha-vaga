@@ -126,9 +126,10 @@ Os prazos da regra de silêncio (aviso aos 14 dias e encerramento com cerca de 4
 
 | Campo | Tipo | Descrição |
 |---|---|---|
-| `pessoa` | objeto | Nome, localidade e contatos (e-mail, telefone, LinkedIn) |
-| `experiencias` | lista | `id`, `empresa`, `cargo`, `inicio`, `fim` (ou `null`), `resumo`, `resultados` |
-| `formacao` | lista | `instituicao`, `curso`, `ano` |
+| `pessoa` | objeto | `nome`, `localidade`, `email`, `telefone` e `linkedin` |
+| `experiencias` | lista | `id`, `empresa` (só o nome), `cargo`, `inicio` e `fim` em `AAAA-MM` (`fim` `null` para o cargo atual), `resumo` e `resultados` |
+| `formacao` | lista | `tipo`, `curso`, `instituicao` por extenso, `situacao` (`concluido`, `em_andamento` ou `incompleto`) e `conclusao` em `AAAA-MM` |
+| `certificacoes` | lista | `titulo`, `emissor`, `emitida_em` e `validade` (opcional), em `AAAA-MM` |
 | `idiomas` | lista | `idioma`, `nivel` |
 | `competencias` | lista de textos | Competências confirmadas |
 | `origem` | objeto | `fonte` (`linkedin`, `arquivo` ou `manual`) e `lido_em`. Para `arquivo`, também o `tipo` (`pdf`, `docx` ou `txt`) |
@@ -142,11 +143,14 @@ Os prazos da regra de silêncio (aviso aos 14 dias e encerramento com cerca de 4
 |---|---|---|
 | `alvo` | texto | Nome do alvo a que pertence |
 | `idioma` | texto | Idioma do CV |
+| `titulo` | texto | A linha sob o nome |
 | `resumo` | texto | Resumo profissional |
-| `qualificacoes` | lista de textos | Qualificações principais |
-| `experiencias` | lista | `experiencia_id` (de `fatos.json`) e `destaques` |
+| `qualificacoes` | lista | Opcional. Cada item tem `rotulo` e `texto` |
+| `experiencias` | lista | `experiencia_id` (de `fatos.json`), `destaques` (subconjunto dos `resultados`, opcional) e `compacta` (mostra só empresa, cargo e período) |
 | `competencias_agrupadas` | lista | `grupo` e `itens` |
 | `gerado_em` | data | Quando foi aprovado |
+
+Formação, certificações e idiomas não ficam no CV base: o CV os lê dos fatos. O ajuste leve por vaga só troca `titulo` e `resumo`, a ordem dos destaques e a ordem e o agrupamento das competências, e nunca acrescenta o que não está nos fatos.
 
 ### 4.4 Vaga: `dados/vagas/<id>.json` e `dados/vagas/<id>.md`
 
@@ -411,7 +415,7 @@ Tudo o que o usuário lê sai de um template. As telas estão em [interface](int
   - `{{campo | filtro "arg"}}` aplica um filtro de formatação;
   - `{{> componente a=b}}` inclui um componente, com argumentos.
 - **Telas com template:** `retomada`, `lote`, `fontes`, `referencia_salarial`, `alvos`, `onboarding`, `fatos` (rascunho), `ficha_cv`, `pretensao`, `pronto`, `candidaturas`, `confirmacao` (decisão, envio, resposta e correção) e `estado` (vazios e erros, um por vez). As posições da régua e das barras são percentuais calculados pelo script de domínio.
-- **Formatação por idioma,** `produto/scripts/formatar.py`: `data`, `data_hora`, `dinheiro`, `plural` e `ha_dias`. Acrescentar um idioma é acrescentar uma função.
+- **Formatação por idioma,** `produto/scripts/formatar.py`: `data`, `data_hora`, `dinheiro`, `plural`, `ha_dias` e `mes_ano`. Há `pt-BR` e `en`. Acrescentar um idioma é acrescentar uma função.
 - **Dados de cada tela,** em `produto/schemas/telas/<tela>.json`, validados antes de renderizar. Os scripts de domínio montam esse JSON a partir de `dados/`, e o Claude nunca monta HTML. Convenções:
   - datas em ISO e números crus, formatados pelos filtros;
   - rótulos de exibição já prontos (como `nota_rotulo`);
@@ -421,6 +425,15 @@ Tudo o que o usuário lê sai de um template. As telas estão em [interface](int
 - **Formato escolhido:** `config.telas` (`auto` ou `texto`). Em `auto`, o Claude usa o widget quando a ferramenta existe e o texto quando não existe. A pessoa muda o ajuste pelo argumento `ajustes`.
 - **Galeria de conferência,** `python produto/scripts/galeria.py`: gera `dados/galeria.html` com todas as telas das amostras, em tema claro e escuro lado a lado, mais a versão em texto. As variáveis de cor do cliente são simuladas só nessa página.
 - **Testes,** `python -m unittest discover -s produto/testes`: o motor, o validador e as telas (saída igual ao arquivo esperado, mesmos fatos em widget e texto, HTML bem formado, título oculto de acessibilidade e nenhuma cor escrita direto). Depois de mudar um template, `ATUALIZAR=1` regrava os arquivos esperados, que devem ser revistos.
+- **CV,** `produto/scripts/cv.py`, com um template por idioma (`produto/templates/<idioma>/cv.html`, em arquivo próprio e trocável). Um formato só, em coluna única, que serve a quem lê e à triagem automática:
+  - sem grade, tabela, imagem, ícone, cabeçalho ou rodapé repetido; fonte do sistema, texto selecionável e uma só cor de destaque;
+  - cabeçalhos padrão, na língua do CV e nesta ordem: Resumo Profissional, Qualificações Principais (opcional), Experiência Profissional, Competências, Formação, Certificações e Idiomas (em inglês: Professional Summary, Key Qualifications, Professional Experience, Skills, Education, Certifications e Languages). Seção sem conteúdo some;
+  - um vínculo e um cargo por bloco, em ordem cronológica reversa, com empresa, cargo e período em linhas seguidas. Período em `mm/aaaa a mm/aaaa` (`atual` ou `present` no cargo em curso). Depois, uma frase de escopo e os resultados em marcadores; a experiência `compacta` mostra só as três linhas;
+  - subcomandos: `montar` (fatos, CV base e ajuste viram o modelo, validado por `produto/schemas/cv.json`), `html`, `pdf` e `nome`;
+  - **PDF pelo Chrome sem interface** (Chrome, Chromium ou Edge, ou o caminho em `MINHA_VAGA_NAVEGADOR`). O script conta as páginas: 2 é o ideal, 3 são aceitas, e acima disso avisa para tornar compactas as experiências mais antigas, sem diminuir a fonte;
+  - **nome do arquivo** `cv-<nome>-<sobrenome>-<empresa>.pdf`, em minúsculas e sem acento, com no máximo 50 caracteres contando a extensão (`-en` no CV em inglês);
+  - o vínculo (CLT, PJ ou autônomo) e a carta de apresentação ficam fora do CV;
+  - testes: modelo e HTML contra arquivos esperados, formato seguro (nada de grade, tabela ou imagem), cabeçalhos na ordem, períodos em mês e ano, escape de HTML, seções vazias que somem, limites do ajuste e do nome do arquivo. A geração do PDF real roda com `MINHA_VAGA_TESTE_PDF=1`.
 
 ## 9. Validação e testes
 

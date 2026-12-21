@@ -1,0 +1,95 @@
+{
+  "idioma": "pt-BR",
+  "nome": "Nome Sobrenome",
+  "titulo": "Liderança de engenharia e modernização | 18 anos em tecnologia",
+  "contato": "São Paulo, SP · nome@exemplo.com · +55 11 90000-0000 · linkedin.com/in/exemplo",
+  "resumo": "Líder de engenharia com 18 anos em tecnologia, com foco em modernização de plataformas e times grandes. Reduziu o tempo de entrega de 6 semanas para 2.",
+  "experiencias": [
+    {
+      "empresa": "Empresa A",
+      "cargo": "Head de Engenharia",
+      "inicio": "2021-03",
+      "fim": null,
+      "escopo": "Liderança de seis times de engenharia de uma plataforma de pagamentos em expansão.",
+      "destaques": {
+        "itens": [
+          "Migração de 40 serviços para a nova plataforma.",
+          "Redução do tempo de entrega de 6 semanas para 2 com práticas de fluxo e qualidade.",
+          "Criação do comitê de arquitetura, que passou a decidir padrões de integração."
+        ]
+      }
+    },
+    {
+      "empresa": "Empresa B & Cia",
+      "cargo": "Gerente de Arquitetura",
+      "inicio": "2016-05",
+      "fim": "2021-02",
+      "escopo": "Governança de arquitetura para 12 produtos.",
+      "destaques": {
+        "itens": [
+          "Padrões de integração adotados por 9 equipes."
+        ]
+      }
+    },
+    {
+      "empresa": "Empresa C",
+      "cargo": "Desenvolvedor sênior",
+      "inicio": "2011-02",
+      "fim": "2016-04"
+    }
+  ],
+  "qualificacoes": {
+    "itens": [
+      {
+        "rotulo": "Liderança de times grandes",
+        "texto": "Seis times de engenharia, 48 pessoas, em uma plataforma de pagamentos."
+      },
+      {
+        "rotulo": "Modernização de plataformas",
+        "texto": "Migração de 40 serviços para uma plataforma nova, sem parada."
+      }
+    ]
+  },
+  "competencias": {
+    "linhas": [
+      {
+        "rotulo": "Liderança e arquitetura",
+        "valor": "gestão de líderes, governança de arquitetura, modernização"
+      },
+      {
+        "rotulo": "Entrega",
+        "valor": "fluxo contínuo, observabilidade, qualidade"
+      }
+    ]
+  },
+  "formacao": {
+    "itens": [
+      {
+        "curso": "Bacharelado em Ciência da Computação",
+        "instituicao": "Instituição X",
+        "situacao_rotulo": "Concluído em",
+        "conclusao": "2010-12"
+      },
+      {
+        "curso": "Especialização em Gestão de Projetos",
+        "instituicao": "Instituição Y",
+        "situacao_rotulo": "Em andamento"
+      }
+    ]
+  },
+  "certificacoes": {
+    "itens": [
+      {
+        "titulo": "Certificação Y",
+        "emissor": "Emissor Z",
+        "detalhe": "Emitida em 06/2022 · Validade 06/2025"
+      },
+      {
+        "titulo": "Certificação W",
+        "emissor": "Emissor V",
+        "detalhe": "Emitida em 11/2019"
+      }
+    ]
+  },
+  "idiomas": "Português (nativo) · Inglês (avançado)"
+}

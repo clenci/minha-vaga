@@ -1,0 +1,44 @@
+{
+  "titulo": "Engineering and platform leadership | 18 years in technology",
+  "resumo": "Engineering leader with 18 years in technology, 9 of them leading up to 6 teams on payments and retail platforms. Cut delivery time from 6 weeks to 2.",
+  "qualificacoes": [
+    {
+      "rotulo": "Large team leadership",
+      "texto": "Six engineering teams, 48 people, on a payments platform."
+    },
+    {
+      "rotulo": "Platform modernization",
+      "texto": "Migrated 40 services to a new platform with no downtime."
+    }
+  ],
+  "competencias_agrupadas": [
+    {
+      "grupo": "Leadership and architecture",
+      "itens": [
+        "people leadership",
+        "architecture governance",
+        "modernization"
+      ]
+    },
+    {
+      "grupo": "Delivery",
+      "itens": [
+        "continuous flow",
+        "observability",
+        "quality"
+      ]
+    }
+  ],
+  "experiencias": [
+    {
+      "experiencia_id": "e1"
+    },
+    {
+      "experiencia_id": "e2"
+    },
+    {
+      "experiencia_id": "e3",
+      "compacta": true
+    }
+  ]
+}

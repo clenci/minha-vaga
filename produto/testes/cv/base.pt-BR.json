@@ -1,0 +1,44 @@
+{
+  "titulo": "Liderança de engenharia e plataformas | 18 anos em tecnologia",
+  "resumo": "Líder de engenharia com 18 anos em tecnologia, 9 deles à frente de times de até 6 equipes em plataformas de pagamentos e varejo. Reduziu o tempo de entrega de 6 semanas para 2 com práticas de fluxo e qualidade.",
+  "qualificacoes": [
+    {
+      "rotulo": "Liderança de times grandes",
+      "texto": "Seis times de engenharia, 48 pessoas, em uma plataforma de pagamentos."
+    },
+    {
+      "rotulo": "Modernização de plataformas",
+      "texto": "Migração de 40 serviços para uma plataforma nova, sem parada."
+    }
+  ],
+  "competencias_agrupadas": [
+    {
+      "grupo": "Liderança e arquitetura",
+      "itens": [
+        "gestão de líderes",
+        "governança de arquitetura",
+        "modernização"
+      ]
+    },
+    {
+      "grupo": "Entrega",
+      "itens": [
+        "fluxo contínuo",
+        "observabilidade",
+        "qualidade"
+      ]
+    }
+  ],
+  "experiencias": [
+    {
+      "experiencia_id": "e1"
+    },
+    {
+      "experiencia_id": "e2"
+    },
+    {
+      "experiencia_id": "e3",
+      "compacta": true
+    }
+  ]
+}

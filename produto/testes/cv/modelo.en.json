@@ -1,0 +1,94 @@
+{
+  "idioma": "en",
+  "nome": "Nome Sobrenome",
+  "titulo": "Engineering and platform leadership | 18 years in technology",
+  "contato": "Sao Paulo, Brazil · nome@exemplo.com · +55 11 90000-0000 · linkedin.com/in/exemplo",
+  "resumo": "Engineering leader with 18 years in technology, 9 of them leading up to 6 teams on payments and retail platforms. Cut delivery time from 6 weeks to 2.",
+  "experiencias": [
+    {
+      "empresa": "Empresa A",
+      "cargo": "Head of Engineering",
+      "inicio": "2021-03",
+      "fim": null,
+      "escopo": "Leadership of six engineering teams on a growing payments platform.",
+      "destaques": {
+        "itens": [
+          "Cut delivery time from 6 weeks to 2 with flow and quality practices.",
+          "Migrated 40 services to the new platform."
+        ]
+      }
+    },
+    {
+      "empresa": "Empresa B & Cia",
+      "cargo": "Architecture Manager",
+      "inicio": "2016-05",
+      "fim": "2021-02",
+      "escopo": "Architecture governance for 12 products.",
+      "destaques": {
+        "itens": [
+          "Integration standards adopted by 9 teams."
+        ]
+      }
+    },
+    {
+      "empresa": "Empresa C",
+      "cargo": "Senior Developer",
+      "inicio": "2011-02",
+      "fim": "2016-04"
+    }
+  ],
+  "qualificacoes": {
+    "itens": [
+      {
+        "rotulo": "Large team leadership",
+        "texto": "Six engineering teams, 48 people, on a payments platform."
+      },
+      {
+        "rotulo": "Platform modernization",
+        "texto": "Migrated 40 services to a new platform with no downtime."
+      }
+    ]
+  },
+  "competencias": {
+    "linhas": [
+      {
+        "rotulo": "Leadership and architecture",
+        "valor": "people leadership, architecture governance, modernization"
+      },
+      {
+        "rotulo": "Delivery",
+        "valor": "continuous flow, observability, quality"
+      }
+    ]
+  },
+  "formacao": {
+    "itens": [
+      {
+        "curso": "Bachelor in Computer Science",
+        "instituicao": "Institution X",
+        "situacao_rotulo": "Completed in",
+        "conclusao": "2010-12"
+      },
+      {
+        "curso": "Postgraduate in Project Management",
+        "instituicao": "Institution Y",
+        "situacao_rotulo": "In progress"
+      }
+    ]
+  },
+  "certificacoes": {
+    "itens": [
+      {
+        "titulo": "Certification Y",
+        "emissor": "Issuer Z",
+        "detalhe": "Issued 06/2022 · Valid until 06/2025"
+      },
+      {
+        "titulo": "Certification W",
+        "emissor": "Issuer V",
+        "detalhe": "Issued 11/2019"
+      }
+    ]
+  },
+  "idiomas": "Portuguese (native) · English (advanced)"
+}

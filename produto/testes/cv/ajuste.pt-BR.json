@@ -1,0 +1,11 @@
+{
+  "titulo": "Liderança de engenharia e modernização | 18 anos em tecnologia",
+  "resumo": "Líder de engenharia com 18 anos em tecnologia, com foco em modernização de plataformas e times grandes. Reduziu o tempo de entrega de 6 semanas para 2.",
+  "destaques": {
+    "e1": [
+      "Migração de 40 serviços para a nova plataforma.",
+      "Redução do tempo de entrega de 6 semanas para 2 com práticas de fluxo e qualidade.",
+      "Criação do comitê de arquitetura, que passou a decidir padrões de integração."
+    ]
+  }
+}

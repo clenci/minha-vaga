@@ -100,7 +100,10 @@ class TestTelas(unittest.TestCase):
     def test_templates_nao_escrevem_cor_direto(self):
         etiquetas = re.compile(r"\{\{.*?\}\}", re.S)
         cor = re.compile(r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(")
+        # O CV é papel branco, com cores fixas (ver test_cv.py). Só telas e componentes herdam o tema.
         for arquivo in sorted(PASTA_TEMPLATES.rglob("*.*")):
+            if arquivo.name == "cv.html":
+                continue
             with self.subTest(arquivo=arquivo.name):
                 texto = etiquetas.sub("", arquivo.read_text(encoding="utf-8"))
                 self.assertIsNone(cor.search(texto))

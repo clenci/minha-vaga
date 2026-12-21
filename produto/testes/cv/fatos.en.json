@@ -1,0 +1,88 @@
+{
+  "pessoa": {
+    "nome": "Nome Sobrenome",
+    "localidade": "Sao Paulo, Brazil",
+    "email": "nome@exemplo.com",
+    "telefone": "+55 11 90000-0000",
+    "linkedin": "linkedin.com/in/exemplo"
+  },
+  "experiencias": [
+    {
+      "id": "e3",
+      "cargo": "Senior Developer",
+      "empresa": "Empresa C",
+      "inicio": "2011-02",
+      "fim": "2016-04",
+      "resumo": "Development of credit systems."
+    },
+    {
+      "id": "e1",
+      "cargo": "Head of Engineering",
+      "empresa": "Empresa A",
+      "inicio": "2021-03",
+      "fim": null,
+      "resumo": "Leadership of six engineering teams on a growing payments platform.",
+      "resultados": [
+        "Cut delivery time from 6 weeks to 2 with flow and quality practices.",
+        "Migrated 40 services to the new platform."
+      ]
+    },
+    {
+      "id": "e2",
+      "cargo": "Architecture Manager",
+      "empresa": "Empresa B & Cia",
+      "inicio": "2016-05",
+      "fim": "2021-02",
+      "resumo": "Architecture governance for 12 products.",
+      "resultados": [
+        "Integration standards adopted by 9 teams."
+      ]
+    }
+  ],
+  "formacao": [
+    {
+      "tipo": "Ensino Superior",
+      "curso": "Bachelor in Computer Science",
+      "instituicao": "Institution X",
+      "situacao": "concluido",
+      "conclusao": "2010-12"
+    },
+    {
+      "tipo": "Especialização",
+      "curso": "Postgraduate in Project Management",
+      "instituicao": "Institution Y",
+      "situacao": "em_andamento"
+    }
+  ],
+  "certificacoes": [
+    {
+      "titulo": "Certification Y",
+      "emissor": "Issuer Z",
+      "emitida_em": "2022-06",
+      "validade": "2025-06"
+    },
+    {
+      "titulo": "Certification W",
+      "emissor": "Issuer V",
+      "emitida_em": "2019-11"
+    }
+  ],
+  "idiomas": [
+    {
+      "idioma": "Portuguese",
+      "nivel": "native"
+    },
+    {
+      "idioma": "English",
+      "nivel": "advanced"
+    }
+  ],
+  "competencias": [
+    "people leadership",
+    "architecture governance",
+    "modernization",
+    "continuous flow",
+    "observability",
+    "quality"
+  ]
+}

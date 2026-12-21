@@ -1,0 +1,89 @@
+{
+  "pessoa": {
+    "nome": "Nome Sobrenome",
+    "localidade": "São Paulo, SP",
+    "email": "nome@exemplo.com",
+    "telefone": "+55 11 90000-0000",
+    "linkedin": "linkedin.com/in/exemplo"
+  },
+  "experiencias": [
+    {
+      "id": "e3",
+      "cargo": "Desenvolvedor sênior",
+      "empresa": "Empresa C",
+      "inicio": "2011-02",
+      "fim": "2016-04",
+      "resumo": "Desenvolvimento de sistemas de crédito."
+    },
+    {
+      "id": "e1",
+      "cargo": "Head de Engenharia",
+      "empresa": "Empresa A",
+      "inicio": "2021-03",
+      "fim": null,
+      "resumo": "Liderança de seis times de engenharia de uma plataforma de pagamentos em expansão.",
+      "resultados": [
+        "Redução do tempo de entrega de 6 semanas para 2 com práticas de fluxo e qualidade.",
+        "Migração de 40 serviços para a nova plataforma.",
+        "Criação do comitê de arquitetura, que passou a decidir padrões de integração."
+      ]
+    },
+    {
+      "id": "e2",
+      "cargo": "Gerente de Arquitetura",
+      "empresa": "Empresa B & Cia",
+      "inicio": "2016-05",
+      "fim": "2021-02",
+      "resumo": "Governança de arquitetura para 12 produtos.",
+      "resultados": [
+        "Padrões de integração adotados por 9 equipes."
+      ]
+    }
+  ],
+  "formacao": [
+    {
+      "tipo": "Ensino Superior",
+      "curso": "Bacharelado em Ciência da Computação",
+      "instituicao": "Instituição X",
+      "situacao": "concluido",
+      "conclusao": "2010-12"
+    },
+    {
+      "tipo": "Especialização",
+      "curso": "Especialização em Gestão de Projetos",
+      "instituicao": "Instituição Y",
+      "situacao": "em_andamento"
+    }
+  ],
+  "certificacoes": [
+    {
+      "titulo": "Certificação Y",
+      "emissor": "Emissor Z",
+      "emitida_em": "2022-06",
+      "validade": "2025-06"
+    },
+    {
+      "titulo": "Certificação W",
+      "emissor": "Emissor V",
+      "emitida_em": "2019-11"
+    }
+  ],
+  "idiomas": [
+    {
+      "idioma": "Português",
+      "nivel": "nativo"
+    },
+    {
+      "idioma": "Inglês",
+      "nivel": "avançado"
+    }
+  ],
+  "competencias": [
+    "gestão de líderes",
+    "governança de arquitetura",
+    "modernização",
+    "fluxo contínuo",
+    "observabilidade",
+    "qualidade"
+  ]
+}

@@ -2,11 +2,11 @@
 
 Traduz as ações abstratas do contrato nas ferramentas do Claude in Chrome (`mcp__claude-in-chrome__*`). É o único arquivo que conhece essas ferramentas: o playbook de cada fonte fala só em ações abstratas. Trocar de mecanismo é escrever outro arquivo nesta pasta e mudar `driver` em `config.json`.
 
-Quem executa é o agente leitor. A sessão principal e as demais skills nunca navegam.
+Quem executa é o agente leitor (`leitor-de-fonte`), que **não tem Bash**: ele navega, lê e grava arquivos de texto, e quem roda os scripts é a skill `minha-vaga-fontes`, na conversa principal. A sessão principal e as demais skills nunca navegam.
 
 ## Preparação
 
-1. Carregue as ferramentas com **uma** chamada de ToolSearch: `select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__javascript_tool,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__browser_batch,mcp__claude-in-chrome__tabs_close_mcp`.
+1. Se as ferramentas do navegador estiverem adiadas, carregue-as com **uma** chamada de ToolSearch: `select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__javascript_tool,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__browser_batch,mcp__claude-in-chrome__tabs_close_mcp`.
 2. `tabs_context_mcp` com `createIfEmpty: true`. Anote as abas que já existem e **não toque nelas**.
 3. `tabs_create_mcp` cria a aba do agente. Todo o trabalho acontece nela, e `fechar_aba` fecha só ela.
 4. Use `browser_batch` para encadear abrir, esperar, rolar e extrair numa só chamada.
@@ -24,7 +24,7 @@ Quem executa é o agente leitor. A sessão principal e as demais skills nunca na
 
 ### `extrair`
 
-- **Modo texto** (o padrão para a página de uma vaga): devolve o texto da página (`main.innerText` ou `document.body.innerText`, conforme o playbook). O agente grava esse texto, sem resumir, no arquivo bruto indicado, e um script do produto (`leitura.py`) extrai campos e descrição pelos marcadores do playbook.
+- **Modo texto** (o padrão para a página de uma vaga): devolve o texto da página (`main.innerText` ou `document.body.innerText`, conforme o playbook). O agente grava esse texto, sem resumir, no arquivo bruto indicado (ferramenta `Write`), e a skill roda o `leitura.py`, que extrai campos e descrição pelos marcadores do playbook.
 - **Modo script** (listas de resultados): o playbook traz um trecho de JavaScript que devolve linhas compactas, com o id e o texto de cada cartão. O agente grava as linhas num arquivo bruto, e o mesmo script separa título, empresa e local.
 - Em ambos, a análise do texto acontece em Python e não no navegador. Quando um site muda, só o playbook e o seu extrator mudam.
 
@@ -41,10 +41,10 @@ Quem executa é o agente leitor. A sessão principal e as demais skills nunca na
 O Claude in Chrome não tem barreira técnica contra cliques. Antes de **qualquer** `revelar`:
 
 1. Confirme que o controle está declarado na seção "Controles de leitura" do playbook da fonte, com o texto visível e o seletor.
-2. Rode `python produto/scripts/proibidos.py verificar --texto "<texto visível do controle>"`. Se o comando sair com código 1, **não clique**.
-3. Confira que o elemento que será clicado tem o texto declarado.
+2. Confira que o texto do elemento que será clicado é o declarado e que não casa com nenhum termo da lista de proibidos, que está no próprio arquivo do agente. Se casar, **não clique**.
+3. Se o elemento não for achado do jeito que o playbook descreve, não improvise: siga sem revelar e registre o erro.
 
-Nunca clique em candidatura, candidatura simplificada, salvar, conectar, seguir, enviar, alerta ou mensagem, nem em botão algum que grave ou envie algo. A lista completa está em `produto/scripts/proibidos.py`, que é a única dona dela. Nunca faça login, digite senha, resolva CAPTCHA ou envie mensagem.
+Nunca clique em candidatura, candidatura simplificada, salvar, conectar, seguir, enviar, alerta ou mensagem, nem em botão algum que grave ou envie algo. A dona da lista é `produto/scripts/proibidos.py`. Como o agente não roda scripts, o arquivo dele traz uma cópia, e um teste confere que as duas são iguais. Nunca faça login, digite senha, resolva CAPTCHA ou envie mensagem.
 
 ## Estados da fonte
 
@@ -64,7 +64,7 @@ Vaga fora do ar (anúncio removido ou mensagem de "vaga não encontrada") não �
 - Máximo de 3 minutos por vaga e de 5 minutos por consulta. Passou disso, registre o erro e siga para a próxima.
 - Uma consulta ou vaga com erro não derruba as outras.
 - Pare todo o trabalho da fonte ao ver verificação, login ou aviso de atividade incomum, e devolva o que já coletou.
-- Não escreva em nenhum arquivo além do indicado na operação.
+- Não escreva em nenhum arquivo além dos indicados nas tarefas (os de `dados/brutos/` e as descrições de vaga).
 - Ao terminar ou ao parar, feche **só** a aba que você criou.
 
 ## Limitações conhecidas

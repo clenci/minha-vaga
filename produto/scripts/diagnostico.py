@@ -6,8 +6,13 @@ O diagnóstico roda por fonte ativa, com três verificações:
   3. um teste de acesso do agente ao navegador e à execução de JavaScript na página, feito uma vez só.
 Fontes inativas não são testadas. O resultado de cada fonte vai para `dados/fontes-estado.json`.
 
+O agente leitor recebe um pedido por fonte (`diag-<fonte>-pedido.json`), grava o que leu em dados/brutos/ e
+devolve um resultado curto. `coletar` converte esses arquivos nas respostas do contrato e registra o estado, sem
+a skill copiar dado à mão. `registrar` faz o mesmo a partir de um resultado já montado.
+
 Uso:
   python produto/scripts/diagnostico.py plano
+  python produto/scripts/diagnostico.py coletar [--formato widget|texto|json]
   python produto/scripts/diagnostico.py registrar --resultado ARQ [--formato widget|texto|json]
 Saída em JSON, exceto a tela pronta. Erros saem em JSON, em stderr, com código 1.
 """
@@ -18,9 +23,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import acesso  # noqa: E402
 import armazem  # noqa: E402
 import contrato  # noqa: E402
 import fontes  # noqa: E402
+import leitura  # noqa: E402
 import telas  # noqa: E402
 from armazem import ErroDados  # noqa: E402
 
@@ -47,13 +54,25 @@ def plano():
     if not ativas:
         raise ErroDiagnostico("Não há fontes ativas para testar. Ative alguma fonte antes")
     consulta = _consulta_minima(config)
+    termo = consulta["termos"][0]
     itens = []
-    for id_ in ativas:
+    for n, id_ in enumerate(ativas):
         f = fontes.fonte(id_)
         etapas = [{"operacao": "estado_sessao", "entrada": contrato.validar_entrada("estado_sessao", {"fonte": id_})}]
+        tarefas = [{"id": "sessao", "tipo": "sessao", "modo": "assistida", "bruto": acesso.caminho_bruto(f"diag-{id_}-sessao.json")}]
         if "buscar" in f["operacoes"]:
             etapas.append({"operacao": "buscar", "entrada": contrato.validar_entrada("buscar", {"fonte": id_, "consulta": consulta, "limite": LIMITE_DA_SONDAGEM})})
-        itens.append({"fonte": id_, "nome": f["nome"], "etapas": etapas})
+            modo = leitura.modo(id_, "lista")
+            busca = {"id": "busca", "tipo": "lista", "termo": termo, "consulta": consulta, "limite": LIMITE_DA_SONDAGEM, "alvos": [],
+                     "modo": modo, "bruto": acesso.caminho_bruto(f"diag-{id_}-busca.{acesso._extensao(modo)}")}
+            url = acesso.url_da_busca(id_, consulta, termo)
+            if url:
+                busca["url"] = url
+            tarefas.append(busca)
+        if n == 0:
+            tarefas.append({"id": "acesso", "tipo": "acesso", "modo": "assistida", "bruto": acesso.caminho_bruto("diag-acesso.json")})
+        arquivo = acesso.escrever_json(f"diag-{id_}-pedido.json", {"fonte": id_, "tarefas": tarefas})
+        itens.append({"fonte": id_, "nome": f["nome"], "etapas": etapas, "pedido": armazem._relativo(arquivo)})
     return {"fontes": itens, "acesso_do_agente": dict(ACESSO),
             "regras": ["a busca da sondagem não captura nada: o resultado só diz se a fonte funciona",
                        "uma fonte bloqueada para o teste só dela e segue com as outras",
@@ -97,10 +116,54 @@ def registrar(resultado):
     return {"registradas": registradas, "acesso_do_agente": {"navegador": True, "javascript": True}, "problema": None}
 
 
+def _json_de(nome):
+    arquivo = armazem.caminho("brutos", nome)
+    if not arquivo.is_file():
+        return None
+    return json.loads(arquivo.read_text(encoding="utf-8"))
+
+
+def coletar():
+    """Lê o que o agente gravou, converte pelo contrato e registra o estado de cada fonte ativa."""
+    itens, quebradas, sem_resultado = [], {}, []
+    for id_ in fontes.ativas():
+        try:
+            sessao = _json_de(f"diag-{id_}-sessao.json")
+            if sessao is None:
+                sem_resultado.append(id_)
+                continue
+            item = {"fonte": id_, "estado_sessao": leitura.ler_assistida("estado_sessao", sessao)}
+            if item["estado_sessao"]["estado"] == "ok" and "buscar" in fontes.fonte(id_)["operacoes"]:
+                pedido = _json_de(f"diag-{id_}-pedido.json")
+                tarefa = next(t for t in pedido["tarefas"] if t["id"] == "busca")
+                arquivo = armazem.resolver(tarefa["bruto"])
+                if not arquivo.is_file():
+                    sem_resultado.append(id_)
+                    continue
+                if tarefa["modo"] == "assistida":
+                    item["busca"] = leitura.ler_assistida("buscar", json.loads(arquivo.read_text(encoding="utf-8")))
+                else:
+                    item["busca"] = leitura.ler_lista(id_, arquivo.read_text(encoding="utf-8"), [tarefa["termo"]])
+            itens.append(item)
+        except (ErroDados, json.JSONDecodeError) as e:
+            quebradas[id_] = f"a resposta da sondagem não seguiu o contrato: {e}"
+    acesso_do_agente = _json_de("diag-acesso.json") or {}
+    saida = registrar({"acesso_do_agente": {"navegador": bool(acesso_do_agente.get("navegador")),
+                                            "javascript": bool(acesso_do_agente.get("javascript"))}, "fontes": itens})
+    if not saida["problema"]:
+        for id_, motivo in quebradas.items():
+            fontes.registrar_estado(id_, "quebrada", motivo)
+            saida["registradas"].append({"fonte": id_, "estado": "quebrada", "detalhe": motivo})
+    saida["sem_resultado"] = sem_resultado
+    return saida
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="comando", required=True)
     sub.add_parser("plano")
+    c = sub.add_parser("coletar")
+    c.add_argument("--formato", choices=["widget", "texto", "json"], default="json")
     r = sub.add_parser("registrar")
     r.add_argument("--resultado", required=True)
     r.add_argument("--formato", choices=["widget", "texto", "json"], default="json")
@@ -110,7 +173,10 @@ def main(argv=None):
         if args.comando == "plano":
             print(json.dumps(plano(), ensure_ascii=False))
         else:
-            saida = registrar(json.loads(Path(args.resultado).read_text(encoding="utf-8")))
+            if args.comando == "coletar":
+                saida = coletar()
+            else:
+                saida = registrar(json.loads(Path(args.resultado).read_text(encoding="utf-8")))
             if args.formato == "json" or saida["problema"]:
                 print(json.dumps(saida, ensure_ascii=False))
             else:

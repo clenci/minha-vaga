@@ -8,7 +8,9 @@ A vaga expira quando passa do prazo (dias na fila maiores que o prazo), sem avis
 
 Uso:
   python produto/scripts/fila.py avaliar --id ID --alvo NOME --avaliacao arq.json|-
+  python produto/scripts/fila.py avaliar-lote --resposta arq.json|-
   python produto/scripts/fila.py lote [--numero K] [--formato widget|texto|json]
+  python produto/scripts/fila.py lote-ids [--numero K]
   python produto/scripts/fila.py decidir --decisoes arq.json|- [--formato widget|texto|json]
   python produto/scripts/fila.py expirar
 Saída em JSON, exceto a tela pronta. Erros saem em JSON, em stderr, com código 1.
@@ -84,6 +86,32 @@ def registrar_avaliacao(id_, alvo_nome, avaliacao):
         raise ErroFila("O fator salário só existe quando a vaga informa salário. Remova esse fator da avaliação")
     campos = {"avaliacao": avaliacao, "alvo": alvo["nome"], "avaliada_em": armazem.hoje().isoformat()}
     return estados.mudar_vaga(id_, "avaliada", campos)
+
+
+def avaliar_lote(resposta):
+    """Registra a resposta do agente avaliador: uma entrada por vaga, com `arquivo` (avaliação gravada) ou `erro`.
+
+    Uma falha não cancela as outras. A avaliação é lida do arquivo e só então validada e gravada.
+    """
+    registradas, erros = [], []
+    for item in resposta:
+        id_ = item.get("id")
+        try:
+            if item.get("erro"):
+                raise ErroFila(f"O avaliador não conseguiu avaliar a vaga {id_}: {item['erro']}")
+            arquivo = armazem.resolver(item["arquivo"])
+            if not arquivo.is_file():
+                raise ErroFila(f"O avaliador não gravou {item['arquivo']}")
+            v = registrar_avaliacao(id_, item["alvo"], json.loads(arquivo.read_text(encoding="utf-8")))
+            registradas.append({"id": id_, "estado": v["estado"], "nota": v["avaliacao"]["nota"], "alvo": v["alvo"]})
+        except (ErroDados, KeyError, json.JSONDecodeError) as e:
+            erros.append({"id": id_, "erro": str(e) if isinstance(e, ErroDados) else f"resposta incompleta: {e}"})
+    return {"registradas": registradas, "erros": erros}
+
+
+def ids_do_lote(numero=1):
+    """Os ids das vagas do lote, na ordem em que a tela os numera. A decisão usa esses ids."""
+    return {"numero": numero, "total_de_lotes": total_de_lotes(), "ids": [v["id"] for v in lote(numero)]}
 
 
 # ---- decisão (3.x)
@@ -217,6 +245,10 @@ def main(argv=None):
     a.add_argument("--id", required=True)
     a.add_argument("--alvo", required=True)
     a.add_argument("--avaliacao", required=True)
+    al = sub.add_parser("avaliar-lote")
+    al.add_argument("--resposta", required=True)
+    li = sub.add_parser("lote-ids")
+    li.add_argument("--numero", type=int, default=1)
     lo = sub.add_parser("lote")
     lo.add_argument("--numero", type=int, default=1)
     lo.add_argument("--formato", choices=["widget", "texto", "json"], default="json")
@@ -230,6 +262,10 @@ def main(argv=None):
         if args.comando == "avaliar":
             v = registrar_avaliacao(args.id, args.alvo, _ler_json_arg(args.avaliacao))
             print(json.dumps({"id": v["id"], "estado": v["estado"], "nota": v["avaliacao"]["nota"]}, ensure_ascii=False))
+        elif args.comando == "avaliar-lote":
+            print(json.dumps(avaliar_lote(_ler_json_arg(args.resposta)), ensure_ascii=False))
+        elif args.comando == "lote-ids":
+            print(json.dumps(ids_do_lote(args.numero), ensure_ascii=False))
         elif args.comando == "lote":
             telas.imprimir("lote", montar_tela_lote(args.numero), args.formato)
         elif args.comando == "decidir":

@@ -2,6 +2,12 @@
 
 Cada função devolve os dados da tela `estado`. Erro nunca é técnico: diz o arquivo e o campo,
 afirma que nada foi gravado e oferece a correção.
+
+Uso:
+  python produto/scripts/vazios.py primeira-vez|fila-vazia [--formato widget|texto|json]
+  python produto/scripts/vazios.py busca-sem-novas --vistas N --filtradas N [--formato F]
+  python produto/scripts/vazios.py fonte-bloqueada --fonte F --estado login_necessario|verificacao|quebrada [--outras N] [--novas N] [--formato F]
+  python produto/scripts/vazios.py erro --mensagem TEXTO [--derivado] [--formato F]
 """
 import re
 import sys
@@ -72,3 +78,48 @@ def de_excecao(mensagem, derivado=False):
     arquivo = re.search(r"O arquivo (\S+)", mensagem)
     campo = re.search(r"\$\.?([\w.\[\]]+)", mensagem)
     return erro_nos_dados(arquivo.group(1) if arquivo else "de dados", campo.group(1) if campo else "informado", derivado)
+
+
+def main(argv=None):
+    import argparse
+    import json
+    ap = argparse.ArgumentParser(description="Telas de estado vazio e de erro")
+    sub = ap.add_subparsers(dest="tela", required=True)
+    sub.add_parser("primeira-vez")
+    sub.add_parser("fila-vazia")
+    b = sub.add_parser("busca-sem-novas")
+    b.add_argument("--vistas", type=int, required=True)
+    b.add_argument("--filtradas", type=int, required=True)
+    f = sub.add_parser("fonte-bloqueada")
+    f.add_argument("--fonte", required=True)
+    f.add_argument("--estado", choices=sorted(AVISO_DA_FONTE), required=True)
+    f.add_argument("--outras", type=int, default=0)
+    f.add_argument("--novas", type=int, default=0)
+    e = sub.add_parser("erro")
+    e.add_argument("--mensagem", required=True)
+    e.add_argument("--derivado", action="store_true")
+    for p in sub.choices.values():
+        p.add_argument("--formato", choices=["widget", "texto", "json"], default="json")
+    args = ap.parse_args(argv)
+    import armazem
+    armazem.preparar_saida()
+    try:
+        if args.tela == "primeira-vez":
+            dados = primeira_vez()
+        elif args.tela == "fila-vazia":
+            dados = fila_vazia()
+        elif args.tela == "busca-sem-novas":
+            dados = busca_sem_novas(args.vistas, args.filtradas)
+        elif args.tela == "fonte-bloqueada":
+            dados = fonte_bloqueada(telas.nome_fonte(args.fonte), args.estado, args.outras, args.novas)
+        else:
+            dados = de_excecao(args.mensagem, args.derivado)
+        telas.imprimir("estado", dados, args.formato)
+    except (armazem.ErroDados, OSError, KeyError) as ex:
+        print(json.dumps({"erro": str(ex)}, ensure_ascii=False), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

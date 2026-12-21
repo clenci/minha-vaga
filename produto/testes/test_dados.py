@@ -224,6 +224,25 @@ class TestLinhaDeComando(apoio.BaseDados):
             self.assertEqual(armazem.main(["iniciar"]), 0)
         self.assertTrue(json.loads(saida.getvalue())["criado"])
 
+    def test_limpar_brutos_apaga_so_os_textos_da_execucao(self):
+        import io
+        from contextlib import redirect_stdout
+        armazem.gravar_vaga(apoio.vaga())
+        pasta = armazem.pasta_brutos()
+        (pasta / "linkedin").mkdir(parents=True)
+        (pasta / "a.txt").write_text("x", encoding="utf-8")
+        (pasta / "linkedin" / "b.txt").write_text("y", encoding="utf-8")
+        saida = io.StringIO()
+        with redirect_stdout(saida):
+            self.assertEqual(armazem.main(["limpar-brutos"]), 0)
+        self.assertEqual(json.loads(saida.getvalue()), {"apagados": 2})
+        self.assertEqual([p for p in pasta.rglob("*") if p.is_file()], [])
+        self.assertEqual(len(armazem.listar_vagas()), 1)
+        self.assertEqual(armazem.limpar_brutos(), 0)
+
+    def test_limpar_brutos_sem_a_pasta_nao_falha(self):
+        self.assertEqual(armazem.limpar_brutos(), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

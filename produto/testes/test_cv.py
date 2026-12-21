@@ -195,5 +195,21 @@ class TestArquivoEPdf(unittest.TestCase):
             self.assertIn(r["paginas"], (1, 2))
 
 
+class TestLinhaDeComando(unittest.TestCase):
+    def test_montar_grava_o_modelo_no_arquivo_pedido(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp) / "novo" / "modelo.json"
+            r = subprocess.run([sys.executable, str(RAIZ / "produto" / "scripts" / "cv.py"), "montar", "--fatos", str(PASTA / "fatos.pt-BR.json"),
+                                "--base", str(PASTA / "base.pt-BR.json"), "--saida", str(destino)], capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(json.loads(r.stdout), {"modelo": str(destino)})
+            self.assertEqual(json.loads(destino.read_text(encoding="utf-8")), modelo_sem_ajuste("pt-BR"))
+
+
+def modelo_sem_ajuste(idioma):
+    return json.loads(json.dumps(cv.montar(ler(f"fatos.{idioma}.json"), ler(f"base.{idioma}.json"), None, idioma), ensure_ascii=False))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -79,6 +79,25 @@ class TestPreparo(Base):
             candidaturas.preparar("a-1", self.pdf, 2, nao_informar=True)
         self.assertFalse(armazem.caminho("preparo").exists())
 
+    def test_guardar_o_ajuste_antes_do_pdf_permite_ver_a_ficha(self):
+        id_ = self.vaga_candidatar()
+        armazem.gravar_json(armazem.caminho("cv", "lideranca-de-engenharia", "base.json"), "cv_base", {
+            "versao_formato": 1, "alvo": "Liderança de engenharia", "idioma": "pt-BR", "titulo": "Head", "resumo": "R",
+            "experiencias": [{"experiencia_id": "e1"}], "gerado_em": "2026-12-01"})
+        r = candidaturas.guardar_ajuste(id_, {"versao_formato": 1, "alteracoes": [{"campo": "resumo", "de": "a", "para": "b"}]})
+        self.assertEqual((r["alteracoes"], armazem.ler_vaga(id_)["estado"]), (1, "candidatar"))
+        self.assertEqual(candidaturas.tela_ficha_da_vaga(id_)["mudancas"][0]["para"], "b")
+        self.assertEqual(armazem.ler_eventos(id_)[-1]["tipo"], "preparo")
+
+    def test_guardar_ajuste_invalido_ou_de_vaga_fora_do_estado(self):
+        id_ = self.vaga_candidatar()
+        with self.assertRaises(armazem.ErroDados):
+            candidaturas.guardar_ajuste(id_, {"versao_formato": 1, "alteracoes": [{"campo": "salario", "para": "x"}]})
+        self.assertFalse(armazem.caminho("preparo", id_, "ajuste.json").exists())
+        outro = self.vaga_candidatar("linkedin-9", estado="avaliada")
+        with self.assertRaises(candidaturas.ErroCandidatura):
+            candidaturas.guardar_ajuste(outro, {"versao_formato": 1, "alteracoes": []})
+
     def test_ajuste_do_cv_e_validado_e_guardado(self):
         id_ = self.vaga_candidatar()
         ajuste = Path(self.pasta) / "ajuste-origem.json"
@@ -124,6 +143,38 @@ class TestPreparo(Base):
         id_ = self.vaga_candidatar()
         with self.assertRaises(candidaturas.ErroCandidatura):
             candidaturas.tela_ficha_da_vaga(id_)
+
+
+class TestAPreparar(Base):
+    def test_lista_as_marcadas_antes_das_preparadas_e_diz_se_o_alvo_tem_cv_base(self):
+        armazem.gravar_alvo(apoio.alvo(cv_base=""))
+        self.preparada("linkedin-1", decidida_em="2026-12-10")
+        self.vaga_candidatar("linkedin-3", decidida_em="2026-12-19", empresa="Empresa C")
+        self.vaga_candidatar("linkedin-2", decidida_em="2026-12-18", empresa="Empresa B")
+        armazem.gravar_vaga(apoio.vaga("linkedin-9"))
+        r = candidaturas.a_preparar()
+        self.assertEqual([(i["id"], i["estado"]) for i in r], [("linkedin-2", "candidatar"), ("linkedin-3", "candidatar"), ("linkedin-1", "preparada")])
+        self.assertFalse(r[0]["cv_base"])
+        armazem.gravar_alvo(apoio.alvo(cv_base="cv/base.json"))
+        self.assertTrue(candidaturas.a_preparar()[0]["cv_base"])
+
+    def test_sem_vaga_a_preparar(self):
+        self.assertEqual(candidaturas.a_preparar(), [])
+
+
+class TestAbertas(Base):
+    def test_traz_o_id_e_a_situacao_das_abertas_e_deixa_as_encerradas_de_fora(self):
+        a = self.preparada("linkedin-1", empresa="Empresa A")
+        b = self.preparada("linkedin-2", empresa="Empresa B")
+        candidaturas.enviar(a, "2026-12-10")
+        candidaturas.enviar(b, "2026-12-18")
+        candidaturas.registrar_resposta(b, "negativa", "2026-12-19")
+        r = candidaturas.abertas()
+        self.assertEqual([(i["id"], i["empresa"], i["dias"], i["estado"]) for i in r], [("linkedin-1", "Empresa A", 10, "aberta")])
+        self.assertTrue(r[0]["situacao"])
+
+    def test_sem_candidaturas(self):
+        self.assertEqual(candidaturas.abertas(), [])
 
 
 class TestEnvio(Base):

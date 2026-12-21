@@ -8,6 +8,8 @@ Uso:
   python produto/scripts/leitura.py lista --fonte F --bruto ARQ [--termo T ...]
   python produto/scripts/leitura.py perfil --bruto ARQ
   python produto/scripts/leitura.py busca-url --fonte F --consulta JSON --termo T [--pagina N]
+  python produto/scripts/leitura.py modo --fonte F --operacao lista|vaga|perfil
+  python produto/scripts/leitura.py assistida --operacao buscar|ler_vaga|estado_sessao|consultar_referencia_salarial --bruto ARQ.json [--saida ARQ.md]
 Saída em JSON. Erros saem em JSON, em stderr, com código 1.
 """
 import argparse
@@ -83,6 +85,44 @@ def ler_lista(fonte, texto, termos=None):
     return contrato.validar_saida("buscar", resposta)
 
 
+def modo(fonte, operacao):
+    """Como o agente lê: `script` (lista com lista.js), `texto` (página lida em texto bruto) ou `assistida` (sem extrator)."""
+    fontes.fonte(fonte)
+    pasta = fontes.PASTA / fonte
+    tem_extrator = (pasta / "extrator.py").is_file() and callable(getattr(extrator(fonte), operacao, None))
+    if operacao == "lista":
+        return "script" if tem_extrator and (pasta / "lista.js").is_file() else "assistida"
+    if operacao in ("vaga", "perfil"):
+        return "texto" if tem_extrator else "assistida"
+    raise ErroLeitura(f"Operação desconhecida: {operacao}. Use lista, vaga ou perfil")
+
+
+OPERACOES_ASSISTIDAS = ("buscar", "ler_vaga", "estado_sessao", "consultar_referencia_salarial")
+
+
+def ler_assistida(operacao, dados, saida=None):
+    """Leitura assistida: o agente preencheu a resposta do contrato à mão, num JSON.
+
+    Em `ler_vaga`, o JSON traz a descrição integral no campo `descricao`: ela vai para `saida`, e o resto
+    segue para validação. Sem descrição, uma vaga `ok` ou `incompleta` é recusada.
+    """
+    if operacao not in OPERACOES_ASSISTIDAS:
+        raise ErroLeitura(f"A operação {operacao} não tem leitura assistida")
+    if not isinstance(dados, dict):
+        raise ErroLeitura("O arquivo da leitura assistida precisa ser um objeto JSON com a resposta do contrato")
+    resposta = dict(dados)
+    descricao = resposta.pop("descricao", None)
+    if operacao == "ler_vaga" and resposta.get("estado") in ("ok", "incompleta"):
+        if not (isinstance(descricao, str) and descricao.strip()):
+            raise ErroLeitura("A vaga lida veio sem a descrição integral no campo descricao")
+        if not saida:
+            raise ErroLeitura("Falta o arquivo de saída da descrição (--saida)")
+        arquivo = Path(saida)
+        arquivo.parent.mkdir(parents=True, exist_ok=True)
+        arquivo.write_text(descricao.strip() + "\n", encoding="utf-8", newline="\n")
+    return contrato.validar_saida(operacao, resposta)
+
+
 def ler_perfil(texto):
     return contrato.validar_saida("ler_perfil_linkedin", _funcao("linkedin", "perfil")(texto))
 
@@ -102,6 +142,13 @@ def main(argv=None):
     li.add_argument("--termo", action="append", default=[])
     p = sub.add_parser("perfil")
     p.add_argument("--bruto", required=True)
+    m = sub.add_parser("modo")
+    m.add_argument("--fonte", required=True)
+    m.add_argument("--operacao", required=True, choices=["lista", "vaga", "perfil"])
+    a = sub.add_parser("assistida")
+    a.add_argument("--operacao", required=True, choices=OPERACOES_ASSISTIDAS)
+    a.add_argument("--bruto", required=True)
+    a.add_argument("--saida")
     u = sub.add_parser("busca-url")
     u.add_argument("--fonte", required=True)
     u.add_argument("--consulta", required=True)
@@ -116,6 +163,10 @@ def main(argv=None):
             r = ler_lista(args.fonte, _ler(args.bruto), args.termo)
         elif args.comando == "perfil":
             r = ler_perfil(_ler(args.bruto))
+        elif args.comando == "modo":
+            r = {"fonte": args.fonte, "operacao": args.operacao, "modo": modo(args.fonte, args.operacao)}
+        elif args.comando == "assistida":
+            r = ler_assistida(args.operacao, json.loads(_ler(args.bruto)), args.saida)
         else:
             r = {"url": _funcao(args.fonte, "url_busca")(json.loads(args.consulta), args.termo, args.pagina)}
         print(json.dumps(r, ensure_ascii=False))

@@ -1,7 +1,7 @@
 """CV do produto: monta o modelo a partir dos dados, renderiza o HTML e gera o PDF.
 
 Uso:
-  python produto/scripts/cv.py montar --fatos f.json --base b.json [--ajuste a.json] [--idioma pt-BR]
+  python produto/scripts/cv.py montar --fatos f.json --base b.json [--ajuste a.json] [--idioma pt-BR] [--saida modelo.json]
   python produto/scripts/cv.py html   --dados modelo.json
   python produto/scripts/cv.py pdf    --dados modelo.json --saida arquivo.pdf
   python produto/scripts/cv.py nome   --nome "Nome Sobrenome" [--empresa X] [--idioma pt-BR]
@@ -254,6 +254,7 @@ def main(argv=None):
     m.add_argument("--base", required=True)
     m.add_argument("--ajuste")
     m.add_argument("--idioma", default="pt-BR")
+    m.add_argument("--saida")
     h = sub.add_parser("html")
     h.add_argument("--dados", required=True)
     p = sub.add_parser("pdf")
@@ -269,7 +270,13 @@ def main(argv=None):
         if args.comando == "montar":
             modelo = montar(_ler(args.fatos), _ler(args.base), _ler(args.ajuste) if args.ajuste else None, args.idioma)
             validar_modelo(modelo)
-            print(json.dumps(modelo, ensure_ascii=False))
+            if args.saida:
+                destino = Path(args.saida)
+                destino.parent.mkdir(parents=True, exist_ok=True)
+                destino.write_text(json.dumps(modelo, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+                print(json.dumps({"modelo": str(destino)}, ensure_ascii=False))
+            else:
+                print(json.dumps(modelo, ensure_ascii=False))
         elif args.comando == "html":
             sys.stdout.write(renderizar_html(_ler(args.dados)))
         elif args.comando == "pdf":

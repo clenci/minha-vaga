@@ -150,7 +150,8 @@ class TestDriver(unittest.TestCase):
             self.assertIn(estado, self.texto)
 
     def test_manda_conferir_a_lista_de_proibidos_antes_de_revelar(self):
-        self.assertIn("proibidos.py verificar", self.texto)
+        self.assertIn("lista de proibidos", self.texto)
+        self.assertIn("proibidos.py", self.texto)
 
     def test_so_o_driver_cita_as_ferramentas_do_navegador(self):
         raiz = Path(__file__).resolve().parents[1]

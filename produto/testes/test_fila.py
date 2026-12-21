@@ -285,6 +285,46 @@ class TestConfirmacaoDoLote(Base):
             self.assertTrue(renderizar.renderizar("confirmacao", t, formato, "pt-BR"))
 
 
+class TestAvaliarLote(Base):
+    def setUp(self):
+        super().setUp()
+        for n in (1, 2, 3):
+            armazem.gravar_vaga(apoio.vaga(f"a-{n}", lida_em="2026-12-19"))
+
+    def gravar(self, nome, conteudo):
+        arquivo = armazem.caminho("brutos", nome)
+        arquivo.parent.mkdir(parents=True, exist_ok=True)
+        arquivo.write_text(json.dumps(conteudo), encoding="utf-8")
+        return armazem._relativo(arquivo)
+
+    def test_registra_cada_vaga_e_uma_falha_nao_cancela_as_outras(self):
+        resposta = [{"id": "a-1", "alvo": "Arquitetura", "nota": 5, "arquivo": self.gravar("avaliacao-a-1.json", apoio.avaliacao(5))},
+                    {"id": "a-2", "erro": "a descrição está vazia"},
+                    {"id": "a-3", "alvo": "Arquitetura", "nota": 4, "arquivo": "dados/brutos/avaliacao-a-3.json"}]
+        r = fila.avaliar_lote(resposta)
+        self.assertEqual(r["registradas"], [{"id": "a-1", "estado": "avaliada", "nota": 5, "alvo": "Arquitetura"}])
+        self.assertEqual([e["id"] for e in r["erros"]], ["a-2", "a-3"])
+        self.assertIn("a descrição está vazia", r["erros"][0]["erro"])
+        self.assertEqual(armazem.ler_vaga("a-3")["estado"], "nova")
+
+    def test_avaliacao_fora_do_formato_nao_grava(self):
+        ruim = apoio.avaliacao(5)
+        ruim["nota"] = 9
+        r = fila.avaliar_lote([{"id": "a-1", "alvo": "Arquitetura", "arquivo": self.gravar("avaliacao-a-1.json", ruim)}])
+        self.assertEqual((r["registradas"], len(r["erros"])), ([], 1))
+        self.assertEqual(armazem.ler_vaga("a-1")["estado"], "nova")
+
+    def test_resposta_incompleta_e_apontada(self):
+        r = fila.avaliar_lote([{"id": "a-1"}])
+        self.assertIn("resposta incompleta", r["erros"][0]["erro"])
+
+    def test_ids_do_lote_seguem_a_ordem_da_tela(self):
+        armazem.gravar_vaga(avaliada("b-1", 3))
+        armazem.gravar_vaga(avaliada("b-2", 5))
+        self.assertEqual(fila.ids_do_lote(1), {"numero": 1, "total_de_lotes": 1, "ids": ["b-2", "b-1"]})
+        self.assertEqual(fila.ids_do_lote(2)["ids"], [])
+
+
 class TestLinhaDeComando(Base):
     def rodar(self, *args):
         saida = io.StringIO()

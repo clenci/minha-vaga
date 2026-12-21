@@ -6,6 +6,7 @@ antes de gravar e o log de eventos. A pasta pode ser trocada por MINHA_VAGA_DADO
 Uso:
   python produto/scripts/armazem.py iniciar
   python produto/scripts/armazem.py eventos [--id ID]
+  python produto/scripts/armazem.py limpar-brutos
 Saída em JSON. Erros saem em JSON, em stderr, com código 1.
 """
 import argparse
@@ -52,6 +53,12 @@ def slug(texto):
 
 def caminho(*partes):
     return dados_dir().joinpath(*partes)
+
+
+def resolver(caminho_do_arquivo):
+    """O arquivo no disco. `dados/...` vale a partir da pasta de dados em uso, que os testes trocam."""
+    partes = Path(caminho_do_arquivo).parts
+    return caminho(*partes[1:]) if partes and partes[0] == "dados" else Path(caminho_do_arquivo)
 
 
 def _relativo(arquivo):
@@ -123,6 +130,24 @@ def iniciar():
         return False
     gravar_json(caminho("config.json"), "config", config_padrao())
     return True
+
+
+def pasta_brutos():
+    """Onde o agente leitor grava o texto bruto das páginas, até o script extrair os campos."""
+    return caminho("brutos")
+
+
+def limpar_brutos():
+    """Apaga os textos brutos de uma execução e devolve quantos arquivos apagou. Não toca em mais nada de dados/."""
+    pasta = pasta_brutos()
+    if not pasta.is_dir():
+        return 0
+    apagados = 0
+    for arquivo in pasta.rglob("*"):
+        if arquivo.is_file():
+            arquivo.unlink()
+            apagados += 1
+    return apagados
 
 
 def ler_config():
@@ -236,6 +261,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="comando", required=True)
     sub.add_parser("iniciar")
+    sub.add_parser("limpar-brutos")
     e = sub.add_parser("eventos")
     e.add_argument("--id")
     args = ap.parse_args(argv)
@@ -243,6 +269,8 @@ def main(argv=None):
     try:
         if args.comando == "iniciar":
             print(json.dumps({"criado": iniciar(), "dados": str(dados_dir())}, ensure_ascii=False))
+        elif args.comando == "limpar-brutos":
+            print(json.dumps({"apagados": limpar_brutos()}, ensure_ascii=False))
         else:
             print(json.dumps(ler_eventos(args.id), ensure_ascii=False))
     except (ErroDados, OSError) as ex:

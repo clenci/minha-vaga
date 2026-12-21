@@ -4,6 +4,7 @@ O produto nunca se candidata: `enviar` só registra o que a pessoa já fez por c
 O CV enviado é guardado como foi enviado e nunca mais muda (5.3).
 
 Uso:
+  python produto/scripts/candidaturas.py ajuste --id ID --dados ARQ|-
   python produto/scripts/candidaturas.py preparar --id ID --pdf ARQ --paginas N (--regime clt|pj --valor N | --nao-informar) [--ajuste ARQ]
   python produto/scripts/candidaturas.py pronto --id ID [--formato widget|texto|json]
   python produto/scripts/candidaturas.py ficha --id ID [--formato widget|texto|json]
@@ -12,6 +13,8 @@ Uso:
   python produto/scripts/candidaturas.py encerrar --id ID [--data D] [--formato F]
   python produto/scripts/candidaturas.py painel [--formato widget|texto|json]
   python produto/scripts/candidaturas.py pendentes
+  python produto/scripts/candidaturas.py a-preparar
+  python produto/scripts/candidaturas.py abertas
 Saída em JSON, exceto a tela pronta. Erros saem em JSON, em stderr, com código 1.
 """
 import argparse
@@ -60,6 +63,16 @@ def _pasta_preparo(id_):
 
 
 # ---- preparo (4.x)
+
+def guardar_ajuste(id_, dados):
+    """Guarda o rascunho do ajuste leve do CV, antes da aprovação, para a ficha poder mostrá-lo. Só `preparar` fecha o preparo."""
+    vaga = _vaga(id_)
+    if vaga["estado"] not in ("candidatar", "preparada"):
+        raise ErroCandidatura(f"A vaga {id_} está em '{vaga['estado']}', e o CV só se prepara para vaga marcada para candidatar")
+    armazem.gravar_json(_pasta_preparo(id_) / "ajuste.json", "ajuste", dados)
+    armazem.anexar_evento("preparo", "vaga", id_, None, None, "ajuste do CV guardado")
+    return {"id": id_, "ajuste": f"dados/preparo/{id_}/ajuste.json", "alteracoes": len(dados.get("alteracoes", []))}
+
 
 def preparar(id_, pdf, paginas, regime=None, valor=None, nao_informar=False, ajuste=None):
     """Fecha o preparo: CV aprovado e pretensão decidida. A vaga vai para `preparada`."""
@@ -196,6 +209,34 @@ def pendentes_de_encerramento(hoje=None):
             if silencio.sugerir_encerrar(r, hoje)]
 
 
+def abertas(hoje=None):
+    """As candidaturas abertas (e em processo) com o id, para a skill achar a que a pessoa citou pela empresa."""
+    hoje = hoje or armazem.hoje()
+    registros = [r for r in armazem.listar_candidaturas() if silencio.aberta(r)]
+    vagas = _vagas_por_id(registros) if registros else {}
+    itens = []
+    for r in sorted(registros, key=lambda r: (r["enviada_em"], r["id"])):
+        v = vagas[r["id"]]
+        itens.append({"id": r["id"], "titulo": v["titulo"], "empresa": v["empresa"], "alvo": r["alvo"], "estado": r["estado"],
+                      "enviada_em": r["enviada_em"], "dias": silencio.dias_desde_envio(r, hoje), "situacao": silencio.situacao(r, hoje)["rotulo"]})
+    return itens
+
+
+def a_preparar():
+    """As vagas marcadas para candidatar (CV por fazer) e as já preparadas (esperando o envio), da mais antiga à mais nova.
+
+    `cv_base` diz se o alvo da vaga já tem CV base aprovado: sem ele, o preparo não começa.
+    """
+    itens = []
+    for v in armazem.listar_vagas():
+        if v["estado"] not in ("candidatar", "preparada"):
+            continue
+        alvo = armazem.ler_alvo(v["alvo"]) if v.get("alvo") else None
+        itens.append({"id": v["id"], "titulo": v["titulo"], "empresa": v["empresa"], "alvo": v.get("alvo"), "estado": v["estado"],
+                      "decidida_em": v.get("decidida_em"), "cv_base": bool(alvo and alvo.get("cv_base"))})
+    return sorted(itens, key=lambda i: (i["estado"] != "candidatar", i["decidida_em"] or "", i["id"]))
+
+
 # ---- painel (6.1)
 
 def _lista_em_texto(itens):
@@ -299,6 +340,9 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="comando", required=True)
     FORMATOS = ["widget", "texto", "json"]
 
+    j = sub.add_parser("ajuste")
+    j.add_argument("--id", required=True)
+    j.add_argument("--dados", required=True)
     p = sub.add_parser("preparar")
     p.add_argument("--id", required=True)
     p.add_argument("--pdf", required=True)
@@ -328,10 +372,15 @@ def main(argv=None):
     pa = sub.add_parser("painel")
     pa.add_argument("--formato", choices=FORMATOS, default="json")
     sub.add_parser("pendentes")
+    sub.add_parser("a-preparar")
+    sub.add_parser("abertas")
     args = ap.parse_args(argv)
     armazem.preparar_saida()
     try:
-        if args.comando == "preparar":
+        if args.comando == "ajuste":
+            texto = sys.stdin.read() if args.dados == "-" else Path(args.dados).read_text(encoding="utf-8")
+            print(json.dumps(guardar_ajuste(args.id, json.loads(texto)), ensure_ascii=False))
+        elif args.comando == "preparar":
             v = preparar(args.id, args.pdf, args.paginas, args.regime, args.valor, args.nao_informar, args.ajuste)
             print(json.dumps({"id": v["id"], "estado": v["estado"], "cv_aprovado": v["cv_aprovado"]}, ensure_ascii=False))
         elif args.comando == "pronto":
@@ -347,6 +396,10 @@ def main(argv=None):
                 telas.imprimir("candidaturas", tela, args.formato)
         elif args.comando == "pendentes":
             print(json.dumps(pendentes_de_encerramento(), ensure_ascii=False))
+        elif args.comando == "abertas":
+            print(json.dumps(abertas(), ensure_ascii=False))
+        elif args.comando == "a-preparar":
+            print(json.dumps(a_preparar(), ensure_ascii=False))
         else:
             import confirmacoes
             if args.comando == "enviar":
@@ -359,7 +412,7 @@ def main(argv=None):
                 registro = encerrar_sem_retorno(args.id, args.data)
                 tela = confirmacoes.montar_tela_encerramento(registro)
             telas.imprimir("confirmacao", tela, args.formato)
-    except (ErroDados, OSError) as ex:
+    except (ErroDados, OSError, json.JSONDecodeError) as ex:
         print(json.dumps({"erro": str(ex)}, ensure_ascii=False), file=sys.stderr)
         return 1
     return 0

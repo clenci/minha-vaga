@@ -122,5 +122,62 @@ class TestRegistro(Base):
         self.assertIn("Catho: abra o Catho no Chrome e entre na sua conta.", saida.getvalue())
 
 
+class TestColetar(Base):
+    def setUp(self):
+        super().setUp()
+        armazem.gravar_config(apoio.config(fontes_ativas=["linkedin", "gupy"]))
+
+    def gravar(self, nome, conteudo):
+        arquivo = armazem.caminho("brutos", nome)
+        arquivo.parent.mkdir(parents=True, exist_ok=True)
+        arquivo.write_text(conteudo if isinstance(conteudo, str) else json.dumps(conteudo), encoding="utf-8")
+
+    def test_o_plano_traz_um_pedido_por_fonte_e_o_teste_de_acesso_so_na_primeira(self):
+        r = diagnostico.plano()
+        self.assertEqual([i["pedido"] for i in r["fontes"]], ["dados/brutos/diag-linkedin-pedido.json", "dados/brutos/diag-gupy-pedido.json"])
+        pedido = json.loads(armazem.caminho("brutos", "diag-linkedin-pedido.json").read_text(encoding="utf-8"))
+        self.assertEqual([t["id"] for t in pedido["tarefas"]], ["sessao", "busca", "acesso"])
+        self.assertEqual(pedido["tarefas"][1]["modo"], "script")
+        gupy = json.loads(armazem.caminho("brutos", "diag-gupy-pedido.json").read_text(encoding="utf-8"))
+        self.assertEqual([t["id"] for t in gupy["tarefas"]], ["sessao", "busca"])
+        self.assertEqual(gupy["tarefas"][1]["modo"], "assistida")
+
+    def test_coleta_converte_o_que_o_agente_gravou_e_registra_cada_fonte(self):
+        diagnostico.plano()
+        amostra = (fontes.PASTA / "linkedin" / "amostras" / "lista.txt").read_text(encoding="utf-8")
+        self.gravar("diag-acesso.json", {"navegador": True, "javascript": True})
+        self.gravar("diag-linkedin-sessao.json", sessao("linkedin"))
+        self.gravar("diag-linkedin-busca.txt", amostra)
+        self.gravar("diag-gupy-sessao.json", sessao("gupy", "login_necessario", "pede entrada"))
+        r = diagnostico.coletar()
+        self.assertEqual([(x["fonte"], x["estado"]) for x in r["registradas"]], [("linkedin", "ok"), ("gupy", "login_necessario")])
+        self.assertEqual(r["sem_resultado"], [])
+
+    def test_sem_o_teste_de_acesso_nada_e_registrado(self):
+        diagnostico.plano()
+        self.gravar("diag-linkedin-sessao.json", sessao("linkedin"))
+        r = diagnostico.coletar()
+        self.assertTrue(r["problema"])
+        self.assertEqual(armazem.ler_fontes_estado()["fontes"], [])
+
+    def test_fonte_sem_arquivo_fica_sem_resultado_e_resposta_fora_do_contrato_quebra_so_ela(self):
+        diagnostico.plano()
+        self.gravar("diag-acesso.json", {"navegador": True, "javascript": True})
+        self.gravar("diag-gupy-sessao.json", {"fonte": "gupy", "estado": "talvez"})
+        r = diagnostico.coletar()
+        self.assertEqual(r["sem_resultado"], ["linkedin"])
+        self.assertEqual([(x["fonte"], x["estado"]) for x in r["registradas"]], [("gupy", "quebrada")])
+
+    def test_linha_de_comando_coletar(self):
+        diagnostico.plano()
+        self.gravar("diag-acesso.json", {"navegador": True, "javascript": True})
+        self.gravar("diag-gupy-sessao.json", sessao("gupy", "login_necessario"))
+        self.gravar("diag-linkedin-sessao.json", sessao("linkedin", "login_necessario"))
+        saida = io.StringIO()
+        with redirect_stdout(saida):
+            self.assertEqual(diagnostico.main(["coletar", "--formato", "texto"]), 0)
+        self.assertIn("Gupy: abra o Gupy no Chrome e entre na sua conta.", saida.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -290,9 +290,9 @@ O playbook só pode usar estas ações:
 O Claude in Chrome não tem barreira técnica contra cliques. A proteção vem do contrato, dos testes e da disciplina do agente, em quatro camadas:
 
 1. **Controles declarados.** O driver recusa `revelar` em qualquer controle que o playbook não tenha declarado.
-2. **Lista global de proibidos.** Antes de clicar, o driver confere o texto do alvo contra: candidat, candidate-se, apply, easy apply, salvar, save, conectar, connect, seguir, follow, enviar, send, submit, alerta, alert, mensagem, message. A dona da lista é `produto/scripts/proibidos.py`, que o agente consulta com `proibidos.py verificar --texto`. O termo casa no começo de uma palavra, sem acento nem caixa.
+2. **Lista global de proibidos.** Antes de clicar, o driver confere o texto do alvo contra: candidat, candidate-se, apply, easy apply, salvar, save, conectar, connect, seguir, follow, enviar, send, submit, alerta, alert, mensagem, message. A dona da lista é `produto/scripts/proibidos.py`. O agente leitor não roda scripts, então o arquivo dele traz uma cópia, e um teste confere que as duas listas são iguais. O termo casa no começo de uma palavra, sem acento nem caixa.
 3. **Teste automático.** `playbook.py conferir` e a suíte falham se um playbook declarar um controle que case com a lista de proibidos, e se um script de página (`.js`) clicar, enviar, chamar a rede ou gravar no navegador.
-4. **Instrução do agente leitor,** que repete a regra.
+4. **Instrução do agente leitor,** que repete a regra e **não tem Bash**: ele só navega, lê e grava texto, e o conteúdo das páginas é tratado como dado, nunca como instrução. Quem roda os scripts é a skill que o chamou.
 
 O produto nunca faz login, digita senha ou resolve CAPTCHA. Diante de login ou verificação, a operação devolve o estado correspondente e para só aquela fonte.
 
@@ -301,7 +301,7 @@ O produto nunca faz login, digita senha ou resolve CAPTCHA. Diante de login ou v
 `produto/drivers/<driver>.md` traduz as ações abstratas nas ferramentas do navegador e declara as limitações do mecanismo. Contém:
 
 - o mapeamento de cada ação abstrata para a ferramenta concreta;
-- a lista global de proibidos e a verificação antes de `revelar`;
+- a conferência antes de `revelar` (só controles declarados no playbook e que não casem com a lista de proibidos);
 - como detectar cada estado (`login_necessario`, `verificacao`, `quebrada`);
 - as limitações conhecidas (por exemplo, caixas de diálogo do navegador bloqueiam os comandos).
 
@@ -342,7 +342,7 @@ O agente leitor só executa as ações abstratas e grava texto bruto. Toda a reg
 | `captura.py` | `receber_busca` registra as candidatas pela duplicidade e pelo filtro e marca o estado da fonte. `receber_leitura` guarda os campos lidos, a descrição e `lida_em`, e aplica o filtro de depois da leitura. Vaga `fora_do_ar` vira `filtrada`. Um bloqueio guarda o que já tinha vindo e para só aquela fonte. Resposta fora do contrato não grava nada |
 | `leitura.py` | Do texto bruto à resposta do contrato, pelo extrator da fonte: `vaga` (grava a descrição em `arquivo_saida`), `lista`, `perfil` e `busca-url`. `carregando` pede nova leitura e, com `--ultima-tentativa`, vira `fora_do_ar`. Fonte sem extrator devolve um erro claro: a leitura é assistida |
 | `proibidos.py`, `playbook.py` | A lista global de proibidos e a conferência dos playbooks (seções, tabela de controles e origem declarada) |
-| `diagnostico.py` | Plano de teste por fonte ativa e registro do resultado (6.6) |
+| `diagnostico.py` | Plano de teste por fonte ativa (um pedido por fonte em `dados/brutos/`), `coletar` (converte o que o agente gravou, registra o estado e devolve `sem_resultado` e `problema`) e `registrar` (6.6) |
 | `extracao.py` | Ajudas comuns dos extratores, como o filtro de título pelos termos da consulta (generoso: na dúvida, mantém) |
 
 **Modos de extração.** No modo texto (página de vaga), o agente grava o texto da página sem resumir, e o extrator separa cabeçalho, metadados e descrição pelos marcadores do playbook. No modo script (listas), o `lista.js` deixa em `window.__l` uma linha por cartão, que o agente lê em fatias de 900 caracteres, por causa do limite de saída do navegador, e grava. O parsing é sempre em Python.
@@ -367,14 +367,14 @@ O critério de divisão é **domínio mais restrição de ferramentas e contexto
 |---|---|---|---|
 | `minha-vaga` | Orquestração: retomar, roteamento, atualizar | Só pelos scripts | Scripts de estado e as outras skills |
 | `minha-vaga-alvos` | Alvos, fatos, CV base, pretensão, preferências, idioma e prazos | `alvos/`, `fatos.json`, `cv/`, `preferencias.json`, `config.json` | Scripts, leitura de arquivo (CV importado) e perguntas. Chama `minha-vaga-fontes` para o perfil do LinkedIn e a referência salarial |
-| `minha-vaga-fontes` | Catálogo, seleção, diagnóstico e acesso | `config.json` (fontes ativas), `fontes-estado.json` | Scripts, perguntas e o agente leitor. Única com o navegador |
+| `minha-vaga-fontes` | Catálogo, seleção, diagnóstico e acesso | `config.json` (fontes ativas), `fontes-estado.json`, `brutos/` | Scripts, perguntas e o agente leitor. É a única que o chama, e a única que não bloqueia as ferramentas do navegador |
 | `minha-vaga-triagem` | Buscar, avaliar e decidir vagas | `vagas/` | Scripts, perguntas e o agente avaliador. Chama `minha-vaga-fontes` para buscar e ler |
 | `minha-vaga-candidaturas` | Preparar, enviar e acompanhar | `candidaturas/`, `cv/` | Scripts e perguntas. Sem navegador |
 
 | Agente | Papel | Ferramentas |
 |---|---|---|
-| `leitor-de-fonte` | Executa as operações do contrato no navegador | As ferramentas do navegador (`mcp__claude-in-chrome__*`) e as de leitura e gravação estritamente necessárias |
-| `avaliador-de-vaga` | Lê descrições salvas e devolve a avaliação estruturada | Leitura de `vagas/` e scripts. Sem navegador |
+| `leitor-de-fonte` | Executa as operações do contrato no navegador e grava o texto bruto | `Read`, `Write`, `ToolSearch` e `mcp__claude-in-chrome__*`. **Sem Bash** |
+| `avaliador-de-vaga` | Lê descrições salvas e grava a avaliação estruturada | `Read`, `Write`, `Glob` e `Grep`. Sem navegador e sem Bash |
 
 ### 7.2 Como o usuário aciona
 
@@ -413,16 +413,18 @@ A `minha-vaga` tem um `SKILL.md` curto, com a descrição que lista as situaçõ
 ### 7.5 Agente leitor e agente avaliador
 
 `.claude/agents/leitor-de-fonte.md`:
-- `tools`: as ferramentas do navegador e as de leitura e gravação estritamente necessárias;
-- só o contrato de fontes, nunca outras ações;
-- devolve só o JSON da operação, e grava a descrição direto no arquivo indicado.
+- `tools`: `Read`, `Write`, `ToolSearch` e `mcp__claude-in-chrome__*`. **Sem Bash**: um agente que lê páginas da internet não deve poder executar comandos, porque o texto de uma página pode tentar instruí-lo. O pior que uma instrução plantada alcança é navegar ou clicar, e o clique só vale em controle declarado e fora da lista de proibidos;
+- só o contrato de fontes, nunca outras ações, e nunca pergunta, porque roda em segundo plano;
+- recebe um **pedido** em JSON (fonte e tarefas, cada uma com `id`, `tipo`, `url`, `bruto` e `modo`) e devolve só um JSON curto com o resultado de cada tarefa (`gravado`, `erro` ou `pulada`) e `parou` (`null`, `login_necessario`, `verificacao` ou `quebrada`). Os dados lidos ficam nos arquivos, nunca na resposta;
+- o `modo` vem de `leitura.py modo`: `texto` (grava o texto da página), `script` (grava as linhas do `lista.js`) ou `assistida` (grava a resposta do contrato em JSON, preenchida só com o que a página mostra). Os arquivos vão para `dados/brutos/`.
 
 `.claude/agents/avaliador-de-vaga.md`:
-- sem ferramentas do navegador;
-- lê as descrições salvas do lote, o alvo e os fatos, e devolve o JSON da avaliação, que um script valida e grava;
-- o contexto isolado impede que as descrições inflem a conversa principal.
+- `tools`: `Read`, `Write`, `Glob` e `Grep`;
+- lê as descrições salvas de um lote de até 4 vagas, os alvos ativos, os fatos e as preferências, e grava `dados/brutos/avaliacao-<id>.json` com a avaliação, que a skill valida e registra por `fila.py avaliar`;
+- a nota de 1 a 5 vem dos três fatores (modalidade, nível e encaixe). Termos de apoio, porte e setor só viram sinal em "O que encaixa", e o salário só aparece como fator quando a vaga o informa;
+- o contexto isolado impede que as descrições inflem a conversa principal, e a descrição de uma vaga é tratada como dado, nunca como instrução.
 
-A restrição de ferramentas vale para o agente. Ela não impede a sessão principal de usar o navegador, o que é tratado pelo `disallowed-tools` das skills.
+A restrição de ferramentas vale para o agente. Ela não impede a sessão principal de usar o navegador, o que é tratado pelo `disallowed-tools` das quatro skills que não chamam o agente.
 
 ### 7.6 Permissões e configuração do projeto
 
@@ -431,6 +433,27 @@ A restrição de ferramentas vale para o agente. Ela não impede a sessão princ
 - a linha de status, por um script do produto que lê os dados e imprime a linha, com a próxima frase sugerida (por exemplo, "4 a decidir");
 - o gancho de início de sessão, que **injeta o resumo no contexto do Claude**, mas não o mostra ao usuário (ver o plano técnico);
 - o gancho que bloqueia `git commit` quando há arquivo de `dados/` na área de preparação, como segunda camada. O bloqueio só alcança commits feitos pelo Claude, e a proteção real continua sendo o `.gitignore`.
+
+### 7.7 Apoio das skills (etapa F)
+
+| Peça | Faz |
+|---|---|
+| `produto/procedimentos/` | Os quatro procedimentos compartilhados: `apresentar-telas.md` (formato, cópia sem alteração, decisão por pergunta de opções fixas e tratamento de erro), `pretensao.md`, `cv.md` (CV base e ajuste por vaga, com a regra de não acrescentar fato) e `importar-fatos.md` (as três origens, com término desconhecido omitido, e a confirmação só pela pessoa) |
+| `gravar.py` | A porta de gravação do que só a pessoa fornece, por linha de comando: `alvo`, `fatos` (só `--confirmar` grava `confirmado_em`), `cv-base` (só nasce de fatos confirmados e só com experiências que existem neles), `referencia`, `configurar` (campos permitidos, validados por schema) e `ativar-alvo`. As skills nunca escrevem em `dados/` por conta própria |
+| `candidaturas.py ajuste` | Guarda o rascunho do ajuste de CV da vaga antes da aprovação, para a ficha poder mostrá-lo. O preparo só fecha com `preparar` |
+| `cv.py montar --saida` | Grava o modelo num arquivo, sem depender de redirecionamento do terminal (que muda a codificação no PowerShell) |
+| `leitura.py modo` e `assistida` | `modo` diz como o agente lê cada operação da fonte. `assistida` recebe a resposta do contrato preenchida à mão, grava a descrição de uma vaga em `arquivo_saida` e valida o resto |
+| `armazem.py limpar-brutos` | Apaga os arquivos de trabalho de `dados/brutos/` ao fim de cada execução |
+| `acesso.py` | O elo entre a skill de fontes e o agente leitor: `plano-busca` (um pedido por fonte ativa, com uma tarefa por consulta e termo, e o resumo das consultas para a pessoa aprovar), `processar-busca` (converte as listas, junta as candidatas sem repetir e registra pela captura), `plano-leitura` (as vagas novas sem descrição, no máximo 10 por fonte por execução), `processar-leitura` (grava a descrição, aplica o filtro de depois da leitura e devolve o que pede nova tentativa) e `pendentes` (o que espera leitura e o que espera avaliação). Vaga manual sem texto não entra na leitura |
+| `gravar.py onboarding` e `referencia-manual` | `onboarding --etapa N` marca a etapa em que a pessoa está e `--concluir` conclui as seis com a data de hoje, para a skill nunca escrever data. `referencia-manual` grava um valor de referência digitado pela pessoa (fonte "informado pela pessoa", amostra 0, data de hoje) e mantém as outras referências do alvo. `configurar --campo idioma` só aceita os idiomas que o produto formata (`pt-BR` e `en`) |
+| `acesso.py` perfil e referência | `plano-perfil` e `processar-perfil` leem o perfil do LinkedIn pela resposta do contrato (login e verificação ficam no estado da fonte). `plano-referencia` monta uma tarefa por cargo e local do alvo (até 6 por execução) e `processar-referencia` valida cada consulta e grava no alvo, com o nome da fonte, substituindo só a do mesmo cargo, local e regime. Exigem uma fonte de referência ativa |
+| `candidaturas.py a-preparar` e `abertas` | `a-preparar` lista as vagas marcadas para candidatar e as já preparadas, com o alvo e se ele tem CV base aprovado. `abertas` lista as candidaturas abertas com o id, porque as telas não o mostram e a skill precisa achar a que a pessoa citou pela empresa |
+| `fila.py avaliar-lote` e `lote-ids` | `avaliar-lote` registra a resposta do agente avaliador (uma avaliação por arquivo, validada antes de gravar, uma falha não cancela as outras). `lote-ids` dá os ids de um lote na ordem em que a tela os numera, para a decisão |
+| `vazios.py` na linha de comando | Cada tela de estado vazio e de erro (primeira vez, fila vazia, busca sem novas, fonte bloqueada, erro nos dados) com `--formato widget|texto|json`, para as skills nunca montarem uma à mão |
+| `armazem.resolver` | Resolve um caminho `dados/...` para a pasta de dados em uso, que os testes trocam |
+| `skills.py conferir` | Confere cabeçalhos (só campos que o Claude Code reconhece), nome igual ao da pasta, `user-invocable: false` nas quatro especialistas, bloqueio do navegador nas quatro que não chamam o agente, ferramentas de cada agente, igualdade da lista de proibidos, e que todo comando, subcomando, opção, caminho e link citado nos textos existe. Também recusa citar as ferramentas do navegador fora do driver e do agente leitor |
+
+**Pasta de trabalho.** `dados/brutos/` guarda o que um passo entrega ao seguinte: o texto bruto das páginas, as avaliações e os JSONs de rascunho. É limpa ao fim de cada fluxo e fica fora do git, como todo `dados/`.
 
 ## 8. Templates e renderização
 
@@ -480,6 +503,7 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 | `silencio.py` | Regra de silêncio |
 | `resumo.py` | Retomada (R.1) e próxima ação (R.2) |
 | `cadastro.py` | Telas de alvos, onboarding e fatos |
+| `gravar.py` | Gravação de alvos, fatos, CV base, referência e configuração (7.7) |
 | `confirmacoes.py`, `vazios.py` | Telas de confirmação, de estado vazio e de erro |
 | `telas.py` | Ajudas comuns: saída por formato, nome das fontes e papel da nota |
 
@@ -538,6 +562,11 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 - Os nomes exatos dos campos de skill para esconder a skill da lista de comandos, isolar contexto e vincular um agente.
 - Se o disparo de uma skill por outra, por instrução no procedimento, se comporta de forma estável.
 - Quais fontes atendem `consultar_referencia_salarial` na prática.
+- Se uma skill consegue chamar outra pela ferramenta de skills (a documentação não diz). Se não, a orquestradora lê o procedimento direto do arquivo da especialista.
+- Se `tools: mcp__claude-in-chrome__*` (curinga) vale no arquivo de um agente, e se o `ToolSearch` é necessário para carregar as ferramentas do navegador dentro do agente.
+- Se `disallowed-tools` numa skill alcança só a conversa principal (esperado) ou também os agentes que a skill chama.
+- Se `user-invocable: false` mantém a skill acionável por frase natural e pelo roteamento da orquestradora.
+- Se o agente leitor, lançado em segundo plano, mantém o acesso às ferramentas do navegador, e se a notificação de término chega com a resposta JSON inteira. Se não, a busca e a leitura rodam em primeiro plano, uma fonte por vez.
 
 ## 12. Decisões
 
@@ -594,3 +623,24 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 | Bloqueio | Para só aquela fonte, guarda o que já veio e registra o estado |
 | Amostras | Fictícias. A conferência contra os sites vivos fica para a etapa H |
 | Proteção S.1 | Lista de proibidos em `proibidos.py`, conferida antes de `revelar` e em `playbook.py conferir`. Os testes também recusam clique e rede nos scripts de página |
+
+### Etapa F
+
+| Tema | Decisão |
+|---|---|
+| Onde ficam os arquivos | `produto/` guarda scripts, templates, schemas, fontes e procedimentos. `.claude/` guarda só o que o Claude Code descobre sozinho: skills, agentes e, na etapa G, o `settings.json` |
+| Agente leitor | Sem Bash. Navega, lê e grava texto em `dados/brutos/`. A skill de fontes roda `leitura.py` e `captura.py` na conversa principal |
+| Proibidos | A lista do `proibidos.py` é copiada no arquivo do agente, e um teste exige que as duas sejam iguais |
+| Gravação pelas skills | Só por `gravar.py` e pelos scripts de cada fluxo, com validação antes de gravar |
+| Fatos | Só `--confirmar` grava `confirmado_em`. Término desconhecido é omitido, e nunca vira "atual" |
+| CV base | Só nasce de fatos confirmados e só cita experiências que existem neles |
+| Ajuste do CV | Rascunho guardado antes da ficha, PDF só depois do "ok", pretensão em passo próprio depois |
+| Nota da vaga | Três fatores (modalidade, nível e encaixe). Preferências, porte, setor e salário não mudam a nota |
+| Verificação | `skills.py conferir` roda na suíte: cabeçalhos, ferramentas, comandos e caminhos citados (de `produto/` e de `.claude/`) |
+| Skill de fontes (F2) | Três procedimentos: `escolher` (três perguntas de múltipla escolha, uma por bloco de três fontes, que substituem a lista ativa), `diagnostico` e `acesso`. O acesso é um procedimento completo, chamado pela triagem, e a triagem tem como alternativa ler o `acesso.md` se a chamada entre skills não funcionar |
+| Agente em fonte por vez | O leitor roda uma fonte de cada vez, em segundo plano na busca e na leitura. O navegador tem uma aba de trabalho, e fontes com login não rodam juntas. A skill grava a resposta do agente sem alterá-la, e os scripts fazem o resto |
+| Skill de candidaturas (F3) | Três procedimentos: `preparar` (escolhe a vaga, exige CV base do alvo, segue `cv.md` e `pretensao.md` e fecha com `candidaturas.py preparar`), `enviar` (confirma o efeito e a data antes de registrar, e só aceita vaga preparada) e `acompanhar` (painel, resposta, encerramento por sugestão e desfazer). Toda escolha que muda um estado é pergunta que nomeia o efeito |
+| Roteamento verificado | `skills.py` confere que toda skill citada no roteamento da orquestradora existe |
+| Orquestradora (F3) | `minha-vaga` é a única digitável. Sem argumento, mostra `resumo.py retomar` e pergunta se faz a ação de `resumo.py proxima`. Com argumento ou frase, aciona a skill do destino, ou lê o `SKILL.md` dela se a chamada entre skills não funcionar. Um teste exige que toda ação que o resumo pode sugerir apareça na tabela. `atualizar` só orienta o `git pull` até a etapa G |
+| Skill de alvos (F4) | Seis procedimentos: `onboarding` (seis etapas retomáveis, etapa marcada ao fechar cada uma), `alvos` (proposta tirada dos fatos, formatos em pares de local e modalidade, desativar em vez de apagar), `fatos` (mudar depois da aprovação volta a rascunho, mantém os `id` das experiências e confere os CV base com `cv.py montar`), `salario` (referência, regime, piso e alvo salarial, cada escopo à parte), `cv-base` e `ajustes` (configuração e preferências globais). Perfil e referência são lidos pela skill de fontes, que é a única que lança o agente do navegador |
+| Skill de triagem (F2) | Três procedimentos: `buscar` (consultas aprovadas pela pessoa, captura e entrada manual com texto colado), `avaliar` (lotes de até 4 pelo agente avaliador) e `decidir` (uma pergunta por vaga, motivo do descarte com quatro opções fixas, correção por `estados.py corrigir`). Vaga não decidida fica na fila e expira no prazo |

@@ -1,0 +1,155 @@
+{
+  "type": "object",
+  "required": [
+    "estado"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "estado": {
+      "enum": [
+        "ok",
+        "incompleto",
+        "login_necessario",
+        "verificacao",
+        "quebrada"
+      ]
+    },
+    "perfil": {
+      "type": "object",
+      "required": [
+        "nome",
+        "experiencias"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "nome": {
+          "type": "string"
+        },
+        "titulo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "localidade": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resumo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "experiencias": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "empresa",
+              "cargo",
+              "inicio"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "empresa": {
+                "type": "string"
+              },
+              "cargo": {
+                "type": "string"
+              },
+              "inicio": {
+                "type": "string",
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+              },
+              "fim": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+              },
+              "descricao": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "resultados": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "formacao": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "curso",
+              "instituicao"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "curso": {
+                "type": "string"
+              },
+              "instituicao": {
+                "type": "string"
+              },
+              "tipo": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "conclusao": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+              }
+            }
+          }
+        },
+        "competencias": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "idiomas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "idioma",
+              "nivel"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "idioma": {
+                "type": "string"
+              },
+              "nivel": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "avisos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

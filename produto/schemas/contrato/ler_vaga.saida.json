@@ -1,0 +1,101 @@
+{
+  "type": "object",
+  "required": [
+    "fonte",
+    "id_fonte",
+    "estado"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "fonte": {
+      "type": "string"
+    },
+    "id_fonte": {
+      "type": "string"
+    },
+    "estado": {
+      "enum": [
+        "ok",
+        "fora_do_ar",
+        "incompleta",
+        "bloqueio"
+      ]
+    },
+    "bloqueio": {
+      "enum": [
+        "login_necessario",
+        "verificacao",
+        "quebrada"
+      ]
+    },
+    "metadados": {
+      "type": "object",
+      "required": [
+        "modalidade"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "titulo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "empresa": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "local": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^https?://"
+        },
+        "modalidade": {
+          "enum": [
+            "remoto",
+            "hibrido",
+            "presencial",
+            "nao_informada"
+          ]
+        },
+        "dias_presenciais": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 5
+        },
+        "publicada": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "salario": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "candidaturas_na_fonte": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

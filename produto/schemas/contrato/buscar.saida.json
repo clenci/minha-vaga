@@ -1,0 +1,76 @@
+{
+  "type": "object",
+  "required": [
+    "fonte",
+    "resultado",
+    "candidatas",
+    "vistas",
+    "erros"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "fonte": {
+      "type": "string"
+    },
+    "resultado": {
+      "enum": [
+        "completo",
+        "parcial",
+        "bloqueio"
+      ]
+    },
+    "bloqueio": {
+      "enum": [
+        "login_necessario",
+        "verificacao",
+        "quebrada"
+      ]
+    },
+    "candidatas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id_fonte",
+          "titulo",
+          "empresa"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id_fonte": {
+            "type": "string"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "empresa": {
+            "type": "string"
+          },
+          "local": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^https?://"
+          }
+        }
+      }
+    },
+    "vistas": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "erros": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

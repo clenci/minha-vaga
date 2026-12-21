@@ -1,0 +1,5 @@
+4482151173	Head de Engenharia ¶ Head de Engenharia ¶ Empresa A ¶ São Paulo, SP (Híbrido) ¶ Promovida ¶ Candidatura simplificada ¶ há 2 semanas
+4482151174	Gerente de Plataforma ¶ Empresa B ¶ Brasil (Remoto) ¶ há 5 dias ¶ 32 candidaturas
+4482151173	Head de Engenharia ¶ Empresa A ¶ São Paulo, SP (Híbrido)
+4482151175	Arquiteto Principal ¶ Empresa C ¶ Campinas, SP ¶ Vaga verificada
+4482151176	Sem empresa

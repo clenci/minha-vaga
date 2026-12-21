@@ -68,7 +68,7 @@ Cartões de métrica (a decidir, candidaturas abertas, última busca), uma próx
 
 - **Uma tela para os dois usos:** a tela de fontes mostra o catálogo, e o diagnóstico preenche a coluna do estado do teste.
 - **Colunas:** fonte, situação (ativa ou inativa), se exige login e estado do teste.
-- **As 12 fontes sempre visíveis,** em três grupos: primária, sugeridas e disponíveis.
+- **As 9 fontes sempre visíveis,** em três grupos: primária, sugeridas e disponíveis.
 - **Estados do teste:**
 
 | Estado | Selo | O que o produto diz |
@@ -80,7 +80,7 @@ Cartões de métrica (a decidir, candidaturas abertas, última busca), uma próx
 | Não testada | cinza | Só para fontes inativas, que não são testadas |
 
 - **Rodapé de aviso:** lista o que a pessoa precisa fazer por fonte e diz que o produto nunca faz login nem resolve verificação. A fonte com problema para sozinha, e as outras seguem.
-- **Alteração das fontes ativas:** a tela vem antes, mostrando o que está ativo. Depois, três perguntas de múltipla escolha, uma por bloco de quatro fontes, com o texto "marque as que quer ativas". A resposta substitui a lista.
+- **Alteração das fontes ativas:** a tela vem antes, mostrando o que está ativo. Depois, três perguntas de múltipla escolha, uma por bloco de três fontes, com o texto "marque as que quer ativas". A resposta substitui a lista.
 - **O LinkedIn** vem como primária, mas pode ser desativado na busca. A leitura do perfil dele no onboarding independe disso.
 
 ### 3.6 Onboarding

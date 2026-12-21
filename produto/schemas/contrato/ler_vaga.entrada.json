@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "required": [
+    "fonte",
+    "arquivo_saida"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "fonte": {
+      "type": "string"
+    },
+    "id_fonte": {
+      "type": "string"
+    },
+    "url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^https?://"
+    },
+    "arquivo_saida": {
+      "type": "string"
+    }
+  }
+}

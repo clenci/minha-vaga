@@ -1,0 +1,51 @@
+{
+  "type": "object",
+  "required": [
+    "fonte",
+    "consulta",
+    "limite"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "fonte": {
+      "type": "string"
+    },
+    "consulta": {
+      "type": "object",
+      "required": [
+        "termos",
+        "local",
+        "modalidade",
+        "periodo_dias"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "termos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "local": {
+          "type": "string"
+        },
+        "modalidade": {
+          "enum": [
+            "remoto",
+            "hibrido",
+            "presencial"
+          ]
+        },
+        "periodo_dias": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "limite": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

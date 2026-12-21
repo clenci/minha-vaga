@@ -92,7 +92,7 @@ O painel é um **widget exibido dentro da conversa**, e não um arquivo a abrir 
 
 1. **Depende do cliente.** A ferramenta de widgets existe no app desktop. Em outros clientes, a disponibilidade deve ser verificada. Por isso **todo template tem duas versões, widget e texto**, e a skill usa o texto quando a ferramenta não está disponível.
 2. **O widget só exibe.** No máximo tem botões que colocam um texto (por exemplo, `/minha-vaga avaliar`) na caixa de mensagem do usuário, para ele enviar. Não grava nada.
-3. **Decisão e seleção ficam em perguntas com opções fixas,** que aceitam até 4 opções por pergunta. Por isso o lote de vagas tem 4 vagas. A escolha de fontes (são 12 no catálogo) usa três perguntas de múltipla escolha, uma por bloco de quatro, depois de a tela mostrar o que está ativo.
+3. **Decisão e seleção ficam em perguntas com opções fixas,** que aceitam até 4 opções por pergunta. Por isso o lote de vagas tem 4 vagas. A escolha de fontes (são 9 no catálogo) usa três perguntas de múltipla escolha, uma por bloco de três, depois de a tela mostrar o que está ativo.
 4. **O Claude escreve o HTML na chamada.** Isso custa tokens e abre pequena chance de variação. Mitigação: widgets compactos, poucos pontos variáveis e instrução de copiar a saída do script sem alterar.
 5. **O tema vem do cliente.** Modo claro e escuro são automáticos, desde que o template use as variáveis de cor do cliente.
 6. **Os widgets seguem uma biblioteca comum** (cartão de métrica, selo de situação, tabela, régua), para o visual ficar consistente.
@@ -104,7 +104,7 @@ O painel é um **widget exibido dentro da conversa**, e não um arquivo a abrir 
 | Resumo de retomada e painel de candidaturas | Widget | Cartões de métrica, próxima ação e tabela com selos de situação |
 | Lote de vagas (nota, fatores, lacunas) | Widget para ler, pergunta para decidir | Lote de 4 |
 | Pretensão salarial | Widget em régua | Piso, alvo e equivalente CLT e PJ; sem gradiente de cores |
-| Fontes e diagnóstico | Widget para ver, perguntas para alterar | As 12 fontes sempre visíveis, em três grupos, com situação, login exigido e estado do teste (ok, login necessário, verificação, quebrada, não testada) |
+| Fontes e diagnóstico | Widget para ver, perguntas para alterar | As 9 fontes sempre visíveis, em três grupos, com situação, login exigido e estado do teste (ok, login necessário, verificação, quebrada, não testada) |
 | Meus alvos | Widget | Piso e prazos no topo, e um cartão por alvo: cargos, formatos, regimes, preferências, exclusões e alvo salarial |
 | Referência salarial | Widget | Uma barra por cargo, em escala comum, com fonte, amostra e data |
 | Linha de status | Texto | Sempre visível: "N a decidir · M candidaturas abertas · última busca há X dias" |
@@ -172,7 +172,7 @@ Dois agentes isolados: `leitor-de-fonte` (único com o navegador) e `avaliador-d
 | Decisão do usuário | Perguntas com opções fixas; lote de 4 vagas |
 | Skills | Cinco skills por domínio e dois agentes. Só a `minha-vaga` é digitável; as demais respondem a frases |
 | Unidade de busca | Alvo, no lugar de perfil |
-| Fontes | Catálogo de 12 sempre visível; LinkedIn desativável; escolha por três perguntas de quatro opções |
+| Fontes | Catálogo de 9 sempre visível; LinkedIn desativável; escolha por três perguntas de três opções |
 | Referência salarial | Quinta operação do contrato, lida da fonte, sem estimativa |
 | DOCX | O produto não cria leitor; depende do ambiente do usuário |
 | Cliques nas fontes | Ação `revelar`, só em controles de leitura declarados, com lista global de proibidos |
@@ -189,7 +189,7 @@ Dois agentes isolados: `leitor-de-fonte` (único com o navegador) e `avaliador-d
 | **B. Interface visual** (concluída) | Refinar com o usuário cada tela (detalhes abaixo) | [Interface](interface.md): catálogo de telas aprovado. A conferência no modo escuro fica para a etapa C |
 | **C. Templates e renderização** (concluída) | Versões finais em widget e texto, e os scripts que as montam | Motor, validador, renderizador, componentes, galeria, os templates das 13 telas (conferidos em claro e escuro) e o CV em coluna única, em português e inglês, com geração de PDF |
 | **D. Regras fixas** (concluída) | Scripts de pretensão, fila, expiração, regra de silêncio, duplicidade e resumo | Núcleo testado: armazém com validação, estados e correção, descoberta e filtro, pretensão, fila, candidaturas, silêncio, retomada e os montadores das telas. Detalhes na [estrutura técnica](estrutura-tecnica.md), seção 9 |
-| **E. Acesso a fontes** | Contrato, driver Claude in Chrome, playbook do LinkedIn, depois as demais fontes e o diagnóstico. O acesso por subagente, o JavaScript na página e a leitura das fontes já funcionam nas skills atuais, então a etapa é de adaptação ao contrato | Captura funcionando |
+| **E. Acesso a fontes** (concluída) | Contrato, driver Claude in Chrome, playbook do LinkedIn, depois as demais fontes e o diagnóstico. O acesso por subagente, o JavaScript na página e a leitura das fontes já funcionam nas skills atuais, então a etapa é de adaptação ao contrato | Contrato validado, captura e filtro ligados, driver, nove playbooks (extratores de LinkedIn, Michael Page e Indeed) e diagnóstico. Detalhes na [estrutura técnica](estrutura-tecnica.md), seção 6.7. A conferência contra os sites vivos fica para a etapa H |
 | **F. Skills e agentes** | As cinco skills e os dois agentes, com um procedimento por fluxo, de 0 a 6 | Jornada completa |
 | **G. Empacotamento** | README, pré-requisitos, aviso sobre termos das fontes, `atualizar` e gancho de início | Pronto para compartilhar |
 | **H. Teste de ponta a ponta** | Dados fictícios e depois o autor como primeiro usuário | Ajustes finais |
@@ -203,7 +203,7 @@ Vem depois da A porque os widgets dependem dos contratos de dados, e antes da C 
 - os estados que não são o caso feliz: tela vazia, erro, fonte bloqueada, nenhuma vaga nova;
 - verificação em modo escuro e a versão em texto de cada widget;
 - a biblioteca de componentes compartilhados (cartão, selo, tabela, régua);
-- o desenho da escolha de fontes, dado o limite de opções das perguntas (resolvido: três perguntas de quatro opções).
+- o desenho da escolha de fontes, dado o limite de opções das perguntas (resolvido: três perguntas de três opções).
 
 O resultado, com todas as telas aprovadas, está em [interface](interface.md).
 

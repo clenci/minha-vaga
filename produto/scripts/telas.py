@@ -33,11 +33,10 @@ def imprimir(tela, dados, formato=None):
     sys.stdout.write(saida if isinstance(saida, str) else json.dumps(saida, ensure_ascii=False) + "\n")
 
 
-NOMES_FONTE = {"linkedin": "LinkedIn", "gupy": "Gupy", "catho": "Catho", "indeed": "Indeed", "manual": "Entrada manual"}
-
-
 def nome_fonte(fonte):
-    return NOMES_FONTE.get(fonte, fonte.capitalize())
+    """Nome de exibição: vem do catálogo de fontes. A entrada manual não é uma fonte do catálogo."""
+    import fontes
+    return fontes.nome(fonte) or ("Entrada manual" if fonte == "manual" else fonte.capitalize())
 
 
 def papel_da_nota(nota):

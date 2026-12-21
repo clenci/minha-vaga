@@ -98,7 +98,7 @@ Nada fora desta lista entra na primeira versão.
 
 ### Fase 1: Descobrir
 
-- **1.1 Escolha de fontes.** O catálogo de 12 fontes aparece sempre inteiro, com o padrão marcado (seção 9). A pessoa ativa e desativa fontes sem custo, inclusive o LinkedIn.
+- **1.1 Escolha de fontes.** O catálogo de 9 fontes aparece sempre inteiro, com o padrão marcado (seção 9). A pessoa ativa e desativa fontes sem custo, inclusive o LinkedIn.
 - **1.2 Consultas sugeridas.** O produto monta as consultas só com os cargos e os pares de local e formato de cada alvo, usando o período de publicação global. A pessoa aprova antes de rodar.
 - **1.3 Captura automática.** Coleta o essencial de cada vaga (título, empresa, local, link) nas fontes ativas. É a parte central do produto.
 - **1.4 Memória do que já foi visto.** Remove vagas já vistas, decididas ou enviadas. Reconhece a mesma vaga entre fontes por empresa e título, e não só pelo id da fonte.
@@ -171,13 +171,13 @@ O regime de referência da pretensão (CLT ou PJ) é uma escolha da pessoa. O eq
 
 ## 9. Fontes de vagas
 
-O produto tem um catálogo de 12 fontes que sabe consultar, sempre visível por inteiro. Não há classificação de qualidade, porque ela depende do alvo de cada pessoa.
+O produto tem um catálogo de 9 fontes que sabe consultar, sempre visível por inteiro. Não há classificação de qualidade, porque ela depende do alvo de cada pessoa.
 
 | Grupo | Fontes | Comportamento |
 |---|---|---|
 | **Primária (padrão)** | LinkedIn | Já vem selecionada, mas pode ser desativada |
 | **Sugeridas (padrão)** | Gupy, Catho, Indeed | Já vêm sugeridas na escolha de fontes, e a pessoa pode tirá-las |
-| **Disponíveis** | Michael Page, Jobgether, Glassdoor, InfoJobs, Vagas.com, Thoughtworks, EY, PwC | A pessoa adiciona se quiser |
+| **Disponíveis** | Michael Page, Jobgether, Glassdoor, InfoJobs, Vagas.com | A pessoa adiciona se quiser |
 
 **Fora do catálogo:** Revelo e buscas de executive search, que não têm listagem pública de vagas. O recrutador que escreve diretamente entra pela entrada manual (1.6).
 
@@ -226,7 +226,7 @@ Nada disto entra na primeira versão nem está planejado:
 | Idioma | pt-BR por padrão, outro idioma escolhido na fase 0 |
 | Fatos da carreira | Três origens: LinkedIn, arquivo ou manual, sempre com ajuste da pessoa |
 | Captura de vagas | Automática no LinkedIn e em mais fontes; entrada manual só como exceção |
-| Fontes | Catálogo de 12 sempre visível. Padrão: LinkedIn primária; Gupy, Catho e Indeed sugeridas. O LinkedIn pode ser desativado |
+| Fontes | Catálogo de 9 sempre visível. Padrão: LinkedIn primária; Gupy, Catho e Indeed sugeridas. O LinkedIn pode ser desativado |
 | Lote de vagas | 4 vagas, com quadro-resumo |
 | Pretensão | Passo próprio depois do CV aprovado. A pessoa decide o valor e o regime, ou escolhe não informar |
 | Encerramento por silêncio | Sugerido aos 45 dias, e sempre confirmado pela pessoa |

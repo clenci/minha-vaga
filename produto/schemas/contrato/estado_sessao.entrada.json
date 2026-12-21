@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "required": [
+    "fonte"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "fonte": {
+      "type": "string"
+    }
+  }
+}

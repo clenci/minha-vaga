@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "required": [
+    "fonte",
+    "estado"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "fonte": {
+      "type": "string"
+    },
+    "estado": {
+      "enum": [
+        "ok",
+        "login_necessario",
+        "verificacao",
+        "quebrada"
+      ]
+    },
+    "detalhe": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

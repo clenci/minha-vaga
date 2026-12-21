@@ -28,7 +28,8 @@ minha-vaga/
     scripts/                 Python, só biblioteca padrão
     procedimentos/           procedimentos compartilhados entre skills
     templates/pt-BR/         widgets, textos e CV (outros idiomas ao lado)
-    fontes/<fonte>/          playbook, extratores e páginas de amostra
+    fontes/                  catalogo.json e uma pasta por fonte: playbook.md, extrator.py (quando há),
+                             lista.js e amostras/
     drivers/                 claude-in-chrome.md
     schemas/                 contratos de dados
     testes/
@@ -180,6 +181,7 @@ O Markdown guarda só a descrição integral. O JSON guarda todo o resto.
 | `avaliacao.atencao` | lista de textos | Só o que pesa contra ou exige ação |
 | `avaliacao.leitura` | texto | A "minha leitura": uma frase com o encaixe e o motivo |
 | `descricao_arquivo` | texto | Caminho do `.md` |
+| `descricao_incompleta` | booleano | Verdadeiro quando a leitura terminou no meio da descrição |
 
 Campo vazio é omitido na tela. O fator `salario` não existe quando a vaga não informa salário.
 
@@ -247,9 +249,9 @@ Entrada e saída em JSON, validadas por schema.
 | Operação | Entrada | Saída |
 |---|---|---|
 | `estado_sessao` | `fonte` | `estado`: `ok`, `login_necessario`, `verificacao` ou `quebrada` |
-| `buscar` | `fonte`, `consulta` (`termos`, `local`, `modalidade`, `periodo_dias`), `limite` | `resultado` (`completo`, `parcial` ou `bloqueio`), `candidatas` (`id_fonte`, `titulo`, `empresa`, `local`, `url`), `vistas`, `erros` |
-| `ler_vaga` | `fonte`, `id_fonte` ou `url`, `arquivo_saida` | `estado` (`ok`, `fora_do_ar`, `incompleta` ou `bloqueio`) e os metadados da vaga. A descrição é **gravada direto em `arquivo_saida`** e não volta na resposta |
-| `ler_perfil_linkedin` | (nenhuma) | `estado` e `perfil` (título, resumo, experiências, formação, competências, idiomas). Independe de o LinkedIn estar ativo na busca |
+| `buscar` | `fonte`, `consulta` (`termos`, `local`, `modalidade`, `periodo_dias`), `limite` | `resultado` (`completo`, `parcial` ou `bloqueio`), `bloqueio` (`login_necessario`, `verificacao` ou `quebrada`, só quando o resultado é bloqueio), `candidatas` (`id_fonte`, `titulo`, `empresa`, `local`, `url`), `vistas`, `erros` |
+| `ler_vaga` | `fonte`, `id_fonte` ou `url`, `arquivo_saida` | `estado` (`ok`, `fora_do_ar`, `incompleta` ou `bloqueio`), `bloqueio` (quando o estado é bloqueio) e `metadados` (`titulo`, `empresa`, `local`, `modalidade`, `dias_presenciais`, `publicada`, `salario`, `candidaturas_na_fonte`). A descrição é **gravada direto em `arquivo_saida`** e não volta na resposta |
+| `ler_perfil_linkedin` | (nenhuma) | `estado` (`ok`, `incompleto`, `login_necessario`, `verificacao` ou `quebrada`) e `perfil` (nome, título, localidade, resumo, experiências com datas em `AAAA-MM`, formação, competências, idiomas e `avisos`). Independe de o LinkedIn estar ativo na busca |
 | `consultar_referencia_salarial` | `fonte`, `cargo`, `local` | `estado` e `referencias`: lista com `cargo`, `local`, `minimo`, `maximo`, `regime`, `amostra` e `consultada_em`. Lê o que a fonte mostra, nunca estima |
 
 Nas consultas de `buscar`, `termos` são os cargos do alvo. Os termos de apoio das preferências nunca entram.
@@ -288,8 +290,8 @@ O playbook só pode usar estas ações:
 O Claude in Chrome não tem barreira técnica contra cliques. A proteção vem do contrato, dos testes e da disciplina do agente, em quatro camadas:
 
 1. **Controles declarados.** O driver recusa `revelar` em qualquer controle que o playbook não tenha declarado.
-2. **Lista global de proibidos.** Antes de clicar, o driver confere o texto do alvo contra: candidat, candidate-se, apply, easy apply, salvar, save, conectar, connect, seguir, follow, enviar, send, submit, alerta, alert, mensagem, message.
-3. **Teste automático.** Falha se um playbook declarar um controle que case com a lista de proibidos.
+2. **Lista global de proibidos.** Antes de clicar, o driver confere o texto do alvo contra: candidat, candidate-se, apply, easy apply, salvar, save, conectar, connect, seguir, follow, enviar, send, submit, alerta, alert, mensagem, message. A dona da lista é `produto/scripts/proibidos.py`, que o agente consulta com `proibidos.py verificar --texto`. O termo casa no começo de uma palavra, sem acento nem caixa.
+3. **Teste automático.** `playbook.py conferir` e a suíte falham se um playbook declarar um controle que case com a lista de proibidos, e se um script de página (`.js`) clicar, enviar, chamar a rede ou gravar no navegador.
 4. **Instrução do agente leitor,** que repete a regra.
 
 O produto nunca faz login, digita senha ou resolve CAPTCHA. Diante de login ou verificação, a operação devolve o estado correspondente e para só aquela fonte.
@@ -309,16 +311,16 @@ O driver padrão é `claude-in-chrome`. Trocar de mecanismo é escrever outro ar
 
 `produto/fontes/<fonte>/playbook.md`, com estas seções:
 
-- **Identificação:** nome, grupo no catálogo (`primaria`, `sugerida` ou `disponivel`), se exige login, quais operações a fonte atende (`buscar`, `ler_vaga`, `ler_perfil_linkedin`, `consultar_referencia_salarial`) e quais estados podem ocorrer.
+- **Identificação:** a sessão que a fonte exige, a **origem do que se sabe** (verificado, registrado ou não verificada, com a data) e os estados que podem ocorrer. Nome, grupo, login exigido e operações atendidas têm um dono só, `produto/fontes/catalogo.json`, e o playbook aponta para ele.
 - **Consultas:** como montar o endereço de busca a partir de `termos`, `local`, `modalidade` e `periodo_dias`.
-- **Extratores:** os extratores da lista de resultados e da página da vaga, em arquivos ao lado.
-- **Controles de leitura:** os controles que o `revelar` pode acionar, cada um com seletor e efeito esperado.
+- **Extratores:** como a lista de resultados e a página da vaga viram campos. Fonte com estrutura conhecida tem `extrator.py` (em Python, testado contra as amostras) e, para listas, um `lista.js` que só lê a página. Fonte sem extrator fica em **leitura assistida**: o agente preenche o JSON do contrato com o que a página mostra, sem estimar.
+- **Controles de leitura:** uma tabela com as colunas Controle, Texto visível, Seletor e Efeito, ou a palavra "nenhum". O seletor é CSS ou `texto:"..."`.
 - **Leitura de vaga:** como abrir uma vaga e reconhecer que a descrição veio completa.
-- **Limites:** máximo de vagas por execução, pausas entre ações.
+- **Limites:** máximo de candidatas e de leituras por execução, pausas entre ações e tempo por consulta e por vaga.
 - **Problemas conhecidos.**
-- **Amostras:** páginas salvas para testar os extratores sem navegar.
+- **Amostras:** páginas fictícias salvas em `amostras/`, para testar os extratores sem navegar. O conteúdo real só entra na etapa H.
 
-**Catálogo de fontes de referência salarial.** A lista de fontes que atendem `consultar_referencia_salarial` (Glassdoor e outras) é definida pela declaração de operações dos playbooks. Quais delas funcionam é verificado na etapa E.
+**Catálogo de fontes de referência salarial.** A lista de fontes que atendem `consultar_referencia_salarial` (Glassdoor e outras) é definida no `catalogo.json`. Quais delas funcionam na prática é verificado na etapa H.
 
 ### 6.6 Diagnóstico
 
@@ -327,7 +329,33 @@ O diagnóstico roda por fonte ativa:
 - uma busca mínima, para ver se o playbook ainda extrai resultados;
 - um **teste de acesso do subagente** ao navegador e da execução de JavaScript na página, porque a documentação oficial não os cobre e o produto depende do comportamento observado.
 
-Fontes inativas não são testadas. O resultado de cada fonte vai para `dados/fontes-estado.json`.
+Fontes inativas não são testadas. O resultado de cada fonte vai para `dados/fontes-estado.json`. O `diagnostico.py` monta o plano de teste (`plano`) e registra o resultado que o agente devolve (`registrar`). A busca mínima não captura nada: se não trouxer resultado algum, a fonte fica `quebrada`. Sem acesso do agente ao navegador ou ao JavaScript, nada é registrado.
+
+### 6.7 Scripts do acesso às fontes (etapa E)
+
+O agente leitor só executa as ações abstratas e grava texto bruto. Toda a regra fica em scripts de `produto/scripts/`, só com a biblioteca padrão.
+
+| Módulo | Faz |
+|---|---|
+| `contrato.py` | Valida a entrada e a resposta das cinco operações (schemas em `produto/schemas/contrato/`), confere o que o schema não alcança (bloqueio com tipo, candidata repetida, referência com mínimo maior que o máximo), diz que estado a resposta revela sobre a fonte e monta as consultas de `buscar`: uma por formato do alvo, com os cargos como termos e o período global. Os termos de apoio nunca entram |
+| `fontes.py` | Catálogo, fontes ativas (a lista inteira é substituída), estado do último teste em `fontes-estado.json` e a tela de fontes |
+| `captura.py` | `receber_busca` registra as candidatas pela duplicidade e pelo filtro e marca o estado da fonte. `receber_leitura` guarda os campos lidos, a descrição e `lida_em`, e aplica o filtro de depois da leitura. Vaga `fora_do_ar` vira `filtrada`. Um bloqueio guarda o que já tinha vindo e para só aquela fonte. Resposta fora do contrato não grava nada |
+| `leitura.py` | Do texto bruto à resposta do contrato, pelo extrator da fonte: `vaga` (grava a descrição em `arquivo_saida`), `lista`, `perfil` e `busca-url`. `carregando` pede nova leitura e, com `--ultima-tentativa`, vira `fora_do_ar`. Fonte sem extrator devolve um erro claro: a leitura é assistida |
+| `proibidos.py`, `playbook.py` | A lista global de proibidos e a conferência dos playbooks (seções, tabela de controles e origem declarada) |
+| `diagnostico.py` | Plano de teste por fonte ativa e registro do resultado (6.6) |
+| `extracao.py` | Ajudas comuns dos extratores, como o filtro de título pelos termos da consulta (generoso: na dúvida, mantém) |
+
+**Modos de extração.** No modo texto (página de vaga), o agente grava o texto da página sem resumir, e o extrator separa cabeçalho, metadados e descrição pelos marcadores do playbook. No modo script (listas), o `lista.js` deixa em `window.__l` uma linha por cartão, que o agente lê em fatias de 900 caracteres, por causa do limite de saída do navegador, e grava. O parsing é sempre em Python.
+
+**Estado das fontes ao fim da etapa E.**
+
+| Fonte | Extrator | Origem do que se sabe |
+|---|---|---|
+| LinkedIn | Vaga, lista, perfil e URL de busca | Vaga verificada. Busca registrada. Perfil e marcadores de bloqueio, a conferir |
+| Michael Page | Vaga e lista, com filtro de título | Vaga verificada. Listagem registrada |
+| Indeed | Vaga | Leitura de vaga verificada. Busca em leitura assistida |
+| Gupy, Catho, Glassdoor, InfoJobs | Nenhum: leitura assistida | Registrada ou parcialmente verificada |
+| Jobgether, Vagas.com | Nenhum | Não verificadas |
 
 ## 7. Skills e agentes
 
@@ -531,7 +559,7 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 | Pretensão | Piso e alvo salarial com escopo geral ou por alvo, em `config.pretensao`, e valores por alvo no arquivo do alvo |
 | Referência salarial | Quinta operação do contrato, guardada no alvo com fonte, data e amostra |
 | Fatos | Três origens (LinkedIn, arquivo, manual). DOCX depende do ambiente do usuário |
-| Fontes | Catálogo de 12 sempre visível, LinkedIn desativável, estado do teste em `fontes-estado.json` |
+| Fontes | Catálogo de 9 sempre visível, LinkedIn desativável, estado do teste em `fontes-estado.json` |
 | Salário da vaga | Fator omitido quando a vaga não informa |
 | Skills | Cinco skills por domínio e dois agentes. Só a `minha-vaga` é digitável, e as demais respondem a frases |
 | Descarte | Quatro motivos fixos mais nota livre |
@@ -553,3 +581,16 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 | Escrita | Só pelo `armazem`, com validação antes de gravar e evento em `eventos.jsonl` |
 | Exclusões do alvo | `empresas` e `termos_titulo`. O campo `tipos` foi retirado, porque nenhum plano o definia |
 | Ordem dos alvos | Alfabética pelo nome |
+
+### Etapa E
+
+| Tema | Decisão |
+|---|---|
+| Catálogo | 9 fontes. Thoughtworks, EY e PwC saíram. A escolha de fontes usa três perguntas de três opções |
+| Dono dos dados da fonte | `catalogo.json` guarda nome, grupo, login e operações. O playbook guarda só o que é da leitura do site |
+| Onde fica o parsing | Em Python, por fonte, testado contra páginas de amostra. O navegador só devolve texto |
+| Fonte sem extrator | Leitura assistida: o agente preenche o JSON do contrato com o que a página mostra, sem estimar |
+| Vaga fora do ar | Vira `filtrada` com motivo |
+| Bloqueio | Para só aquela fonte, guarda o que já veio e registra o estado |
+| Amostras | Fictícias. A conferência contra os sites vivos fica para a etapa H |
+| Proteção S.1 | Lista de proibidos em `proibidos.py`, conferida antes de `revelar` e em `playbook.py conferir`. Os testes também recusam clique e rede nos scripts de página |

@@ -1,0 +1,96 @@
+{
+  "versao_formato": 1,
+  "fontes": [
+    {
+      "id": "linkedin",
+      "nome": "LinkedIn",
+      "grupo": "primaria",
+      "exige_login": true,
+      "operacoes": [
+        "buscar",
+        "ler_vaga",
+        "ler_perfil_linkedin"
+      ]
+    },
+    {
+      "id": "gupy",
+      "nome": "Gupy",
+      "grupo": "sugerida",
+      "exige_login": false,
+      "operacoes": [
+        "buscar",
+        "ler_vaga"
+      ]
+    },
+    {
+      "id": "catho",
+      "nome": "Catho",
+      "grupo": "sugerida",
+      "exige_login": true,
+      "operacoes": [
+        "buscar",
+        "ler_vaga"
+      ]
+    },
+    {
+      "id": "indeed",
+      "nome": "Indeed",
+      "grupo": "sugerida",
+      "exige_login": false,
+      "operacoes": [
+        "buscar",
+        "ler_vaga"
+      ]
+    },
+    {
+      "id": "michael-page",
+      "nome": "Michael Page",
+      "grupo": "disponivel",
+      "exige_login": false,
+      "operacoes": [
+        "buscar",
+        "ler_vaga"
+      ]
+    },
+    {
+      "id": "jobgether",
+      "nome": "Jobgether",
+      "grupo": "disponivel",
+      "exige_login": true,
+      "operacoes": [
+        "buscar",
+        "ler_vaga"
+      ]
+    },
+    {
+      "id": "glassdoor",
+      "nome": "Glassdoor",
+      "grupo": "disponivel",
+      "exige_login": false,
+      "operacoes": [
+        "ler_vaga",
+        "consultar_referencia_salarial"
+      ]
+    },
+    {
+      "id": "infojobs",
+      "nome": "InfoJobs",
+      "grupo": "disponivel",
+      "exige_login": false,
+      "operacoes": [
+        "buscar",
+        "ler_vaga"
+      ]
+    },
+    {
+      "id": "vagas-com",
+      "nome": "Vagas.com",
+      "grupo": "disponivel",
+      "exige_login": false,
+      "operacoes": [
+        "buscar",
+        "ler_vaga"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+/job-detail/diretor-de-tecnologia/ref/jn-122026-1234567	Diretor de Tecnologia
+/job-detail/gerente-de-engenharia/ref/jn-112026-7654321	Gerente de Engenharia
+/job-detail/analista-de-suporte/ref/jn-112026-1111111	Analista de Suporte
+/job-detail/diretor-de-tecnologia/ref/jn-122026-1234567	Diretor de Tecnologia
+/job-detail/engenheiro-de-software-senior/ref/jn-102026-2222222	Engenheiro de Software Sênior

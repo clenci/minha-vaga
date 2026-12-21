@@ -1,7 +1,7 @@
 {
   "titulo": "Fontes de vagas",
   "ativas": 4,
-  "total": 12,
+  "total": 9,
   "testadas_em": "2026-12-20T15:10:00",
   "grupos": [
     {"grupo": "Primária", "fontes": [
@@ -17,10 +17,7 @@
       {"nome": "Jobgether", "situacao": "Inativa", "situacao_papel": "neutro", "exige_login": "Sim", "teste": "Não testada", "teste_papel": "neutro"},
       {"nome": "Glassdoor", "situacao": "Inativa", "situacao_papel": "neutro", "exige_login": "Não", "teste": "Não testada", "teste_papel": "neutro"},
       {"nome": "InfoJobs", "situacao": "Inativa", "situacao_papel": "neutro", "exige_login": "Não", "teste": "Não testada", "teste_papel": "neutro"},
-      {"nome": "Vagas.com", "situacao": "Inativa", "situacao_papel": "neutro", "exige_login": "Não", "teste": "Não testada", "teste_papel": "neutro"},
-      {"nome": "Thoughtworks", "situacao": "Inativa", "situacao_papel": "neutro", "exige_login": "Não", "teste": "Não testada", "teste_papel": "neutro"},
-      {"nome": "EY", "situacao": "Inativa", "situacao_papel": "neutro", "exige_login": "Não", "teste": "Não testada", "teste_papel": "neutro"},
-      {"nome": "PwC", "situacao": "Inativa", "situacao_papel": "neutro", "exige_login": "Não", "teste": "Não testada", "teste_papel": "neutro"}
+      {"nome": "Vagas.com", "situacao": "Inativa", "situacao_papel": "neutro", "exige_login": "Não", "teste": "Não testada", "teste_papel": "neutro"}
     ]}
   ],
   "precisam_de_voce": {

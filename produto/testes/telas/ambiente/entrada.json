@@ -1,0 +1,20 @@
+{
+  "titulo": "Preparação do ambiente",
+  "resumo": {"rotulo": "Falta 1 item obrigatório", "papel": "erro"},
+  "itens": [
+    {"nome": "Sistema", "para": "Onde o produto roda", "situacao": "Pronto", "papel": "ok", "detalhe": "Windows"},
+    {"nome": "Python", "para": "Roda os cálculos e grava os seus dados", "situacao": "Pronto", "papel": "ok", "detalhe": "Python 3.12.4"},
+    {"nome": "Google Chrome", "para": "É por ele que o produto lê os sites de vagas", "situacao": "Falta instalar", "papel": "erro", "detalhe": "Não encontrado"},
+    {"nome": "Claude in Chrome", "para": "A extensão que deixa o Claude ler os sites de vagas no seu Chrome", "situacao": "Depois do Chrome", "papel": "neutro", "detalhe": "A extensão só existe para o Chrome: instale o Chrome primeiro"},
+    {"nome": "Gerador de PDF", "para": "Transforma o CV em PDF", "situacao": "Pronto", "papel": "ok", "detalhe": "Edge encontrado"},
+    {"nome": "Atualizações", "para": "Traz as versões novas do produto", "situacao": "Pronto", "papel": "ok", "detalhe": "Pronto para receber versões novas"},
+    {"nome": "Pasta dos seus dados", "para": "Onde ficam seus fatos, vagas e candidaturas", "situacao": "Pronto", "papel": "ok", "detalhe": "A pasta dados/ pode ser gravada"}
+  ],
+  "precisam_de_voce": {
+    "titulo": "O que falta",
+    "papel": "erro",
+    "linhas": [
+      "Google Chrome: o Claude pode instalar para você, se você autorizar."
+    ]
+  }
+}

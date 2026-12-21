@@ -128,7 +128,7 @@ class TestPreparo(Base):
                 "experiencias": [{"experiencia_id": "e1"}], "gerado_em": "2026-12-20"}
         armazem.gravar_json(armazem.caminho("cv", "lideranca-de-engenharia", "base.json"), "cv_base", base)
         ajuste = {"versao_formato": 1, "alteracoes": [
-            {"campo": "resumo", "de": "Líder de engenharia com foco em plataformas e times grandes.", "para": "Líder de engenharia com foco em plataforma e modernização e times grandes."},
+            {"campo": "resumo", "de": "Líder de engenharia com foco em plataformas e times grandes.", "para": "Líder de engenharia com foco em plataforma, modernização e times grandes."},
             {"campo": "palavras_chave", "para": "Acrescentadas: modernização, gestão de líderes. Os dois termos já estão nos seus fatos."},
             {"campo": "enfase", "para": "A experiência 2 sobe para o segundo lugar nos destaques."}]}
         armazem.gravar_json(armazem.caminho("preparo", id_, "ajuste.json"), "ajuste", ajuste)
@@ -337,15 +337,15 @@ class TestSilencio(unittest.TestCase):
 def _cenario_do_painel():
     """As oito candidaturas da amostra aprovada do painel, em 2026-12-20."""
     dados = [
-        ("a", "Head de Engenharia", "Empresa A", "2026-12-08", "Liderança", "aberta", [], None),
-        ("b", "Gerente de Plataforma", "Empresa B", "2026-11-28", "Liderança", "aberta", [], None),
-        ("c", "Arquiteto Principal", "Empresa C", "2026-11-15", "Arquitetura", "aberta", [], None),
-        ("d", "Diretor de Tecnologia", "Empresa D", "2026-12-02", "Liderança", "avancou",
+        ("a", "Head de Engenharia", "Empresa J", "2026-12-08", "Liderança de engenharia", "aberta", [], None),
+        ("b", "Gerente de Plataforma", "Empresa K", "2026-11-28", "Liderança de engenharia", "aberta", [], None),
+        ("c", "Arquiteto Principal", "Empresa L", "2026-11-15", "Arquitetura", "aberta", [], None),
+        ("d", "Diretor de Tecnologia", "Empresa M", "2026-12-02", "Liderança de engenharia", "avancou",
          [{"data": "2026-12-12", "tipo": "avanco", "nota": "entrevista em 22/12"}], None),
-        ("e", "Arquiteto de Soluções", "Empresa E", "2026-12-16", "Arquitetura", "aberta", [], None),
-        ("f", "Head de Dados", "Empresa F", "2026-11-09", "Liderança", "recusada", [{"data": "2026-12-10", "tipo": "negativa", "nota": None}], "2026-12-10"),
-        ("g", "Gerente de Arquitetura", "Empresa G", "2026-10-27", "Arquitetura", "sem_retorno", [], "2026-12-12"),
-        ("h", "Líder Técnico", "Empresa H", "2026-10-26", "Liderança", "recusada", [{"data": "2026-12-05", "tipo": "negativa", "nota": None}], "2026-12-05"),
+        ("e", "Arquiteto de Soluções", "Empresa N", "2026-12-16", "Arquitetura", "aberta", [], None),
+        ("f", "Head de Dados", "Empresa O", "2026-11-09", "Liderança de engenharia", "recusada", [{"data": "2026-12-10", "tipo": "negativa", "nota": None}], "2026-12-10"),
+        ("g", "Gerente de Arquitetura", "Empresa P", "2026-10-27", "Arquitetura", "sem_retorno", [], "2026-12-12"),
+        ("h", "Líder Técnico", "Empresa Q", "2026-10-26", "Liderança de engenharia", "recusada", [{"data": "2026-12-05", "tipo": "negativa", "nota": None}], "2026-12-05"),
     ]
     for id_, titulo, empresa, enviada, alvo, estado, respostas, encerrada in dados:
         armazem.gravar_vaga(apoio.vaga(f"x-{id_}", titulo=titulo, empresa=empresa, estado="enviada", alvo=alvo))

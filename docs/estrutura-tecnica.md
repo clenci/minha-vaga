@@ -9,10 +9,11 @@ Os schemas completos, em arquivos de validação, são escritos na implementaç�
 ```
 minha-vaga/
   CLAUDE.md                  regras do produto para o Claude
-  README.md                  pré-requisitos, instalação, uso e avisos
+  README.md                  guia para quem usa: instalação, uso com imagens e avisos
+  DEVELOPERS.md          como o produto foi construído: etapas, arquitetura, decisões e testes
   .gitignore                 ignora dados/
   .claude/
-    settings.json            permissões, linha de status, gancho de início
+    settings.json            permissões, linha de status, gancho de início e bloqueio de commit
     skills/
       minha-vaga/            orquestradora: a única que o usuário digita
         SKILL.md             roteamento e regras gerais
@@ -136,7 +137,7 @@ Os prazos da regra de silêncio (aviso aos 14 dias e encerramento com cerca de 4
 | `origem` | objeto | `fonte` (`linkedin`, `arquivo` ou `manual`) e `lido_em`. Para `arquivo`, também o `tipo` (`pdf`, `docx` ou `txt`) |
 | `confirmado_em` | data | Quando a pessoa aprovou o conjunto. Sem essa data, nada entra no CV |
 
-**Importação de arquivo.** PDF e TXT são lidos pelo Claude. DOCX só é aceito quando o ambiente do usuário já sabe lê-lo (skill ou configuração do Claude). O produto não cria nenhum mecanismo de leitura de DOCX. A tela de importação lista os tipos disponíveis, e quando o DOCX não está disponível diz como converter para PDF.
+**Importação de arquivo.** PDF, TXT e DOCX são lidos pelo Claude, o DOCX pela skill de documentos Word que já vem com ele. O produto não cria nenhum mecanismo de leitura de DOCX. A tela de importação lista os tipos aceitos e, para qualquer outro tipo ou se a leitura falhar, orienta a salvar como PDF.
 
 ### 4.3 CV base: `dados/cv/<alvo>/base.json` e `base.pdf`
 
@@ -428,11 +429,13 @@ A restrição de ferramentas vale para o agente. Ela não impede a sessão princ
 
 ### 7.6 Permissões e configuração do projeto
 
-`.claude/settings.json` contém:
-- permissões para rodar os scripts do produto sem perguntar a cada chamada. As regras `allow` só valem depois que o usuário aceita a confiança na pasta, e o README deve dizer isso;
-- a linha de status, por um script do produto que lê os dados e imprime a linha, com a próxima frase sugerida (por exemplo, "4 a decidir");
-- o gancho de início de sessão, que **injeta o resumo no contexto do Claude**, mas não o mostra ao usuário (ver o plano técnico);
-- o gancho que bloqueia `git commit` quando há arquivo de `dados/` na área de preparação, como segunda camada. O bloqueio só alcança commits feitos pelo Claude, e a proteção real continua sendo o `.gitignore`.
+`.claude/settings.json` (etapa G) contém:
+- três permissões `allow`: `Bash(python produto/scripts/*)`, para rodar os scripts do produto sem perguntar a cada chamada, `Bash(python --version)`, para conferir o Python antes de qualquer script, e `Edit(/dados/brutos/**)`, para o agente leitor gravar os arquivos de trabalho (a regra de edição vale para a ferramenta de escrita também). Nada de git, rede nem instalação de pacote. Comando composto com `&&` ou pipe só passa se cada parte estiver liberada, então as skills chamam um script por vez. As regras `allow` só valem depois que o usuário aceita a confiança na pasta, e o README diz isso;
+- a linha de status, `python produto/scripts/status.py`, que lê os dados e imprime uma linha ("2 a decidir · 1 candidatura aberta · última busca há 3 dias"), com "pede atenção" quando há candidatura esfriando. Sem dados, convida a começar. Nunca falha e nunca mostra título de vaga nem empresa;
+- o gancho de início de sessão (`SessionStart`), `inicio.py`, que **injeta o resumo no contexto do Claude** e não mostra nada ao usuário. O texto leva só a linha de status, o `id` da próxima ação e, se for o caso, o aviso de que os dados estão em formato diferente do do produto (para sugerir `atualizar`);
+- o gancho `PreToolUse` com filtro `Bash`, `bloqueio.py`, como segunda camada: recusa (código de saída 2, com o motivo em stderr) `git commit` quando há arquivo de `dados/` na área de preparação ou já rastreado pelo git, e `git add` forçado. Só alcança comandos do Claude, e a proteção real continua sendo o `.gitignore`. Se o próprio gancho falhar, deixa passar.
+
+Os comandos dos ganchos usam `${CLAUDE_PROJECT_DIR}`, para funcionar mesmo se o Claude Code for aberto em uma subpasta. O da linha de status usa o caminho relativo, porque o Claude Code roda o comando na pasta do projeto. Os dois confirmam-se na etapa H (seção 11).
 
 ### 7.7 Apoio das skills (etapa F)
 
@@ -451,6 +454,10 @@ A restrição de ferramentas vale para o agente. Ela não impede a sessão princ
 | `fila.py avaliar-lote` e `lote-ids` | `avaliar-lote` registra a resposta do agente avaliador (uma avaliação por arquivo, validada antes de gravar, uma falha não cancela as outras). `lote-ids` dá os ids de um lote na ordem em que a tela os numera, para a decisão |
 | `vazios.py` na linha de comando | Cada tela de estado vazio e de erro (primeira vez, fila vazia, busca sem novas, fonte bloqueada, erro nos dados) com `--formato widget|texto|json`, para as skills nunca montarem uma à mão |
 | `armazem.resolver` | Resolve um caminho `dados/...` para a pasta de dados em uso, que os testes trocam |
+| `atualizar.py` e `migracoes.py` | `atualizar.py verificar` faz um `git fetch` e devolve o `estado` (atualizado, ha_novidades, alteracoes_locais, divergente, sem_upstream, sem_repositorio ou sem_rede), com os títulos das mudanças e as migrações pendentes. `aplicar` roda `git pull --ff-only` (só avança, nunca mescla), diz se `.claude/` ou `CLAUDE.md` mudaram (a pessoa precisa reabrir o Claude Code) e roda `migracoes.py migrar`. Só arquivo rastreado alterado impede a atualização, e arquivo novo não. Migrações: um dicionário de versão para função, tudo ou nada, com cópia dos arquivos em `dados/backup-<data>/` antes de converter, e recusa de dado em formato mais novo. Hoje o formato é o 1 e não há migração |
+| `ambiente.py` | `verificar [--formato widget|texto|json]` confere o sistema (o WSL e o Linux não são suportados), o Python 3.10 ou mais novo, o Google Chrome, a extensão Claude in Chrome (sempre "Confirmar", porque o script não tem como ver), o gerador de PDF (Chrome ou Edge), o git e a pasta de dados, sem criá-la. O item que falta e que o Claude Code pode instalar traz o `comando` fixo: `winget` no Windows e `brew` no macOS, e um teste exige que todos tenham o formato conhecido. Não instala nada: quem roda o comando é a skill, depois da confirmação. A tela é a `ambiente` (interface 3.13) |
+| `exemplos.py` | Gera as imagens de `docs/imagens/` (as telas reais, com as amostras fictícias de `testes/telas`, dentro de uma conversa simulada, tema claro) com o Chrome ou o Edge sem interface. O lote mostra o quadro inteiro e só as duas primeiras vagas. `--so html` grava só as páginas |
+| `status.py`, `inicio.py` e `bloqueio.py` | A linha de status, o gancho de início e o bloqueio de commit descritos em 7.6. Testados com o JSON de entrada que o Claude Code manda |
 | `skills.py conferir` | Confere cabeçalhos (só campos que o Claude Code reconhece), nome igual ao da pasta, `user-invocable: false` nas quatro especialistas, bloqueio do navegador nas quatro que não chamam o agente, ferramentas de cada agente, igualdade da lista de proibidos, e que todo comando, subcomando, opção, caminho e link citado nos textos existe. Também recusa citar as ferramentas do navegador fora do driver e do agente leitor |
 
 **Pasta de trabalho.** `dados/brutos/` guarda o que um passo entrega ao seguinte: o texto bruto das páginas, as avaliações e os JSONs de rascunho. É limpa ao fim de cada fluxo e fica fora do git, como todo `dados/`.
@@ -555,10 +562,12 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 
 ## 11. A verificar na implementação
 
-- A sintaxe exata da regra de permissão para rodar scripts Python.
-- O formato completo do gancho de início de sessão.
-- O comando da linha de status no Windows, que usa barras normais no caminho.
-- O lançador do Python (`python` ou `py`) em cada sistema.
+- Se `Bash(python produto/scripts/*)` e `Edit(/dados/brutos/**)` valem como escritos (a sintaxe veio da documentação, não de teste) e se a escrita do agente em `dados/brutos/` passa pela regra de edição.
+- Se o gancho `SessionStart` sem filtro roda em `startup`, `resume`, `clear` e `compact`, e se o texto impresso entra no contexto sem aparecer na tela.
+- Se o comando da linha de status roda na pasta do projeto no Windows, e em qual shell (Git Bash ou PowerShell). Se não, trocar o caminho relativo por `${CLAUDE_PROJECT_DIR}` ou por um script que descubra a raiz pelo JSON de entrada.
+- O lançador do Python (`python` ou `py`) em cada sistema. O README manda conferir `python --version`.
+- Se o aviso de confiança na pasta aparece como o README descreve, e o que acontece com a linha de status e os ganchos enquanto não for aceito.
+- Se o bloqueio de commit realmente recebe o comando em `tool_input.command` e interrompe a chamada com o código 2.
 - Os nomes exatos dos campos de skill para esconder a skill da lista de comandos, isolar contexto e vincular um agente.
 - Se o disparo de uma skill por outra, por instrução no procedimento, se comporta de forma estável.
 - Quais fontes atendem `consultar_referencia_salarial` na prática.
@@ -587,7 +596,7 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 | Unidade de busca | Alvo, com formatos em pares, regimes por alvo e preferências (termos, porte, setor) que só sinalizam |
 | Pretensão | Piso e alvo salarial com escopo geral ou por alvo, em `config.pretensao`, e valores por alvo no arquivo do alvo |
 | Referência salarial | Quinta operação do contrato, guardada no alvo com fonte, data e amostra |
-| Fatos | Três origens (LinkedIn, arquivo, manual). DOCX depende do ambiente do usuário |
+| Fatos | Três origens (LinkedIn, arquivo, manual). DOCX lido pela skill de documentos Word do Claude, com PDF como alternativa |
 | Fontes | Catálogo de 9 sempre visível, LinkedIn desativável, estado do teste em `fontes-estado.json` |
 | Salário da vaga | Fator omitido quando a vaga não informa |
 | Skills | Cinco skills por domínio e dois agentes. Só a `minha-vaga` é digitável, e as demais respondem a frases |
@@ -624,6 +633,24 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 | Amostras | Fictícias. A conferência contra os sites vivos fica para a etapa H |
 | Proteção S.1 | Lista de proibidos em `proibidos.py`, conferida antes de `revelar` e em `playbook.py conferir`. Os testes também recusam clique e rede nos scripts de página |
 
+### Etapa G
+
+| Tema | Decisão |
+|---|---|
+| Atualização | Um procedimento, `.claude/skills/minha-vaga/atualizar.md`: verifica, mostra as mudanças, pergunta com o efeito nomeado e só então aplica. `git pull --ff-only`, sem mesclar. Alteração em arquivo rastreado impede, e o procedimento nunca roda `git restore` pela pessoa |
+| Migração de formato | Estrutura pronta e sem migração registrada (formato 1). Tudo ou nada, com cópia em `dados/backup-<data>/`. O gancho de início sugere `atualizar` quando os dados estão em formato diferente |
+| Linha de status | Sem título de vaga nem empresa, porque esses textos vêm de páginas de terceiros |
+| Gancho de início | Injeta só números e o `id` da próxima ação. A frase sugerida tem nome de empresa e por isso fica fora |
+| Bloqueio de commit | Também recusa `git add -f`, o caminho para o `.gitignore` falhar. Não bloqueia por defeito próprio |
+| Permissões | Só scripts do produto e a pasta de brutos. Nenhuma liberação de git, rede ou instalação |
+| CLAUDE.md | Regras para quem usa o produto (nunca se candidata, decisão da pessoa, CV sem fato novo, dados em `dados/`) e um parágrafo para quem desenvolve |
+| README | Escrito para quem não é técnico e usa o aplicativo do Claude para computador: sem git, commit nem terminal. Instalação pedindo ao Claude ou pelo arquivo ZIP, imagens das telas com dados fictícios, privacidade, aviso sobre os termos das fontes, atualização (a cópia ZIP não se atualiza sozinha) e dúvidas comuns. Um teste recusa jargão de programação nele, exige que toda imagem citada exista e que todo comando `/minha-vaga` citado esteja na skill |
+| DEVELOPERS | `DEVELOPERS.md`: o problema, o processo por etapas, a arquitetura, as decisões e o porquê, a segurança, a estratégia de testes e o que falta verificar |
+| Ambiente | Procedimento `ambiente.md` na orquestradora, com a tela `ambiente`. O Python é o primeiro passo e se confere por `python --version`, porque sem ele nenhum script roda. Só instala o que o `ambiente.py` indica, com o comando exato, depois da confirmação. A extensão Claude in Chrome e a conta só a pessoa instala |
+| Primeira vez | Sem `dados/`, a orquestradora roda o `ambiente.py` antes do onboarding |
+| Cópia sem git | A atualização vira orientação manual: baixar a versão nova e copiar a pasta `dados`. O produto não tenta consertar a pasta |
+| Linha de status | Continua no `settings.json`, mas o README do usuário não a promete: ela foi desenhada para o terminal, e a etapa H confere se aparece no aplicativo para computador |
+
 ### Etapa F
 
 | Tema | Decisão |
@@ -641,6 +668,6 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 | Agente em fonte por vez | O leitor roda uma fonte de cada vez, em segundo plano na busca e na leitura. O navegador tem uma aba de trabalho, e fontes com login não rodam juntas. A skill grava a resposta do agente sem alterá-la, e os scripts fazem o resto |
 | Skill de candidaturas (F3) | Três procedimentos: `preparar` (escolhe a vaga, exige CV base do alvo, segue `cv.md` e `pretensao.md` e fecha com `candidaturas.py preparar`), `enviar` (confirma o efeito e a data antes de registrar, e só aceita vaga preparada) e `acompanhar` (painel, resposta, encerramento por sugestão e desfazer). Toda escolha que muda um estado é pergunta que nomeia o efeito |
 | Roteamento verificado | `skills.py` confere que toda skill citada no roteamento da orquestradora existe |
-| Orquestradora (F3) | `minha-vaga` é a única digitável. Sem argumento, mostra `resumo.py retomar` e pergunta se faz a ação de `resumo.py proxima`. Com argumento ou frase, aciona a skill do destino, ou lê o `SKILL.md` dela se a chamada entre skills não funcionar. Um teste exige que toda ação que o resumo pode sugerir apareça na tabela. `atualizar` só orienta o `git pull` até a etapa G |
+| Orquestradora (F3) | `minha-vaga` é a única digitável. Sem argumento, mostra `resumo.py retomar` e pergunta se faz a ação de `resumo.py proxima`. Com argumento ou frase, aciona a skill do destino, ou lê o `SKILL.md` dela se a chamada entre skills não funcionar. Um teste exige que toda ação que o resumo pode sugerir apareça na tabela. `atualizar` só orientava o `git pull` até a etapa G |
 | Skill de alvos (F4) | Seis procedimentos: `onboarding` (seis etapas retomáveis, etapa marcada ao fechar cada uma), `alvos` (proposta tirada dos fatos, formatos em pares de local e modalidade, desativar em vez de apagar), `fatos` (mudar depois da aprovação volta a rascunho, mantém os `id` das experiências e confere os CV base com `cv.py montar`), `salario` (referência, regime, piso e alvo salarial, cada escopo à parte), `cv-base` e `ajustes` (configuração e preferências globais). Perfil e referência são lidos pela skill de fontes, que é a única que lança o agente do navegador |
 | Skill de triagem (F2) | Três procedimentos: `buscar` (consultas aprovadas pela pessoa, captura e entrada manual com texto colado), `avaliar` (lotes de até 4 pelo agente avaliador) e `decidir` (uma pergunta por vaga, motivo do descarte com quatro opções fixas, correção por `estados.py corrigir`). Vaga não decidida fica na fila e expira no prazo |

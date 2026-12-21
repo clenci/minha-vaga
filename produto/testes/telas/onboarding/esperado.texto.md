@@ -9,7 +9,7 @@
 
 **De onde vêm os fatos da sua carreira?** O produto monta um rascunho enxuto e você ajusta. O que você aprovar é o único conteúdo que pode entrar no CV.
 - **Perfil do LinkedIn**: Leio a sua página pelo Chrome. Exige o LinkedIn aberto e com a sua conta.
-- **Arquivo de CV**: Você indica um arquivo da sua máquina. [PDF] [TXT] [DOCX: indisponível neste ambiente]
+- **Arquivo de CV**: Você indica um arquivo da sua máquina. [PDF] [TXT] [DOCX]
 - **Preencher à mão**: Você digita os fatos, uma experiência por vez.
 
-DOCX depende do que o seu Claude já sabe ler. Se precisar, salve o arquivo como PDF.
+Outro tipo de arquivo? Salve como PDF e indique o PDF.

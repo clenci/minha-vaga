@@ -164,7 +164,7 @@ class TestTelas(apoio.BaseDados):
     def test_alvo_salarial_geral_muda_o_subtitulo(self):
         c = cfg(escopo_alvo="geral", alvo_mensal=35000)
         tela = pretensao.montar_tela_pretensao(self.vaga(), alvo_com(pretensao={}), c)
-        self.assertIn("alvo salarial geral", tela["subtitulo"])
+        self.assertIn("todos os alvos", tela["subtitulo"])
 
     def test_pretensao_sem_alvo_salarial_e_erro(self):
         with self.assertRaises(pretensao.ErroPretensao):

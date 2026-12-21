@@ -26,7 +26,7 @@ O que encaixa:
 
 Lacuna:
 {{#itens}}
-- A vaga pede {{vaga_pede}}. O seu registro tem {{seu_registro}}.
+- A vaga pede {{vaga_pede}}. No seu registro: {{seu_registro}}.
 {{/itens}}
 {{/lacunas}}
 {{#atencao}}

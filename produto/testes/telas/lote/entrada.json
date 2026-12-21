@@ -1,5 +1,5 @@
 {
-  "titulo": "Lote 1 de 3 · 4 vagas",
+  "titulo": "Lote 1 de 2 · 4 vagas",
   "quadro": [
     {"numero": 1, "titulo": "Head de Engenharia", "empresa": "Empresa A", "alvo": "Liderança de engenharia", "nota_rotulo": "Nota 5", "nota_papel": "ok"},
     {"numero": 2, "titulo": "Gerente de Plataforma", "empresa": "Empresa B", "alvo": "Liderança de engenharia", "nota_rotulo": "Nota 4", "nota_papel": "ok"},
@@ -70,7 +70,7 @@
         {"rotulo": "Encaixe", "valor": "Médio"}
       ],
       "lacunas": {"itens": [
-        {"vaga_pede": "certificação AWS", "seu_registro": "sem certificação"},
+        {"vaga_pede": "certificação AWS", "seu_registro": "nenhuma certificação"},
         {"vaga_pede": "5 anos com arquitetura orientada a eventos", "seu_registro": "3 anos"}
       ]},
       "atencao": {"itens": ["A descrição não informa a modalidade nem o local."]},

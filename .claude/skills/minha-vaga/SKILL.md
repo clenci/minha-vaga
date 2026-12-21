@@ -1,7 +1,7 @@
 ---
 name: minha-vaga
-description: Ponto de entrada do minha-vaga, o fluxo de busca de emprego. Mostra onde a pessoa parou (vagas a decidir, candidaturas abertas, última busca), sugere a próxima ação e leva ao fluxo certo. Use para "/minha-vaga", "retomar a busca de emprego", "onde parei", "o que falta fazer", "buscar vagas", "avaliar vagas", "decidir as vagas", "preparar a candidatura", "como estão minhas candidaturas", "definir meus alvos", "ajustar fontes" e "ajustar configurações".
-argument-hint: "[alvos | buscar | avaliar | preparar | candidaturas | fontes | ajustes | atualizar]"
+description: Ponto de entrada do minha-vaga, o fluxo de busca de emprego. Mostra onde a pessoa parou (vagas a decidir, candidaturas abertas, última busca), sugere a próxima ação e leva ao fluxo certo. Use para "/minha-vaga", "retomar a busca de emprego", "onde parei", "o que falta fazer", "buscar vagas", "avaliar vagas", "decidir as vagas", "preparar a candidatura", "como estão minhas candidaturas", "definir meus alvos", "ajustar fontes", "ajustar configurações", "preparar o ambiente", "o que preciso instalar" e "instalar o Python".
+argument-hint: "[ambiente | alvos | buscar | avaliar | preparar | candidaturas | fontes | ajustes | atualizar]"
 disallowed-tools: mcp__claude-in-chrome__*
 ---
 
@@ -45,14 +45,19 @@ Leve ao fluxo pelo argumento ou, se a pessoa só escreveu uma frase, pelo sentid
 | `candidaturas` | Ver o painel, registrar envio e respostas, encerrar | `minha-vaga-candidaturas` |
 | `fontes` | Escolher as fontes e testar o acesso a cada uma | `minha-vaga-fontes` |
 | `ajustes` | Mudar configurações: idioma, prazo da fila, período de publicação, fator CLT e PJ, formato das telas | `minha-vaga-alvos` |
-| `atualizar` | Trazer a versão mais nova do produto | esta skill, abaixo |
+| `ambiente` | Conferir o que o produto precisa no computador e instalar o que o Claude Code pode instalar | esta skill, em `ambiente.md` |
+| `atualizar` | Trazer a versão mais nova do produto | esta skill, em `atualizar.md` |
 
 Com argumento e texto depois ("preparar Empresa A"), passe o texto à skill de destino como o pedido.
 
+## Ambiente
+
+Siga [ambiente.md](ambiente.md): ele confere Python, Chrome, a extensão e o resto, e instala o que falta com a confirmação da pessoa.
+
 ## Atualizar
 
-A atualização é uma ação da pessoa, na pasta do projeto: `git pull`. Diga isso em uma frase e não rode nada. Os dados dela ficam em `dados/`, fora do git, e a atualização não os toca. O fluxo guiado de atualização ainda não existe.
+Siga [atualizar.md](atualizar.md): ele verifica o repositório, mostra o que mudou, pede a confirmação e roda a atualização e as migrações de formato.
 
 ## Quando não há dados
 
-Sem `dados/`, ou com o onboarding incompleto, a única ação sugerida é definir os alvos: leve a `minha-vaga-alvos`. Nenhum outro fluxo faz sentido sem alvo.
+Sem `dados/`, a primeira vez da pessoa começa pelo ambiente: rode `python produto/scripts/ambiente.py verificar` e, se `pronto` for falso, siga [ambiente.md](ambiente.md) antes de qualquer coisa. Se `python` nem existir, o comando falha: o passo 1 de `ambiente.md` trata esse caso. Com o ambiente pronto, ou com `dados/` já criado e o onboarding incompleto, a única ação sugerida é definir os alvos: leve a `minha-vaga-alvos`. Nenhum outro fluxo faz sentido sem alvo.

@@ -1,0 +1,17 @@
+<h2 class="sr-only">Verificação do ambiente: o que o minha-vaga precisa no computador e se cada item está pronto.</h2>
+{{> estilo}}
+<div class="mv">
+<h3>{{titulo}}</h3>
+<div class="mv-sub">{{> selo rotulo=resumo.rotulo papel=resumo.papel}}</div>
+<div class="mv-c" style="margin-top:0">
+<table class="mv-t">
+<tr><th>Item</th><th>Situação</th><th>Detalhe</th></tr>
+{{#itens}}
+<tr><td>{{nome}}<div class="mv-sec">{{para}}</div></td><td>{{> selo rotulo=situacao papel=papel}}</td><td>{{detalhe}}</td></tr>
+{{/itens}}
+</table>
+</div>
+{{#precisam_de_voce}}
+{{> aviso}}
+{{/precisam_de_voce}}
+</div>

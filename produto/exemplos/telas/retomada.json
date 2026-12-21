@@ -1,0 +1,80 @@
+{
+  "titulo": "Onde você parou",
+  "metricas": [
+    {
+      "rotulo": "A decidir",
+      "valor": "8"
+    },
+    {
+      "rotulo": "Candidaturas abertas",
+      "valor": "5"
+    },
+    {
+      "rotulo": "Pedem atenção",
+      "valor": "2",
+      "destaque": true
+    },
+    {
+      "rotulo": "Última busca",
+      "valor": "há 2 dias"
+    }
+  ],
+  "proxima_acao": {
+    "titulo": "Decidir as 8 vagas avaliadas",
+    "detalhe": "A mais antiga espera há 3 dias.",
+    "frase": "tenho vagas para decidir?"
+  },
+  "avisos": [
+    {
+      "titulo": "2 candidaturas esfriaram",
+      "papel": "atencao",
+      "linhas": [
+        "Empresa K (22 dias) e Empresa L (35 dias) passaram dos 14 dias sem retorno."
+      ]
+    }
+  ],
+  "candidaturas": {
+    "linhas": [
+      {
+        "vaga": "Desenvolvedor Python Sênior",
+        "empresa": "Empresa L",
+        "alvo": "Desenvolvimento",
+        "dias": 35,
+        "situacao": "Sem retorno há 35 dias",
+        "papel": "atencao"
+      },
+      {
+        "vaga": "Desenvolvedor Full Stack Sênior",
+        "empresa": "Empresa K",
+        "alvo": "Liderança técnica",
+        "dias": 22,
+        "situacao": "Sem retorno há 22 dias",
+        "papel": "atencao"
+      },
+      {
+        "vaga": "Desenvolvedor Java Sênior",
+        "empresa": "Empresa M",
+        "alvo": "Liderança técnica",
+        "dias": 18,
+        "situacao": "Em processo",
+        "papel": "processo"
+      },
+      {
+        "vaga": "Líder de Squad",
+        "empresa": "Empresa J",
+        "alvo": "Liderança técnica",
+        "dias": 12,
+        "situacao": "Aberta",
+        "papel": "ok"
+      },
+      {
+        "vaga": "Desenvolvedor Node.js Sênior",
+        "empresa": "Empresa N",
+        "alvo": "Desenvolvimento",
+        "dias": 4,
+        "situacao": "Aberta",
+        "papel": "ok"
+      }
+    ]
+  }
+}

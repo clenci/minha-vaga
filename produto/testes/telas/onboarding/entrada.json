@@ -66,8 +66,8 @@
             "papel": "ok"
           },
           {
-            "rotulo": "DOCX: indisponível neste ambiente",
-            "papel": "atencao"
+            "rotulo": "DOCX",
+            "papel": "ok"
           }
         ]
       },
@@ -76,6 +76,6 @@
         "detalhe": "Você digita os fatos, uma experiência por vez."
       }
     ],
-    "nota": "DOCX depende do que o seu Claude já sabe ler. Se precisar, salve o arquivo como PDF."
+    "nota": "Outro tipo de arquivo? Salve como PDF e indique o PDF."
   }
 }

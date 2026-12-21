@@ -211,13 +211,13 @@ def _vagas_do_lote_aprovado():
         leitura="Boa opção, com escopo um pouco menor que o do seu último cargo.")
     vagas[2]["avaliacao"] = apoio.avaliacao(3, resumo="Definir a arquitetura de referência de um banco digital.",
         fatores={"modalidade": "Não informada", "nivel": "Compatível", "encaixe": "Médio"}, encaixa=[],
-        lacunas=[{"vaga_pede": "certificação AWS", "seu_registro": "sem certificação"},
+        lacunas=[{"vaga_pede": "certificação AWS", "seu_registro": "nenhuma certificação"},
                  {"vaga_pede": "5 anos com arquitetura orientada a eventos", "seu_registro": "3 anos"}],
         atencao=["A descrição não informa a modalidade nem o local."], leitura="Confirme a modalidade antes de preparar o CV.")
     vagas[3]["avaliacao"] = apoio.avaliacao(2, resumo="Liderar um time pequeno de engenharia de dados em uma consultoria.",
         fatores={"modalidade": "Remoto", "nivel": "Abaixo do seu", "encaixe": "Baixo"}, encaixa=[], lacunas=[],
         atencao=["O escopo é de coordenação de um time de 4 pessoas."], leitura="")
-    extras = [avaliada(f"extra-{n}", 1, "2026-12-18") for n in range(5)]
+    extras = [avaliada(f"extra-{n}", 1, "2026-12-18") for n in range(4)]
     return vagas + extras
 
 

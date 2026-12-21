@@ -55,7 +55,7 @@ Grave `dados/brutos/avaliacao-<id>.json` com **só** este objeto (o script valid
 - `fatores.salario` **só existe** quando a vaga informa salário. Sem salário, omita a chave.
 - `fatores.modalidade`: como a vaga diz ("Remoto", "Híbrido, 2 dias", "Não informada"). `nivel`: "Compatível", "Abaixo" ou "Acima". `encaixe`: "Alto", "Médio" ou "Baixo".
 - `encaixa` inclui, quando a descrição traz o dado e ele **bate**, os sinais de termos, porte e setor do alvo. Sem o dado na vaga, não há sinal: não adivinhe.
-- `lacunas`: no máximo 3, no formato "a vaga pede X / o seu registro tem Y".
+- `lacunas`: no máximo 3, no formato "a vaga pede X / no seu registro: Y".
 - `atencao`: omita a lista se não houver nada. Campo sem conteúdo some da tela, então não escreva "nenhuma".
 - Frases curtas, diretas, sem adjetivo vazio e sem emoji.
 

@@ -123,7 +123,7 @@ def montar_tela_ficha(vaga, cv_base, ajuste):
     if not mudancas:
         mudancas.append({"rotulo": "Ajustes", "para": "Nenhum. O CV sai igual ao CV base."})
     return {"titulo": f"CV para {vaga['titulo']} · {vaga['empresa']}",
-            "subtitulo": f"Alvo: {vaga['alvo']} · {vaga['id']} · idioma {cv_base['idioma']}",
+            "subtitulo": f"Alvo: {vaga['alvo']} · idioma {cv_base['idioma']}",
             "cv_base": {"rotulo": f"CV base aprovado em {f['data'](cv_base['gerado_em'])}", "papel": "ok"},
             "mudancas": mudancas,
             "fatos_novos": {"rotulo": "Nenhum", "papel": "neutro", "texto": "O ajuste só reordena e enfatiza o que já existe."}}

@@ -1,0 +1,38 @@
+{
+  "titulo": "Pretensão para Tech Lead · Empresa A",
+  "subtitulo": "Sugestão: o valor que você definiu para o alvo Liderança técnica. Não entra no CV.",
+  "valores": [
+    {
+      "rotulo": "CLT",
+      "valor": 17000
+    },
+    {
+      "rotulo": "PJ equivalente (fator 1,35)",
+      "valor": 22950
+    },
+    {
+      "rotulo": "Piso do alvo (CLT)",
+      "valor": 11000
+    }
+  ],
+  "regua": {
+    "minimo_rotulo": "R$ 10 mil",
+    "maximo_rotulo": "R$ 25 mil",
+    "faixa": {
+      "inicio": 33,
+      "largura": 47
+    },
+    "marcadores": [
+      {
+        "posicao": 7,
+        "rotulo": "piso R$ 11 mil"
+      },
+      {
+        "posicao": 47,
+        "rotulo": "sugerida R$ 17 mil",
+        "destaque": true
+      }
+    ]
+  },
+  "referencia": "Mercado para Tech Lead em São Paulo: R$ 15 mil a R$ 22 mil (CLT). Glassdoor, 14 relatos, consultada em 20/12. Escala em CLT."
+}

@@ -174,7 +174,7 @@ Dois agentes isolados: `leitor-de-fonte` (único com o navegador) e `avaliador-d
 | Unidade de busca | Alvo, no lugar de perfil |
 | Fontes | Catálogo de 9 sempre visível; LinkedIn desativável; escolha por três perguntas de três opções |
 | Referência salarial | Quinta operação do contrato, lida da fonte, sem estimativa |
-| DOCX | O produto não cria leitor; depende do ambiente do usuário |
+| DOCX | O produto não cria leitor; usa a skill de documentos Word que já vem com o Claude |
 | Cliques nas fontes | Ação `revelar`, só em controles de leitura declarados, com lista global de proibidos |
 | Subagentes e navegador | Confirmado pela prática; o diagnóstico de fontes testa o acesso |
 | Dados de cada vaga | Dois arquivos: JSON com o estado e Markdown com a descrição |
@@ -191,7 +191,7 @@ Dois agentes isolados: `leitor-de-fonte` (único com o navegador) e `avaliador-d
 | **D. Regras fixas** (concluída) | Scripts de pretensão, fila, expiração, regra de silêncio, duplicidade e resumo | Núcleo testado: armazém com validação, estados e correção, descoberta e filtro, pretensão, fila, candidaturas, silêncio, retomada e os montadores das telas. Detalhes na [estrutura técnica](estrutura-tecnica.md), seção 9 |
 | **E. Acesso a fontes** (concluída) | Contrato, driver Claude in Chrome, playbook do LinkedIn, depois as demais fontes e o diagnóstico. O acesso por subagente, o JavaScript na página e a leitura das fontes já funcionam nas skills atuais, então a etapa é de adaptação ao contrato | Contrato validado, captura e filtro ligados, driver, nove playbooks (extratores de LinkedIn, Michael Page e Indeed) e diagnóstico. Detalhes na [estrutura técnica](estrutura-tecnica.md), seção 6.7. A conferência contra os sites vivos fica para a etapa H |
 | **F. Skills e agentes** (concluída) | As cinco skills e os dois agentes, com um procedimento por fluxo, de 0 a 6. Fatias: F1 base (procedimentos compartilhados, agentes e o verificador `skills.py`, concluída), F2 fontes e triagem (concluída), F3 orquestradora e candidaturas (concluída), F4 alvos (concluída) | Jornada completa |
-| **G. Empacotamento** | README, pré-requisitos, aviso sobre termos das fontes, `atualizar` e gancho de início | Pronto para compartilhar |
+| **G. Empacotamento** (concluída) | README para quem não é técnico, com imagens das telas, e README técnico; verificação do ambiente com instalação do que o Claude Code pode instalar; `atualizar`; gancho de início, linha de status e bloqueio de commit | Pronto para compartilhar. Detalhes na [estrutura técnica](estrutura-tecnica.md), seções 7.6 e 12. O comportamento real dos ganchos, da linha de status e das permissões fica para a etapa H |
 | **H. Teste de ponta a ponta** | Dados fictícios e depois o autor como primeiro usuário | Ajustes finais |
 
 ### Etapa B: interface visual

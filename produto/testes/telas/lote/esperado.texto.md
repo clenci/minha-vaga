@@ -1,4 +1,4 @@
-**Lote 1 de 3 · 4 vagas**
+**Lote 1 de 2 · 4 vagas**
 
 | # | Vaga | Alvo | Nota |
 |---|---|---|---|
@@ -22,7 +22,7 @@ O que encaixa:
 - Porte grande, o que você prefere.
 
 Lacuna:
-- A vaga pede experiência em pagamentos instantâneos. O seu registro tem crédito e meios de pagamento, sem pagamentos instantâneos.
+- A vaga pede experiência em pagamentos instantâneos. No seu registro: crédito e meios de pagamento, sem pagamentos instantâneos.
 
 Minha leitura: Vale candidatar. O escopo bate com o seu alvo, e a lacuna é de domínio, não de capacidade.
 
@@ -58,8 +58,8 @@ Definir a arquitetura de referência de um banco digital.
 - Encaixe: Médio
 
 Lacuna:
-- A vaga pede certificação AWS. O seu registro tem sem certificação.
-- A vaga pede 5 anos com arquitetura orientada a eventos. O seu registro tem 3 anos.
+- A vaga pede certificação AWS. No seu registro: nenhuma certificação.
+- A vaga pede 5 anos com arquitetura orientada a eventos. No seu registro: 3 anos.
 
 Atenção:
 - A descrição não informa a modalidade nem o local.

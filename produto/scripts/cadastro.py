@@ -38,10 +38,10 @@ PERGUNTA_DOS_FATOS = {
         {"nome": "Perfil do LinkedIn", "detalhe": "Leio a sua página pelo Chrome. Exige o LinkedIn aberto e com a sua conta."},
         {"nome": "Arquivo de CV", "detalhe": "Você indica um arquivo da sua máquina.",
          "chips": [{"rotulo": "PDF", "papel": "ok"}, {"rotulo": "TXT", "papel": "ok"},
-                   {"rotulo": "DOCX: indisponível neste ambiente", "papel": "atencao"}]},
+                   {"rotulo": "DOCX", "papel": "ok"}]},
         {"nome": "Preencher à mão", "detalhe": "Você digita os fatos, uma experiência por vez."},
     ],
-    "nota": "DOCX depende do que o seu Claude já sabe ler. Se precisar, salve o arquivo como PDF.",
+    "nota": "Outro tipo de arquivo? Salve como PDF e indique o PDF.",
 }
 
 

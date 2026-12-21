@@ -1,4 +1,4 @@
-**Pretensão para Head de Engenharia · Empresa A** (Sugestão: o alvo salarial do alvo Liderança de engenharia. Não entra no CV.)
+**Pretensão para Head de Engenharia · Empresa A** (Sugestão: o valor que você definiu para o alvo Liderança de engenharia. Não entra no CV.)
 
 - CLT: R$ 35.000
 - PJ equivalente (fator 1,35): R$ 47.250

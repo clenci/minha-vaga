@@ -41,7 +41,7 @@ Cartões de métrica (a decidir, candidaturas abertas, última busca), uma próx
   - uma frase sobre o que é a vaga (`avaliacao.resumo`);
   - fatores: modalidade, nível, salário e encaixe. O **salário some quando a vaga não informa**;
   - "O que encaixa", incluindo os sinais de termos, porte e setor do alvo, quando a vaga traz a informação e ela bate;
-  - "Lacuna", no formato "a vaga pede X / o seu registro tem Y", com no máximo 3;
+  - "Lacuna", no formato "a vaga pede X / no seu registro: Y", com no máximo 3;
   - "Atenção", só quando houver;
   - "Minha leitura";
   - link da vaga.
@@ -96,7 +96,7 @@ Seis etapas, com a pessoa podendo parar a qualquer momento. O estado fica em `co
 | 5. Como busca | 0.9, 0.10, 1.1 | Define o prazo de expiração, o período de publicação e as fontes ativas |
 | 6. Confirmar | 0.1 a 0.10 | Vê a tela "Meus alvos" e confirma |
 
-**Origem dos fatos:** pergunta de opções fixas com "Perfil do LinkedIn", "Arquivo de CV" e "Preencher à mão". PDF e TXT sempre disponíveis. DOCX aparece como indisponível quando o ambiente não sabe lê-lo, com a orientação de salvar como PDF. Se o LinkedIn pede login, a tela mostra o aviso padrão das fontes e oferece as outras duas origens.
+**Origem dos fatos:** pergunta de opções fixas com "Perfil do LinkedIn", "Arquivo de CV" e "Preencher à mão". PDF, TXT e DOCX aceitos, com a orientação de salvar como PDF para qualquer outro tipo. Se o LinkedIn pede login, a tela mostra o aviso padrão das fontes e oferece as outras duas origens.
 
 ### 3.7 Rascunho dos fatos
 
@@ -162,6 +162,16 @@ Molde fixo para decisão do lote, envio e resposta: selo e título (sempre com v
 **Erro nos dados:** quando o arquivo é derivado (como uma avaliação, que pode ser calculada de novo), o produto oferece refazer. Quando o dado só a pessoa pode fornecer (fatos, alvos, candidaturas), o produto não refaz sozinho: mostra o erro e pede para a pessoa corrigir o campo apontado.
 
 **Regras comuns:** falha parcial não cancela o resto, e o resumo de retomada só mostra o estado vazio quando ele é a informação principal.
+
+### 3.13 Preparação do ambiente
+
+Tela da primeira vez, e de `/minha-vaga ambiente`. Confere o que o produto precisa no computador, para uma pessoa que não é técnica.
+
+- **Topo:** um selo com o resumo ("Falta 1 item obrigatório", "Falta confirmar o Claude in Chrome" ou "Tudo pronto").
+- **Tabela:** sistema, Python, Google Chrome, Claude in Chrome, gerador de PDF, atualizações e pasta dos dados. Cada linha traz o nome, para que serve (em palavras simples), a situação (Pronto, Falta instalar, Confirmar, Depois do Chrome ou Não suportado) e um detalhe.
+- **Aviso "O que falta":** só quando há pendência. Diz o que o Claude pode instalar se a pessoa autorizar e o que só ela pode fazer. A tela não instala nada: a instalação é uma pergunta à parte, com o efeito nomeado.
+- O Claude in Chrome aparece como "Confirmar", porque só a pessoa sabe se a extensão está instalada. O teste das fontes confirma o acesso de fato. Sem o Chrome, a extensão aparece como "Depois do Chrome": ela é uma extensão do Chrome e não existe sem ele.
+- Sem o Python, nenhum script roda e esta tela não pode ser montada pelo produto. O Claude mostra a mesma tela em texto, escrita à mão, com o Python como "Falta instalar" e os outros itens como "Conferir depois", e propõe instalar o Python.
 
 ## 4. Pendente
 

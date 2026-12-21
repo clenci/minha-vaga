@@ -1,0 +1,28 @@
+{
+  "titulo": "CV para Tech Lead · Empresa A",
+  "subtitulo": "Alvo: Liderança técnica · idioma pt-BR",
+  "cv_base": {
+    "rotulo": "CV base aprovado em 20/12",
+    "papel": "ok"
+  },
+  "mudancas": [
+    {
+      "rotulo": "Resumo",
+      "de": "Desenvolvedor sênior com foco em APIs e times pequenos.",
+      "para": "Desenvolvedor sênior com foco em APIs, microsserviços e liderança técnica de times."
+    },
+    {
+      "rotulo": "Palavras-chave",
+      "para": "Acrescentadas: microsserviços, mentoria. Os dois termos já estão nos seus fatos."
+    },
+    {
+      "rotulo": "Ênfase",
+      "para": "A experiência 2 sobe para o segundo lugar nos destaques."
+    }
+  ],
+  "fatos_novos": {
+    "rotulo": "Nenhum",
+    "papel": "neutro",
+    "texto": "O ajuste só reordena e enfatiza o que já existe."
+  }
+}

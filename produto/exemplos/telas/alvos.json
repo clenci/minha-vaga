@@ -1,0 +1,111 @@
+{
+  "titulo": "Meus alvos",
+  "gerais": [
+    {
+      "rotulo": "Piso geral",
+      "valor": "R$ 11.000 CLT"
+    },
+    {
+      "rotulo": "Período de publicação",
+      "valor": "30 dias"
+    },
+    {
+      "rotulo": "Expiração da fila",
+      "valor": "5 dias"
+    }
+  ],
+  "alvos": [
+    {
+      "nome": "Desenvolvimento",
+      "cv_base": {
+        "rotulo": "CV base aprovado em 20/12",
+        "papel": "ok"
+      },
+      "linhas": [
+        {
+          "rotulo": "Cargos",
+          "valor": "Desenvolvedor Sênior, Desenvolvedor Backend Sênior, Engenheiro de Software Sênior"
+        },
+        {
+          "rotulo": "Nível",
+          "valor": "Sênior"
+        },
+        {
+          "rotulo": "Formatos",
+          "valor": "Remoto, Brasil"
+        },
+        {
+          "rotulo": "Regimes",
+          "valor": "CLT e PJ"
+        },
+        {
+          "rotulo": "Alvo salarial",
+          "valor": "R$ 14.000 CLT · R$ 18.900 PJ"
+        }
+      ],
+      "preferencias": {
+        "aviso": "só sinalizam, não filtram",
+        "linhas": [
+          {
+            "rotulo": "Termos de apoio",
+            "valor": "APIs, microsserviços, Python"
+          },
+          {
+            "rotulo": "Porte",
+            "valor": "médio e grande"
+          }
+        ]
+      }
+    },
+    {
+      "nome": "Liderança técnica",
+      "cv_base": {
+        "rotulo": "CV base aprovado em 20/12",
+        "papel": "ok"
+      },
+      "linhas": [
+        {
+          "rotulo": "Cargos",
+          "valor": "Tech Lead, Líder Técnico, Líder de Squad"
+        },
+        {
+          "rotulo": "Nível",
+          "valor": "Sênior a líder"
+        },
+        {
+          "rotulo": "Formatos",
+          "valor": "Remoto, Brasil · Híbrido, São Paulo, até 2 dias presenciais"
+        },
+        {
+          "rotulo": "Regimes",
+          "valor": "CLT e PJ"
+        },
+        {
+          "rotulo": "Exclusões",
+          "valor": "Empresa X · títulos com \"estágio\" ou \"júnior\""
+        },
+        {
+          "rotulo": "Alvo salarial",
+          "valor": "R$ 17.000 CLT · R$ 22.950 PJ"
+        }
+      ],
+      "preferencias": {
+        "aviso": "só sinalizam, não filtram",
+        "linhas": [
+          {
+            "rotulo": "Termos de apoio",
+            "valor": "liderança técnica, mentoria"
+          },
+          {
+            "rotulo": "Porte",
+            "valor": "grande"
+          },
+          {
+            "rotulo": "Setor",
+            "valor": "serviços financeiros, varejo"
+          }
+        ]
+      }
+    }
+  ]
+}

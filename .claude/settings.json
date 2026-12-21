@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python produto/scripts/*)",
+      "Bash(python --version)",
+      "Edit(/dados/brutos/**)"
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "python produto/scripts/status.py"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/produto/scripts/inicio.py\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/produto/scripts/bloqueio.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

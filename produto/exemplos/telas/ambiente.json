@@ -1,0 +1,65 @@
+{
+  "titulo": "Preparação do ambiente",
+  "resumo": {
+    "rotulo": "Falta 1 item obrigatório",
+    "papel": "erro"
+  },
+  "itens": [
+    {
+      "nome": "Sistema",
+      "para": "Onde o produto roda",
+      "situacao": "Pronto",
+      "papel": "ok",
+      "detalhe": "Windows"
+    },
+    {
+      "nome": "Python",
+      "para": "Roda os cálculos e grava os seus dados",
+      "situacao": "Falta instalar",
+      "papel": "erro",
+      "detalhe": "Não encontrado"
+    },
+    {
+      "nome": "Google Chrome",
+      "para": "É por ele que o produto lê os sites de vagas",
+      "situacao": "Conferir depois",
+      "papel": "neutro",
+      "detalhe": "Será conferido depois da instalação do Python"
+    },
+    {
+      "nome": "Claude in Chrome",
+      "para": "A extensão que deixa o Claude ler os sites de vagas no seu Chrome",
+      "situacao": "Conferir depois",
+      "papel": "neutro",
+      "detalhe": "Será conferido depois da instalação do Python"
+    },
+    {
+      "nome": "Gerador de PDF",
+      "para": "Transforma o CV em PDF",
+      "situacao": "Conferir depois",
+      "papel": "neutro",
+      "detalhe": "Será conferido depois da instalação do Python"
+    },
+    {
+      "nome": "Atualizações",
+      "para": "Traz as versões novas do produto",
+      "situacao": "Conferir depois",
+      "papel": "neutro",
+      "detalhe": "Será conferido depois da instalação do Python"
+    },
+    {
+      "nome": "Pasta dos seus dados",
+      "para": "Onde ficam seus fatos, vagas e candidaturas",
+      "situacao": "Conferir depois",
+      "papel": "neutro",
+      "detalhe": "Será conferido depois da instalação do Python"
+    }
+  ],
+  "precisam_de_voce": {
+    "titulo": "O que falta",
+    "papel": "erro",
+    "linhas": [
+      "Python: o Claude pode instalar para você, se você autorizar. Depois da instalação, feche o aplicativo e abra de novo nesta pasta."
+    ]
+  }
+}

@@ -145,9 +145,9 @@ def montar_tela_pretensao(vaga, alvo, config):
     if base["piso"] is not None:
         quem = "do alvo" if base["escopo_piso"] == "por_alvo" else "geral"
         valores.append({"rotulo": f"Piso {quem} ({regime.upper()})", "valor": base["piso"]})
-    quem_alvo = f"do alvo {alvo['nome']}" if base["escopo_alvo"] == "por_alvo" else "geral"
+    quem_alvo = f"para o alvo {alvo['nome']}" if base["escopo_alvo"] == "por_alvo" else "para todos os alvos"
     tela = {"titulo": f"Pretensão para {vaga['titulo']} · {vaga['empresa']}",
-            "subtitulo": f"Sugestão: o alvo salarial {quem_alvo}. Não entra no CV.", "valores": valores}
+            "subtitulo": f"Sugestão: o valor que você definiu {quem_alvo}. Não entra no CV.", "valores": valores}
 
     sugerida = base["alvo_salarial"]
     referencia = _referencia_da_vaga(alvo, vaga)

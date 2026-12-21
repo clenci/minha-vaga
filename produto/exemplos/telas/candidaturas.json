@@ -1,0 +1,109 @@
+{
+  "titulo": "Candidaturas",
+  "metricas": [
+    {
+      "rotulo": "Abertas",
+      "valor": "5"
+    },
+    {
+      "rotulo": "Em processo",
+      "valor": "1"
+    },
+    {
+      "rotulo": "Pedem atenção",
+      "valor": "2",
+      "destaque": true
+    },
+    {
+      "rotulo": "Encerradas",
+      "valor": "3"
+    }
+  ],
+  "abertas": {
+    "linhas": [
+      {
+        "vaga": "Desenvolvedor Python Sênior",
+        "empresa": "Empresa L",
+        "enviada_em": "2026-11-15",
+        "alvo": "Desenvolvimento",
+        "dias": 35,
+        "situacao": "Sem retorno há 35 dias",
+        "papel": "atencao"
+      },
+      {
+        "vaga": "Desenvolvedor Full Stack Sênior",
+        "empresa": "Empresa K",
+        "enviada_em": "2026-11-28",
+        "alvo": "Liderança técnica",
+        "dias": 22,
+        "situacao": "Sem retorno há 22 dias",
+        "papel": "atencao"
+      },
+      {
+        "vaga": "Desenvolvedor Java Sênior",
+        "empresa": "Empresa M",
+        "enviada_em": "2026-12-02",
+        "alvo": "Liderança técnica",
+        "dias": 18,
+        "situacao": "Em processo · entrevista em 22/12",
+        "papel": "processo"
+      },
+      {
+        "vaga": "Líder de Squad",
+        "empresa": "Empresa J",
+        "enviada_em": "2026-12-08",
+        "alvo": "Liderança técnica",
+        "dias": 12,
+        "situacao": "Aberta",
+        "papel": "ok"
+      },
+      {
+        "vaga": "Desenvolvedor Node.js Sênior",
+        "empresa": "Empresa N",
+        "enviada_em": "2026-12-16",
+        "alvo": "Desenvolvimento",
+        "dias": 4,
+        "situacao": "Aberta",
+        "papel": "ok"
+      }
+    ]
+  },
+  "aviso": {
+    "titulo": "2 candidaturas esfriaram",
+    "papel": "atencao",
+    "linhas": [
+      "Empresa K (22 dias) e Empresa L (35 dias) passaram dos 14 dias sem retorno. Aos 45 dias, o produto sugere encerrar como sem retorno: a Empresa L chega lá em 10 dias."
+    ]
+  },
+  "encerradas": {
+    "linhas": [
+      {
+        "vaga": "Desenvolvedor .NET Sênior",
+        "empresa": "Empresa P",
+        "enviada_em": "2026-10-27",
+        "alvo": "Desenvolvimento",
+        "dias": 46,
+        "situacao": "Sem retorno · encerrada em 12/12",
+        "papel": "neutro"
+      },
+      {
+        "vaga": "Líder Técnico",
+        "empresa": "Empresa O",
+        "enviada_em": "2026-11-09",
+        "alvo": "Liderança técnica",
+        "dias": 31,
+        "situacao": "Recusada em 10/12",
+        "papel": "neutro"
+      },
+      {
+        "vaga": "Tech Lead",
+        "empresa": "Empresa Q",
+        "enviada_em": "2026-10-26",
+        "alvo": "Liderança técnica",
+        "dias": 40,
+        "situacao": "Recusada em 05/12",
+        "papel": "neutro"
+      }
+    ]
+  }
+}

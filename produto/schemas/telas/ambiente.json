@@ -1,0 +1,49 @@
+{
+  "type": "object",
+  "required": ["titulo", "resumo", "itens"],
+  "additionalProperties": false,
+  "properties": {
+    "titulo": {"type": "string"},
+    "resumo": {"$ref": "#/definicoes/selo"},
+    "itens": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["nome", "para", "situacao", "papel", "detalhe"],
+        "additionalProperties": false,
+        "properties": {
+          "nome": {"type": "string"},
+          "para": {"type": "string"},
+          "situacao": {"type": "string"},
+          "papel": {"$ref": "#/definicoes/papel"},
+          "detalhe": {"type": "string"}
+        }
+      }
+    },
+    "precisam_de_voce": {"$ref": "#/definicoes/aviso"}
+  },
+  "definicoes": {
+    "papel": {"enum": ["ok", "atencao", "processo", "erro", "neutro"]},
+    "selo": {
+      "type": "object",
+      "required": ["rotulo", "papel"],
+      "additionalProperties": false,
+      "properties": {
+        "rotulo": {"type": "string"},
+        "papel": {"$ref": "#/definicoes/papel"}
+      }
+    },
+    "aviso": {
+      "type": "object",
+      "required": ["titulo", "papel"],
+      "additionalProperties": false,
+      "properties": {
+        "titulo": {"type": "string"},
+        "papel": {"$ref": "#/definicoes/papel"},
+        "linhas": {"type": "array", "items": {"type": "string"}},
+        "rodape": {"type": "string"}
+      }
+    }
+  }
+}

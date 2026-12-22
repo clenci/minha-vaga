@@ -552,6 +552,7 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 - "Quanto falta para os 45 dias" tem mínimo 0: passados os 45 dias, vale 0 e nunca fica negativo.
 - Resposta negativa encerra como `recusada`. Avanços seguidos são permitidos e ficam todos registrados.
 - A data do encerramento sem retorno segue a regra da resposta: não pode ser futura nem anterior ao envio. Sem data informada, vale hoje.
+- Encerrar sem retorno e registrar uma recusa também não podem ter data anterior à última novidade (a data mais recente entre o envio e os avanços); a data igual à da última novidade vale. Só o avanço pode ter data anterior a outro avanço, porque a pessoa pode registrar tarde uma resposta antiga.
 - O painel mostra as abertas da mais antiga para a mais recente e as dez encerradas mais recentes, com a contagem total no rodapé quando há mais.
 
 **Retomada**
@@ -694,4 +695,5 @@ Agentes escreveram testes de módulos a partir dos documentos, sem ler o código
 | Vaga ou candidatura citada pela próxima ação | A vaga de decisão mais antiga (em empate, o menor id) para enviar e preparar, e a candidatura parada há mais dias para encerrar |
 | Novo avanço | `avancou` para `avancou` é transição prevista: cada novo avanço guarda a sua data e a sua nota. Nenhum outro estado repete |
 | Data do encerramento sem retorno | Não pode ser futura nem anterior ao envio, como a data da resposta |
+| Encerramento e recusa depois de avanço | Não podem ter data anterior à última novidade. O avanço continua livre para datas antigas |
 | Preparo recusado | Apaga o que criou e devolve o que sobrescreveu (PDF de mesmo nome e rascunho do ajuste) |

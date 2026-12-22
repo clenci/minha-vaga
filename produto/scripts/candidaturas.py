@@ -207,7 +207,10 @@ def registrar_resposta(id_, tipo, data=None, nota=None):
     if quando > armazem.hoje():
         raise ErroCandidatura("A data da resposta não pode ser futura. Informe uma data até hoje, ou omita a data para valer hoje")
     if quando < _data(registro["enviada_em"]):
-        raise ErroCandidatura("A data da resposta não pode ser anterior ao envio. Informe a data do envio ou uma posterior")
+        raise ErroCandidatura(f"A data da resposta não pode ser anterior ao envio ({registro['enviada_em']}). Informe a data do envio ou uma posterior")
+    if tipo == "negativa" and quando < silencio.ultima_novidade(registro):
+        raise ErroCandidatura(f"A data da recusa não pode ser anterior à última novidade ({silencio.ultima_novidade(registro).isoformat()}). "
+                              "Informe essa data ou uma posterior")
     resposta = {"data": quando.isoformat(), "tipo": tipo, "nota": (nota or "").strip() or None}
     campos = {"respostas": registro["respostas"] + [resposta]}
     if tipo == "negativa":
@@ -224,7 +227,10 @@ def encerrar_sem_retorno(id_, data=None):
     if quando > armazem.hoje():
         raise ErroCandidatura("A data do encerramento não pode ser futura. Informe uma data até hoje, ou omita a data para valer hoje")
     if quando < _data(registro["enviada_em"]):
-        raise ErroCandidatura("A data do encerramento não pode ser anterior ao envio. Informe a data do envio ou uma posterior")
+        raise ErroCandidatura(f"A data do encerramento não pode ser anterior ao envio ({registro['enviada_em']}). Informe a data do envio ou uma posterior")
+    if quando < silencio.ultima_novidade(registro):
+        raise ErroCandidatura(f"A data do encerramento não pode ser anterior à última novidade ({silencio.ultima_novidade(registro).isoformat()}). "
+                              "Informe essa data ou uma posterior")
     campos = {"encerrada_em": quando.isoformat(), "motivo_encerramento": "Sem retorno"}
     return estados.mudar_candidatura(id_, "sem_retorno", campos)
 

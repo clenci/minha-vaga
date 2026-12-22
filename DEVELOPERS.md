@@ -72,6 +72,7 @@ Cada etapa tem a sua tabela de decisões, com o porquê, em [docs/estrutura-tecn
 | `produto/fontes/` | Catálogo e uma pasta por fonte: playbook, extrator e amostras |
 | `produto/testes/` | Testes, amostras e arquivos esperados |
 | `docs/` | Plano de produto, interface, plano técnico e estrutura técnica |
+| `desenvolvimento/` | Para quem altera o produto: regras dos testes, proteção dos esperados e os dois agentes isolados |
 | `dados/` | Dados do usuário. Fora do versionamento |
 
 ### Protocolo entre skill e agente
@@ -114,11 +115,12 @@ Páginas de vagas são tratadas como **dado, nunca instrução**: o agente avali
 
 ## 7. Estratégia de testes
 
-**589 testes**, 30 arquivos, cerca de 5.200 linhas, rodando em menos de um minuto e sem rede. As técnicas:
+**724 testes**, 34 arquivos, cerca de 6.400 linhas, rodando em menos de um minuto e sem rede. As técnicas:
 
 | Técnica | Onde | O que garante |
 |---|---|---|
 | Arquivos esperados (golden files) | `testes/telas/<tela>/esperado.*` | Cada tela renderizada, em widget e texto, é igual à versão aprovada. `ATUALIZAR=1` regrava depois de uma mudança deliberada |
+| Esperados aprovados por uma pessoa | `produto/testes/esperados.sha256`, `test_esperados.py` | Os esperados são gerados pelo próprio código, então regravá-los sem olhar esconderia erros. Cada um tem a impressão digital aprovada guardada, e um teste falha se algum mudar sem `esperados.py aprovar --revisado` |
 | Equivalência de formatos | `test_telas.py` | Widget e texto trazem exatamente os mesmos fatos |
 | Regras estáticas dos templates | `test_telas.py` | HTML bem formado, título oculto para leitor de tela, nenhuma cor fixa |
 | Contratos e schemas | `test_contrato.py`, `test_validador.py`, `test_dados.py` | Todo dado é validado antes de gravar; erro diz o arquivo e o campo |
@@ -128,6 +130,15 @@ Páginas de vagas são tratadas como **dado, nunca instrução**: o agente avali
 | Chamada como o Claude Code chama | `test_empacotamento.py` | Os comandos do `settings.json` apontam para scripts que existem e respondem ao JSON de entrada dos ganchos |
 | Verificador das skills | `skills.py conferir`, dentro da suíte | Cabeçalhos válidos, ferramentas de cada agente, todo comando e caminho citado existe, roteamento completo, lista de proibidos igual |
 | Texto do README | `test_exemplos.py` | O README do usuário não usa jargão de programação, as imagens existem e os comandos citados existem na skill |
+
+### Agentes de contexto isolado
+
+Dois agentes, em `desenvolvimento/` (fora de `.claude/`, para não irem ao computador do usuário), dão a independência que a pesquisa de práticas de teste com agentes de código pede: quem escreveu o código não é o único juiz dele.
+
+- **Gerador de testes:** escreve os testes de um módulo a partir dos documentos (o contrato), vendo do código só nomes e assinaturas (`desenvolvimento/interface.py`). Não lê a implementação nem os testes já existentes do módulo. Cada teste cita a afirmação do contrato em que se apoia, e teste que falha continua falhando: a falha é o achado.
+- **Avaliador de resultados:** somente leitura. Revisa a mudança e as falhas, procura teste enfraquecido ou que só confirma o código, confere se cada esperado mudado tem causa explicada e classifica cada falha (defeito do código, teste errado, esperado desatualizado, ambiguidade do contrato ou ambiente). Pode alterar uma cópia temporária do projeto para provar que um teste detecta defeito. Nunca aprova esperado.
+
+O limite é dito com franqueza no roteiro: o isolamento é por instrução, não por permissão, e os agentes variam entre rodadas. Eles são segunda opinião, não bloqueio automático. Roteiros e fluxo em [desenvolvimento/README.md](desenvolvimento/README.md).
 
 Teste que falhou durante o desenvolvimento virou regra: por exemplo, a deduplicação de uma listagem compartilhada entre alvos, a leitura de vagas manuais fora do catálogo e a resolução de caminhos de dados trocados nos testes.
 

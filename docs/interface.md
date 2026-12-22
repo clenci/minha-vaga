@@ -122,7 +122,7 @@ Seis etapas, com a pessoa podendo parar a qualquer momento. O estado fica em `co
 
 ### 3.10 Painel de candidaturas
 
-- **Métricas:** abertas, em processo, pedem atenção (14 dias ou mais sem retorno) e encerradas.
+- **Métricas:** abertas, em processo, pedem atenção e encerradas. "Abertas" é tudo o que não foi encerrado e inclui as em processo, então "Em processo" é um subconjunto. Pedem atenção as abertas com 14 dias ou mais sem retorno e qualquer aberta, em processo ou não, com 45 dias ou mais sem novidade.
 - **Tabela de abertas e em processo,** da mais antiga para a mais recente, com vaga, empresa, data de envio, alvo, dias e situação.
 - **Situações:**
 
@@ -134,7 +134,7 @@ Seis etapas, com a pessoa podendo parar a qualquer momento. O estado fica em `co
 | Recusada | cinza | Resposta negativa registrada |
 | Sem retorno, encerrada | cinza | Encerrada por silêncio |
 
-- **Aviso de silêncio:** bloco amarelo com as candidaturas que esfriaram e quanto falta para os 45 dias.
+- **Aviso de silêncio:** bloco amarelo com as candidaturas que esfriaram e quanto falta para os 45 dias (no mínimo 0).
 - **Encerramento por silêncio:** aos 45 dias o produto não encerra sozinho. Pergunta, com opções fixas, "Encerrar como sem retorno" ou "Manter aberta mais um pouco".
 - **Encerradas:** abaixo, em cinza, as mais recentes primeiro, no máximo 10, com a contagem total. Sem encerradas, a seção some.
 - **Registrar resposta:** pergunta de opções fixas ("Recusou", "Avançou no processo", "Outra coisa"), gravada com a data de hoje ou outra informada. A nota livre também guarda o próximo passo, como a data de uma entrevista, sem cálculo.

@@ -11,6 +11,7 @@ minha-vaga/
   CLAUDE.md                  regras do produto para o Claude
   README.md                  guia para quem usa: instalação, uso com imagens e avisos
   DEVELOPERS.md          como o produto foi construído: etapas, arquitetura, decisões e testes
+  desenvolvimento/           para quem altera o produto: regras dos testes, esperados aprovados e agentes isolados de teste
   .gitignore                 ignora dados/
   .claude/
     settings.json            permissões, linha de status, gancho de início e bloqueio de commit
@@ -543,7 +544,10 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 
 - `preparar` recebe o PDF aprovado, as páginas e a decisão sobre a pretensão (informar o regime e o valor, ou não informar), e leva a vaga de `candidatar` a `preparada` num evento só. Os campos `cv_aprovado`, `paginas_cv` e `pretensao_informada` ficam na vaga, e o PDF em `dados/preparo/<id>/`.
 - `enviar` só registra o que a pessoa já fez por conta própria. Congela o CV como `dados/candidaturas/<id>/cv-enviado.pdf`, somente leitura, e cria o registro da candidatura com a pretensão informada. A data de envio não pode ser futura.
-- Regra de silêncio, fixa no produto e fora da configuração: aviso aos 14 dias e sugestão de encerrar aos 45. Os dias contam do último registro, que é o envio ou a última resposta de avanço. A candidatura em processo continua "Em processo", mas passa a ser sugerida para encerrar ao fim de 45 dias sem novidade. O produto nunca encerra sozinho: a pessoa confirma.
+- Regra de silêncio, fixa no produto e fora da configuração: aviso aos 14 dias e sugestão de encerrar aos 45. Os dias contam do último registro, que é o envio ou a **data mais recente** entre as respostas de avanço (a ordem em que foram registradas não importa, porque a pessoa pode informar uma data passada). A candidatura em processo continua "Em processo", mas passa a ser sugerida para encerrar ao fim de 45 dias sem novidade. O produto nunca encerra sozinho: a pessoa confirma.
+- "Aberta" é a candidatura ainda não encerrada, e inclui as em processo: a métrica "Em processo" é um subconjunto de "Abertas".
+- "Pedem atenção" são as abertas com 14 dias ou mais sem retorno, mais qualquer candidatura aberta, em processo ou não, com 45 dias ou mais sem novidade. Assim, um processo que ficou parado 45 dias também aparece.
+- "Quanto falta para os 45 dias" tem mínimo 0: passados os 45 dias, vale 0 e nunca fica negativo.
 - Resposta negativa encerra como `recusada`. Avanços seguidos são permitidos e ficam todos registrados.
 - O painel mostra as abertas da mais antiga para a mais recente e as dez encerradas mais recentes, com a contagem total no rodapé quando há mais.
 
@@ -671,3 +675,14 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 | Orquestradora (F3) | `minha-vaga` é a única digitável. Sem argumento, mostra `resumo.py retomar` e pergunta se faz a ação de `resumo.py proxima`. Com argumento ou frase, aciona a skill do destino, ou lê o `SKILL.md` dela se a chamada entre skills não funcionar. Um teste exige que toda ação que o resumo pode sugerir apareça na tabela. `atualizar` só orientava o `git pull` até a etapa G |
 | Skill de alvos (F4) | Seis procedimentos: `onboarding` (seis etapas retomáveis, etapa marcada ao fechar cada uma), `alvos` (proposta tirada dos fatos, formatos em pares de local e modalidade, desativar em vez de apagar), `fatos` (mudar depois da aprovação volta a rascunho, mantém os `id` das experiências e confere os CV base com `cv.py montar`), `salario` (referência, regime, piso e alvo salarial, cada escopo à parte), `cv-base` e `ajustes` (configuração e preferências globais). Perfil e referência são lidos pela skill de fontes, que é a única que lança o agente do navegador |
 | Skill de triagem (F2) | Três procedimentos: `buscar` (consultas aprovadas pela pessoa, captura e entrada manual com texto colado), `avaliar` (lotes de até 4 pelo agente avaliador) e `decidir` (uma pergunta por vaga, motivo do descarte com quatro opções fixas, correção por `estados.py corrigir`). Vaga não decidida fica na fila e expira no prazo |
+
+### Revisão por testes independentes
+
+Um agente escreveu testes do módulo `silencio` a partir dos documentos, sem ler o código, e outro revisou o resultado (veja `desenvolvimento/README.md`). Os pontos que o contrato não definia foram decididos assim:
+
+| Tema | Decisão |
+|---|---|
+| "Aberta" e "em processo" | Aberta é a não encerrada e inclui as em processo. "Em processo" é um subconjunto de "Abertas" no painel, na retomada e na linha de status |
+| Pedem atenção | Abertas com 14 dias ou mais sem retorno, e qualquer aberta (inclusive em processo) com 45 dias ou mais sem novidade |
+| Quanto falta para os 45 dias | Mínimo 0 |
+| Última resposta de avanço | A de data mais recente, e não a última da lista. Corrige o aviso que chegava antes da hora quando uma resposta antiga era registrada depois de uma mais nova |

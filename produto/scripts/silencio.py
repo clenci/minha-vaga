@@ -1,6 +1,6 @@
 """Regra de silêncio (6.3), fixa: aviso aos 14 dias sem retorno e sugestão de encerrar aos 45.
 
-Os dias contam do último registro: o envio, ou a última resposta de avanço. O aviso aos 14 dias
+Os dias contam do último registro: o envio, ou a data mais recente entre as respostas de avanço. O aviso aos 14 dias
 vale para a candidatura aberta. A candidatura em processo continua "em processo", mas passa a ser
 sugerida para encerrar quando fica 45 dias sem novidade. O produto nunca encerra sozinho: a
 sugestão sempre pede a confirmação da pessoa.
@@ -20,8 +20,15 @@ def dias_desde_envio(registro, hoje):
 
 
 def ultima_novidade(registro):
-    respostas = registro.get("respostas") or []
-    return _d(respostas[-1]["data"]) if respostas else _d(registro["enviada_em"])
+    """A data mais recente entre o envio e as respostas. A ordem do registro não importa: a pessoa pode informar uma data passada."""
+    datas = [_d(r["data"]) for r in registro.get("respostas") or []]
+    return max(datas + [_d(registro["enviada_em"])])
+
+
+def _resposta_mais_recente(registro):
+    """A resposta de data mais recente; em empate de data, a registrada por último."""
+    respostas = registro["respostas"]
+    return max(enumerate(respostas), key=lambda par: (par[1]["data"], par[0]))[1]
 
 
 def dias_sem_novidade(registro, hoje):
@@ -59,7 +66,7 @@ def situacao(registro, hoje):
     if estado == "sem_retorno":
         return {"rotulo": "Sem retorno, encerrada", "papel": "neutro"}
     if estado == "avancou":
-        nota = (registro["respostas"][-1].get("nota") or "").strip()
+        nota = (_resposta_mais_recente(registro).get("nota") or "").strip()
         return {"rotulo": f"Em processo · {nota}" if nota else "Em processo", "papel": "processo"}
     dias = dias_sem_novidade(registro, hoje)
     if dias >= AVISO_DIAS:

@@ -14,6 +14,16 @@ import armazem  # noqa: E402
 HOJE = "2026-12-20"
 
 
+def regravar_esperado(caminho, texto):
+    """Regrava um arquivo esperado (ATUALIZAR=1) e avisa, porque a regravação só vale depois de revisada e aprovada."""
+    caminho = Path(caminho)
+    antes = caminho.read_text(encoding="utf-8") if caminho.is_file() else None
+    if antes != texto:
+        caminho.write_text(texto, encoding="utf-8", newline="\n")
+        print(f"ATENÇÃO: esperado regravado ({'novo' if antes is None else 'mudou'}): {caminho.relative_to(RAIZ).as_posix()}. "
+              "Revise com `python desenvolvimento/esperados.py diferencas` e aprove com `aprovar --revisado`.", file=sys.stderr)
+
+
 class BaseDados(unittest.TestCase):
     """Cada teste roda em uma pasta de dados própria e com a data fixada em 2026-12-20."""
 

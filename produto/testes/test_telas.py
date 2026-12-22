@@ -1,6 +1,7 @@
 """Testes das telas: arquivo esperado, fatos nos dois formatos, HTML bem formado e sem cor fixa.
 
-Para regravar os arquivos esperados depois de mudar um template, rode com ATUALIZAR=1.
+Para regravar os arquivos esperados depois de mudar um template, rode com ATUALIZAR=1 e depois revise e aprove a diferença
+(desenvolvimento/esperados.py). Sem a aprovação, test_esperados falha.
 """
 import html
 import json
@@ -13,7 +14,9 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ / "produto" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import apoio  # noqa: E402
 import renderizar  # noqa: E402
 
 IDIOMA = "pt-BR"
@@ -73,7 +76,7 @@ class TestTelas(unittest.TestCase):
                     saida = renderizar.renderizar(tela, entrada, formato, IDIOMA, RAIZ)
                     arquivo = PASTA_TESTES / tela / nome
                     if os.environ.get("ATUALIZAR") == "1":
-                        arquivo.write_text(saida, encoding="utf-8", newline="\n")
+                        apoio.regravar_esperado(arquivo, saida)
                     self.assertEqual(saida, arquivo.read_text(encoding="utf-8"))
 
     def test_widget_e_texto_trazem_os_mesmos_fatos(self):

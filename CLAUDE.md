@@ -18,4 +18,4 @@ Digite `/minha-vaga`, ou escreva o que quer fazer ("onde parei?", "buscar vagas"
 
 ## Para desenvolver o produto
 
-Plano de produto, interface, plano técnico e estrutura técnica estão em `docs/`. Testes: `python -m unittest discover -s produto/testes`. Verificador das skills: `python produto/scripts/skills.py conferir`.
+Plano de produto, interface, plano técnico e estrutura técnica estão em `docs/`. Testes: `python -m unittest discover -s produto/testes`. Verificador das skills: `python produto/scripts/skills.py conferir`. Regras de quem altera o produto (testes, esperados, agentes isolados): `desenvolvimento/README.md`.

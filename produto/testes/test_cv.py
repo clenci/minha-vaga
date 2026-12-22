@@ -8,7 +8,9 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ / "produto" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import apoio  # noqa: E402
 import cv  # noqa: E402
 import formatar  # noqa: E402
 
@@ -30,7 +32,7 @@ def ler(nome):
 def conferir(teste, nome, texto):
     caminho = PASTA / nome
     if ATUALIZAR:
-        caminho.write_text(texto, encoding="utf-8", newline="\n")
+        apoio.regravar_esperado(caminho, texto)
     teste.assertEqual(caminho.read_text(encoding="utf-8"), texto, f"{nome} difere do esperado (ATUALIZAR=1 regrava)")
 
 

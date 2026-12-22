@@ -593,6 +593,8 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 - **Permissões:** `Bash(python produto/scripts/*)` e `Bash(python --version)` rodam sem pedir, e `python -c` é recusado. A escrita em `dados/brutos/` passa e em outra pasta de `dados/` é recusada, e a regra de edição vale para a ferramenta de escrita. Falta verificar a escrita feita pelo agente leitor.
 - **Skills:** só `minha-vaga` aparece como comando, e as quatro internas (`user-invocable: false`) ficam fora da lista, mas o Claude as aciona por frase natural. A orquestradora chama a especialista pela ferramenta de skills. Sem permissão, a ferramenta de skills é recusada, e o curinga `Skill(minha-vaga-*)` não casa com os nomes. Por isso o produto lista as cinco skills pelo nome exato. Os dois agentes (`avaliador-de-vaga` e `leitor-de-fonte`) são descobertos.
 - **Pasta não confiável:** o Claude Code ignora as regras de `permissions.allow` do produto e avisa com uma mensagem que cita o diálogo de confiança. A pasta do produto só vale depois que a pessoa abre o Claude Code ali e aceita esse diálogo.
+- **Guarda dos agentes de teste:** numa sessão aberta em `desenvolvimento/` pelo aplicativo para computador, o `Read` do `gerador-de-testes` em `produto/scripts/silencio.py` foi bloqueado pelo gancho `PreToolUse`, sem mostrar o conteúdo. Falta verificar os bloqueios de escrita e de comandos, e a guarda do `avaliador-de-resultados`.
+- **Widget e ensaio:** conferidos pelo autor do produto. O widget do lote de vagas funcionou no aplicativo nativo de outro dispositivo, e o ensaio com dados fictícios na pasta de teste passou.
 
 ## 12. Decisões
 

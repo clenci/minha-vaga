@@ -21,7 +21,10 @@ DESFEITO = {"avaliacao": "A avaliação", "filtro": "O filtro", "decisao": "A de
 
 
 def _vaga(id_):
-    return armazem.ler_vaga(id_)
+    vaga = armazem.ler_vaga(id_)
+    if vaga is None:
+        raise armazem.ErroDados(f"A vaga {id_} não foi encontrada. Confira o registro antes de continuar")
+    return vaga
 
 
 def _nome(vaga):

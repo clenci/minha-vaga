@@ -136,6 +136,12 @@ def _nova_vaga(fonte, candidata, chave):
 
 def ingerir(fonte, candidatas, alvos=None, vistas=None):
     """Registra o resultado de uma busca: o que é novo, o que já foi visto e o que o filtro barra."""
+    if not isinstance(candidatas, list) or not all(isinstance(c, dict) for c in candidatas):
+        raise ErroDescoberta("As candidatas precisam ser uma lista de vagas, cada uma com empresa, título e id da fonte. Nada foi gravado")
+    for posicao, c in enumerate(candidatas, 1):
+        faltam = [campo for campo in ("id_fonte", "empresa", "titulo") if c.get(campo) in (None, "")]
+        if faltam:
+            raise ErroDescoberta(f"A candidata {posicao} não tem {', '.join(faltam)}. Corrija a lista e refaça a busca. Nada foi gravado")
     alvos = alvos or []
     mem = memoria()
     resultado = {"fonte": fonte, "novas": [], "filtradas": [], "ja_vistas": [], "duplicadas": []}

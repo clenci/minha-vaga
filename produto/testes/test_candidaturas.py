@@ -156,6 +156,10 @@ class TestAPreparar(Base):
         self.assertEqual([(i["id"], i["estado"]) for i in r], [("linkedin-2", "candidatar"), ("linkedin-3", "candidatar"), ("linkedin-1", "preparada")])
         self.assertFalse(r[0]["cv_base"])
         armazem.gravar_alvo(apoio.alvo(cv_base="cv/base.json"))
+        self.assertFalse(candidaturas.a_preparar()[0]["cv_base"], "o caminho sem o arquivo não conta como CV base aprovado")
+        arquivo = armazem.caminho("cv/base.json")
+        arquivo.parent.mkdir(parents=True, exist_ok=True)
+        arquivo.write_text("{}", encoding="utf-8")
         self.assertTrue(candidaturas.a_preparar()[0]["cv_base"])
 
     def test_sem_vaga_a_preparar(self):

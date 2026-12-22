@@ -84,6 +84,14 @@ class TestIngestao(apoio.BaseDados):
         self.assertEqual(vaga["modalidade"], "nao_informada")
         self.assertEqual([e["tipo"] for e in armazem.ler_eventos("linkedin-1")], ["captura"])
 
+    def test_candidata_sem_campo_obrigatorio_nao_grava_nenhuma_do_lote(self):
+        completa, sem_empresa = candidata("1"), candidata("2")
+        del sem_empresa["empresa"]
+        with self.assertRaisesRegex(descoberta.ErroDescoberta, "candidata 2 não tem empresa.*Nada foi gravado"):
+            self.ingerir([completa, sem_empresa])
+        self.assertIsNone(armazem.ler_vaga("linkedin-1"))
+        self.assertEqual(armazem.ler_eventos("linkedin-1"), [])
+
     def test_memoria_remove_vaga_ja_vista_em_qualquer_estado(self):
         self.ingerir([candidata("1"), candidata("2", titulo="Gerente de Plataforma", empresa="Empresa B")])
         r = self.ingerir([candidata("1"), candidata("2", titulo="Gerente de Plataforma", empresa="Empresa B"), candidata("3", titulo="Outro", empresa="Empresa C")])

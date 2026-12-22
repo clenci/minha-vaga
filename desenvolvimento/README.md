@@ -21,31 +21,43 @@ O `aprovar` pede `--revisado` para lembrar que a diferença precisa ter sido lid
 
 ## Os dois agentes de contexto isolado
 
-Cada agente começa sem a conversa de quem o chamou: só tem o próprio roteiro e os arquivos. Isso evita que quem escreveu o código escreva também o teste que o julga.
+São agentes de verdade do Claude Code, definidos em `.claude/agents/` **desta pasta** (e não na raiz, para não irem ao computador de quem usa o produto). Cada um começa sem a conversa de quem o chamou, com o próprio conjunto de ferramentas e um gancho que aplica o isolamento. Isso evita que quem escreveu o código escreva também o teste que o julga.
 
-| Agente | Roteiro | Para quê |
+| Agente | Arquivo | Para quê |
 |---|---|---|
-| Gerador de testes | [agentes/gerador-de-testes.md](agentes/gerador-de-testes.md) | Escreve testes de um módulo a partir do contrato (os documentos), **sem ler o código do módulo** nem os testes que já existem para ele |
-| Avaliador de resultados | [agentes/avaliador-de-resultados.md](agentes/avaliador-de-resultados.md) | Revisa a mudança e as falhas: testes enfraquecidos, testes que só confirmam o código, esperados mudados sem causa, e de quem é a culpa de cada falha. Não edita nada |
+| `gerador-de-testes` | [.claude/agents/gerador-de-testes.md](.claude/agents/gerador-de-testes.md) | Escreve testes de um módulo a partir do contrato (os documentos), **sem ler o código do módulo** nem os testes que já existem para ele. Só escreve o arquivo de teste |
+| `avaliador-de-resultados` | [.claude/agents/avaliador-de-resultados.md](.claude/agents/avaliador-de-resultados.md) | Revisa a mudança e as falhas: testes enfraquecidos, testes que só confirmam o código, esperados mudados sem causa, e de quem é a culpa de cada falha. Prova que um teste detecta defeito alterando uma **cópia** do projeto. Não edita nada |
 
-**Como chamar** (em uma sessão do Claude Code nesta pasta):
+**Como usar:** abra o Claude Code **nesta pasta** (`cd desenvolvimento`, depois `claude`) e peça pelo nome, ou com `@agent-gerador-de-testes`:
 
-- "Gere testes caixa-preta do módulo `silencio` com o agente gerador."
-- "Avalie os resultados com o agente avaliador." (revisão da mudança atual) ou "Faça a triagem das falhas com o agente avaliador."
+- "Use o gerador-de-testes no módulo `silencio`."
+- "Use o gerador-de-testes no módulo `silencio`, com o foco nas decisões novas, no arquivo `decisoes`." (escreve só `test_silencio_caixa_preta_decisoes.py`)
+- "Use o avaliador-de-resultados para revisar a mudança atual." ou "...para fazer a triagem das falhas."
 
-O Claude abre um agente novo com a instrução "siga o roteiro `desenvolvimento/agentes/<agente>.md`" e entrega o resumo dele.
+Na primeira vez, o Claude Code pede para você confiar na pasta. Sem essa confiança, os ganchos dos agentes **não rodam**, e então o isolamento vale só como instrução. Em sessões não interativas (`claude -p`) eles também não rodam.
+
+### Como o isolamento é aplicado
+
+| Peça | O que faz |
+|---|---|
+| `tools` do agente | O gerador não tem como mudar nada além de arquivos pelas ferramentas de escrita; o avaliador não tem ferramenta de escrita |
+| Gancho `guardas.py` | Antes de cada chamada, bloqueia o que o papel não pode: o gerador não lê `produto/scripts/` nem os testes existentes, só escreve o seu arquivo de teste e arquivos temporários, e só roda os comandos da lista; o avaliador não escreve, só usa Git de leitura e nunca roda `esperados.py aprovar` nem `ATUALIZAR=1`. Se o próprio gancho falha, bloqueia |
+| Executor `executar.py` | Roda o comando e troca, nos erros, as linhas do código dos módulos por um aviso. Na rodada que rodou sem ele, cinco dos oito geradores viram linhas do código num erro de execução |
+| Ferramenta `mutar.py` | Deixa o avaliador alterar uma cópia do projeto na pasta temporária do sistema, e só ela, para provar que os testes detectam defeito |
+| `omitClaudeMd` | O agente não recebe o `CLAUDE.md` do projeto: começa só com as próprias instruções |
 
 ### Fluxo sugerido
 
 1. O gerador escreve `produto/testes/test_<módulo>_caixa_preta.py`. Testes que falham **ficam falhando**: a falha é o achado.
-2. O avaliador faz a triagem: defeito do código, teste errado, esperado desatualizado, ambiguidade do contrato ou ambiente.
+2. Quem chamou faz a triagem: defeito do código, teste errado, esperado desatualizado, ambiguidade do contrato ou ambiente.
 3. A pessoa decide cada caso. Defeito: corrige o código. Teste errado: corrige o teste, citando o contrato. Ambiguidade: decide e registra no documento.
-4. Antes de commitar, o avaliador revisa a mudança inteira e a suíte roda por completo.
+4. O avaliador revisa a mudança inteira e tenta alterações de propósito na cópia. Alteração que nenhum teste percebe vira lacuna a cobrir.
+5. A suíte roda por completo antes de commitar.
 
 ### Limites
 
-- O isolamento do gerador é por instrução, não por permissão: nada impede tecnicamente que ele abra o código do módulo. Por isso o resumo dele lista o que leu, e a revisão do que ele escreveu faz parte do processo.
-- O avaliador é somente leitura por instrução. Confirme com `git status` que nada mudou.
+- O gancho barra os caminhos diretos, não um agente que queira burlar: um script que ele mesmo escreva ainda poderia abrir um arquivo. Por isso a saída do gerador lista o que leu, e a revisão confere.
+- Se a pasta não for confiável (ou a sessão for `-p`), os ganchos não rodam. Confira com `/hooks`, ou peça a um agente que tente ler `../produto/scripts/silencio.py`: deve voltar bloqueado.
 - Agentes variam entre rodadas. Use-os como segunda opinião independente, não como bloqueio automático.
 
 ## Ferramentas
@@ -57,3 +69,6 @@ O Claude abre um agente novo com a instrução "siga o roteiro `desenvolvimento/
 | `python desenvolvimento/esperados.py verificar` | Compara os esperados com a lista de aprovados |
 | `python desenvolvimento/esperados.py diferencas` | Mostra o que mudou |
 | `python desenvolvimento/esperados.py aprovar --revisado` | Aprova o estado atual dos esperados |
+| `python desenvolvimento/executar.py -m unittest <módulo>` | Roda um comando Python da raiz do projeto e troca, nos erros, as linhas de código de `produto/scripts/` por um aviso (`--tudo` desliga o filtro) |
+| `python desenvolvimento/mutar.py preparar \| aplicar \| testar \| limpar` | Cria uma cópia do projeto na pasta temporária, altera um trecho dela, roda os testes nela e a apaga. É como o avaliador prova que um teste detecta defeito |
+| `desenvolvimento/guardas.py` | O gancho que isola os dois agentes. Não se chama à mão |

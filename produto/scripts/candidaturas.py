@@ -85,17 +85,36 @@ def preparar(id_, pdf, paginas, regime=None, valor=None, nao_informar=False, aju
     pdf = Path(pdf)
     if not pdf.is_file() or pdf.suffix.lower() != ".pdf":
         raise ErroCandidatura(f"O PDF do CV não foi encontrado: {pdf}")
-    pasta = _pasta_preparo(id_)
-    pasta.mkdir(parents=True, exist_ok=True)
-    destino = pasta / pdf.name
-    if pdf.resolve() != destino.resolve():
-        shutil.copyfile(pdf, destino)
+    dados_ajuste = None
     if ajuste:
-        dados = armazem.ler_json(ajuste)
-        armazem.gravar_json(pasta / "ajuste.json", "ajuste", dados)
-    campos = {"cv_aprovado": f"preparo/{id_}/{pdf.name}", "paginas_cv": int(paginas),
-              "pretensao_informada": None if nao_informar else {"regime": regime, "valor": valor}}
-    return estados.mudar_vaga(id_, "preparada", campos)
+        dados_ajuste = armazem.ler_json(ajuste)
+        if dados_ajuste is None:
+            raise ErroCandidatura(f"O arquivo de ajuste não foi encontrado: {ajuste}. Nada foi gravado")
+    pasta = _pasta_preparo(id_)
+    destino = pasta / pdf.name
+    ajuste_guardado = pasta / "ajuste.json"
+    existiam = (pasta.exists(), destino.exists(), ajuste_guardado.exists())
+    try:
+        pasta.mkdir(parents=True, exist_ok=True)
+        if pdf.resolve() != destino.resolve():
+            shutil.copyfile(pdf, destino)
+        if dados_ajuste is not None:
+            armazem.gravar_json(ajuste_guardado, "ajuste", dados_ajuste)
+        campos = {"cv_aprovado": f"preparo/{id_}/{pdf.name}", "paginas_cv": int(paginas),
+                  "pretensao_informada": None if nao_informar else {"regime": regime, "valor": valor}}
+        return estados.mudar_vaga(id_, "preparada", campos)
+    except Exception:
+        # Preparo recusado não deixa arquivo para trás: desfaz só o que esta chamada criou.
+        if not existiam[1] and destino.exists():
+            destino.unlink()
+        if not existiam[2] and ajuste_guardado.exists():
+            ajuste_guardado.unlink()
+        if not existiam[0]:
+            try:
+                pasta.rmdir()
+            except OSError:
+                pass
+        raise
 
 
 def montar_tela_pronto(vaga):
@@ -233,7 +252,7 @@ def a_preparar():
             continue
         alvo = armazem.ler_alvo(v["alvo"]) if v.get("alvo") else None
         itens.append({"id": v["id"], "titulo": v["titulo"], "empresa": v["empresa"], "alvo": v.get("alvo"), "estado": v["estado"],
-                      "decidida_em": v.get("decidida_em"), "cv_base": bool(alvo and alvo.get("cv_base"))})
+                      "decidida_em": v.get("decidida_em"), "cv_base": bool(alvo and alvo.get("cv_base") and armazem.caminho(alvo["cv_base"]).is_file())})
     return sorted(itens, key=lambda i: (i["estado"] != "candidatar", i["decidida_em"] or "", i["id"]))
 
 

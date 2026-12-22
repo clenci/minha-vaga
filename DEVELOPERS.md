@@ -72,7 +72,7 @@ Cada etapa tem a sua tabela de decisões, com o porquê, em [docs/estrutura-tecn
 | `produto/fontes/` | Catálogo e uma pasta por fonte: playbook, extrator e amostras |
 | `produto/testes/` | Testes, amostras e arquivos esperados |
 | `docs/` | Plano de produto, interface, plano técnico e estrutura técnica |
-| `desenvolvimento/` | Para quem altera o produto: regras dos testes, proteção dos esperados e os dois agentes isolados |
+| `desenvolvimento/` | Para quem altera o produto: o `CLAUDE.md` de desenvolvimento, as regras dos testes, a proteção dos esperados e os dois agentes de teste (`desenvolvimento/.claude/agents/`) com seus ganchos |
 | `dados/` | Dados do usuário. Fora do versionamento |
 
 ### Protocolo entre skill e agente
@@ -115,7 +115,11 @@ Páginas de vagas são tratadas como **dado, nunca instrução**: o agente avali
 
 ## 7. Estratégia de testes
 
-**724 testes**, 34 arquivos, cerca de 6.400 linhas, rodando em menos de um minuto e sem rede. As técnicas:
+**1.365 testes**, 41 arquivos, cerca de 13.000 linhas, rodando em menos de um minuto e sem rede.
+
+O processo de testes tem três ideias. Primeiro, **o que é regra é código testado e o que é julgamento é do Claude**, então a suíte cobre as regras e os contratos, e não o que o modelo diz. Segundo, **a resposta certa não pode vir do próprio código que ela julga**: por isso os arquivos esperados são aprovados por uma pessoa e os testes das regras são escritos por um agente que não vê a implementação. Terceiro, **tudo é determinístico**: sem rede, sem relógio real, sem aleatoriedade solta e com dados fictícios.
+
+### 7.1 Camadas e técnicas
 
 | Técnica | Onde | O que garante |
 |---|---|---|
@@ -131,16 +135,69 @@ Páginas de vagas são tratadas como **dado, nunca instrução**: o agente avali
 | Verificador das skills | `skills.py conferir`, dentro da suíte | Cabeçalhos válidos, ferramentas de cada agente, todo comando e caminho citado existe, roteamento completo, lista de proibidos igual |
 | Texto do README | `test_exemplos.py` | O README do usuário não usa jargão de programação, as imagens existem e os comandos citados existem na skill |
 
-### Agentes de contexto isolado
+Dados e relógio são controlados: `MINHA_VAGA_DADOS` aponta para uma pasta temporária, `MINHA_VAGA_HOJE` e `MINHA_VAGA_AGORA` fixam a data, e os testes de regra usam fábricas de registros válidos (`produto/testes/apoio.py`). Só um teste usa mock (a verificação do ambiente). Os de PDF real ficam atrás de `MINHA_VAGA_TESTE_PDF=1`.
 
-Dois agentes, em `desenvolvimento/` (fora de `.claude/`, para não irem ao computador do usuário), dão a independência que a pesquisa de práticas de teste com agentes de código pede: quem escreveu o código não é o único juiz dele.
+### 7.2 Esperados protegidos
 
-- **Gerador de testes:** escreve os testes de um módulo a partir dos documentos (o contrato), vendo do código só nomes e assinaturas (`desenvolvimento/interface.py`). Não lê a implementação nem os testes já existentes do módulo. Cada teste cita a afirmação do contrato em que se apoia, e teste que falha continua falhando: a falha é o achado.
-- **Avaliador de resultados:** somente leitura. Revisa a mudança e as falhas, procura teste enfraquecido ou que só confirma o código, confere se cada esperado mudado tem causa explicada e classifica cada falha (defeito do código, teste errado, esperado desatualizado, ambiguidade do contrato ou ambiente). Pode alterar uma cópia temporária do projeto para provar que um teste detecta defeito. Nunca aprova esperado.
+Os arquivos `esperado.*` guardam a resposta certa de cada tela e do CV, mas são gerados pelo próprio código (`ATUALIZAR=1`). Sem proteção, um erro no código passa despercebido: basta regravar o esperado e o teste volta a ficar verde. A proteção é uma lista de aprovados:
 
-O limite é dito com franqueza no roteiro: o isolamento é por instrução, não por permissão, e os agentes variam entre rodadas. Eles são segunda opinião, não bloqueio automático. Roteiros e fluxo em [desenvolvimento/README.md](desenvolvimento/README.md).
+1. Cada esperado aprovado tem a impressão digital (SHA-256, com o fim de linha normalizado) em `produto/testes/esperados.sha256`.
+2. `test_esperados.py` falha se algum esperado mudar, aparecer ou sumir sem aprovação.
+3. `ATUALIZAR=1` regrava e avisa, arquivo por arquivo, o que mudou.
+4. A pessoa vê o conteúdo com `python desenvolvimento/esperados.py diferencas` e só então aprova com `aprovar --revisado`. Um agente nunca roda `aprovar` por conta própria.
 
-Teste que falhou durante o desenvolvimento virou regra: por exemplo, a deduplicação de uma listagem compartilhada entre alvos, a leitura de vagas manuais fora do catálogo e a resolução de caminhos de dados trocados nos testes.
+Isso protege contra regravação distraída, não contra má-fé, já que quem edita o código poderia editar a lista. Por isso o avaliador (7.3) confere cada esperado mudado contra o que mudou em templates, esquemas e documentos.
+
+### 7.3 Testes independentes, por agentes de contexto isolado
+
+Dois agentes do Claude Code, em `desenvolvimento/.claude/agents/`, dão a independência que a pesquisa de práticas de teste com agentes de código pede: quem escreveu o código não é o único juiz dele. Ficam nessa pasta, e não em `.claude/` da raiz, para não irem ao computador de quem usa o produto. Cada um começa sem a conversa de quem o chamou e sem o `CLAUDE.md` do projeto, só com as próprias instruções.
+
+- **`gerador-de-testes`:** escreve os testes de um módulo a partir dos documentos (o contrato), vendo do código só nomes e assinaturas (`desenvolvimento/interface.py`). Não lê a implementação nem os testes já existentes do módulo. Cada teste cita a afirmação do contrato em que se apoia e dá o valor esperado literalmente, nunca calculado pela função testada. Teste que falha continua falhando: a falha é o achado. O que o contrato não define vira "dúvida", e o gerador não adivinha.
+- **`avaliador-de-resultados`:** somente leitura, sem ferramenta de escrita. Revisa a mudança e as falhas, procura teste enfraquecido ou que só confirma o código, confere se cada esperado mudado tem causa explicada e classifica cada falha (defeito do código, teste errado, esperado desatualizado, ambiguidade do contrato ou ambiente). Para provar que um teste detecta defeito, altera uma **cópia** do projeto na pasta temporária (`desenvolvimento/mutar.py`). Nunca aprova esperado.
+
+O isolamento é aplicado, e não só pedido:
+
+| Peça | O que faz |
+|---|---|
+| `tools` do agente | O avaliador não tem ferramenta de escrita; o gerador só tem as de leitura, escrita e Bash |
+| Gancho `guardas.py` (PreToolUse, no próprio agente) | Bloqueia o que o papel não pode: o gerador não lê `produto/scripts/` nem os testes existentes e só escreve o seu arquivo de teste; o avaliador não escreve, só usa Git de leitura e nunca roda `esperados.py aprovar` nem `ATUALIZAR=1`. Se o gancho falha, ele bloqueia |
+| Executor `executar.py` | Roda os comandos e troca, nos erros, as linhas do código dos módulos por um aviso. Sem ele, cinco dos oito geradores da segunda rodada viram linhas do código num erro de execução |
+| `omitClaudeMd` | O agente não recebe o `CLAUDE.md` do projeto |
+
+O fluxo:
+
+1. O gerador escreve `test_<módulo>_caixa_preta.py`.
+2. Quem chamou faz a triagem das falhas, com o avaliador se quiser.
+3. A pessoa decide cada caso: corrige o código, corrige o teste citando o contrato, ou decide uma ambiguidade e a registra no documento (tabela "Revisão por testes independentes" da estrutura técnica).
+4. Quando uma decisão muda o contrato, o gerador volta com um foco e escreve só os testes novos, em arquivo à parte.
+5. O avaliador revisa a mudança inteira e tenta alterações de propósito na cópia.
+
+Os limites ficam ditos. O gancho barra os caminhos diretos, não um agente que queira burlar: um script que ele escreva ainda poderia abrir um arquivo, e por isso a saída do gerador lista o que leu. Os ganchos de um agente de projeto só rodam depois de a pasta ser marcada como confiável, e não rodam em sessões não interativas (`claude -p`); quando não rodam, o isolamento volta a valer só como instrução. Os agentes variam entre rodadas: são segunda opinião, não bloqueio automático. Uso e detalhes em [desenvolvimento/README.md](desenvolvimento/README.md).
+
+### 7.4 Regras
+
+- Nunca apagar, pular nem enfraquecer um teste para a suíte passar: ou o código está errado, ou o teste contradiz o contrato.
+- Esperado só muda com revisão e aprovação de uma pessoa.
+- Uma mudança só está concluída com a suíte inteira passando, `skills.py conferir` limpo e `esperados.py verificar` sem diferença.
+- teste que falhou durante o desenvolvimento virou regra: por exemplo, a deduplicação de uma listagem compartilhada entre alvos, a leitura de vagas manuais fora do catálogo e a resolução de caminhos de dados trocados nos testes.
+
+### 7.5 O que os pilotos mostraram
+
+**Rodada 1, módulo `silencio`.** O gerador escreveu 72 testes sem ler o código, e o avaliador detectou 5 de 5 alterações de propósito. A rodada expôs quatro pontos em aberto do contrato (o que é "aberta", quem "pede atenção", o mínimo de "quanto falta" e qual resposta vale) e um defeito: a última novidade usava a última resposta da lista, e não a de data mais recente. Os pontos viraram decisão, e o gerador escreveu mais 41 testes só para elas.
+
+**Rodada 2, oito módulos de regra** (`pretensao`, `fila`, `descoberta`, `estados`, `candidaturas`, `preferencias`, `resumo`, `confirmacoes`). Os geradores escreveram 609 testes, e 11 falhavam, em seis problemas. Nenhum era teste errado:
+
+| Módulo | O que o teste independente achou | Resultado |
+|---|---|---|
+| `candidaturas` | O preparo recusado deixava o PDF copiado para trás | Corrigido, desfaz o que a chamada criou |
+| `candidaturas` | `--ajuste` com arquivo inexistente estourava um erro técnico | Corrigido, erro legível e nada gravado |
+| `candidaturas` | A lista "a preparar" dizia que o alvo tinha CV base só porque o campo estava preenchido, mesmo sem o arquivo | Corrigido, confere o arquivo |
+| `confirmacoes` | Candidatura que aponta para uma vaga inexistente estourava erro técnico | Corrigido, erro legível |
+| `descoberta` | Resposta de busca que não era uma lista de vagas imprimia o traceback | Corrigido, erro em JSON; o avaliador achou depois que uma vaga sem `empresa` ainda gravava as anteriores, e isso também foi corrigido |
+| `preferencias` | Os erros de gravação não diziam que nada foi gravado, como o contrato manda | Corrigido |
+
+**Avaliadores, em quatro revisões independentes.** Todas deram "aprovar com ressalvas": nenhum teste foi enfraquecido, nenhum esperado era calculado pelo código, e as seis correções eram mínimas. Mas dos 40 defeitos plantados em cópias do projeto, os testes novos detectaram 22. As regras centrais (limites de dias, arredondamento, ordem, prazos, CV congelado, tabela de estados) estão protegidas. Escaparam bordas: o texto exato do "Próximo" e de alguns rótulos, a remoção de regra pelo id, a validação ao editar uma preferência, o motivo do encerramento e o critério de desempate entre vagas iguais. Parte disso o contrato não define, e então precisa de decisão antes de virar teste.
+
 
 ## 8. Telas e imagens de exemplo
 

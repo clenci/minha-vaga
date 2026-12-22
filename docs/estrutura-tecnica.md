@@ -11,7 +11,7 @@ minha-vaga/
   CLAUDE.md                  regras do produto para o Claude
   README.md                  guia para quem usa: instalação, uso com imagens e avisos
   DEVELOPERS.md          como o produto foi construído: etapas, arquitetura, decisões e testes
-  desenvolvimento/           para quem altera o produto: regras dos testes, esperados aprovados e agentes isolados de teste
+  desenvolvimento/           para quem altera o produto: CLAUDE.md de desenvolvimento, regras dos testes, esperados aprovados e agentes de teste com ganchos
   .gitignore                 ignora dados/
   .claude/
     settings.json            permissões, linha de status, gancho de início e bloqueio de commit

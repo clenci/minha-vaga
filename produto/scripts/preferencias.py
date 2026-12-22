@@ -37,11 +37,11 @@ def _chave(tipo, valor):
 
 def _validar(tipo, valor):
     if tipo not in TIPOS:
-        raise ErroPreferencia(f"Tipo de preferência desconhecido: {tipo}. Tipos aceitos: {', '.join(TIPOS)}")
+        raise ErroPreferencia(f"Tipo de preferência desconhecido: {tipo}. Tipos aceitos: {', '.join(TIPOS)}. Nada foi gravado")
     if not valor or not valor.strip():
-        raise ErroPreferencia("A preferência precisa de um valor")
+        raise ErroPreferencia("A preferência precisa de um valor. Nada foi gravado")
     if tipo == "excluir_modalidade" and valor not in MODALIDADES:
-        raise ErroPreferencia(f"Modalidade desconhecida: {valor}. Use remoto, hibrido ou presencial")
+        raise ErroPreferencia(f"Modalidade desconhecida: {valor}. Use remoto, hibrido ou presencial. Nada foi gravado")
 
 
 def listar():
@@ -57,7 +57,7 @@ def adicionar(tipo, valor, origem="manual"):
     _validar(tipo, valor)
     prefs = armazem.ler_preferencias()
     if tipo != "nota_livre" and any(r["tipo"] == tipo and _chave(tipo, r["valor"]) == _chave(tipo, valor) for r in prefs["regras"]):
-        raise ErroPreferencia(f"Essa preferência já existe: {valor}")
+        raise ErroPreferencia(f"Essa preferência já existe: {valor}. Nada foi gravado")
     numeros = [int(r["id"][1:]) for r in prefs["regras"] if r["id"][1:].isdigit()]
     regra = {"id": f"r{max(numeros, default=0) + 1}", "tipo": tipo, "valor": valor, "criada_em": armazem.hoje().isoformat(), "origem": origem}
     prefs["regras"].append(regra)
@@ -70,7 +70,7 @@ def _achar(prefs, id_):
     for r in prefs["regras"]:
         if r["id"] == id_:
             return r
-    raise ErroPreferencia(f"A preferência {id_} não foi encontrada")
+    raise ErroPreferencia(f"A preferência {id_} não foi encontrada. Nada foi gravado")
 
 
 def editar(id_, valor):

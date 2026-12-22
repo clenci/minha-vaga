@@ -78,6 +78,9 @@ def editar(id_, valor):
     regra = _achar(prefs, id_)
     valor = (valor or "").strip()
     _validar(regra["tipo"], valor)
+    if regra["tipo"] != "nota_livre" and any(r["id"] != id_ and r["tipo"] == regra["tipo"] and _chave(r["tipo"], r["valor"]) == _chave(r["tipo"], valor)
+                                              for r in prefs["regras"]):
+        raise ErroPreferencia(f"Essa preferência já existe: {valor}. Nada foi gravado")
     anterior = regra["valor"]
     regra["valor"] = valor
     armazem.gravar_preferencias(prefs)

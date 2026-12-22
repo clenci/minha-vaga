@@ -206,7 +206,7 @@ Campo vazio é omitido na tela. O fator `salario` não existe quando a vaga não
 
 ### 4.6 Preferências globais: `dados/preferencias.json`
 
-Regras globais registradas pela pessoa (P.1), à parte das preferências de cada alvo. Lista de regras, cada uma com `id`, `tipo`, `valor`, `criada_em` e `origem` (`manual` ou o id da vaga cujo descarte a motivou). Tipos: `excluir_empresa`, `excluir_termo_titulo`, `excluir_modalidade`, `excluir_fonte` e `nota_livre`. Os quatro primeiros são aplicados por script. `nota_livre` é lida pelo Claude na avaliação.
+Regras globais registradas pela pessoa (P.1), à parte das preferências de cada alvo. Lista de regras, cada uma com `id`, `tipo`, `valor`, `criada_em` e `origem` (`manual` ou o id da vaga cujo descarte a motivou). Tipos: `excluir_empresa`, `excluir_termo_titulo`, `excluir_modalidade`, `excluir_fonte` e `nota_livre`. Os quatro primeiros são aplicados por script. `nota_livre` é lida pelo Claude na avaliação. Duas regras do mesmo tipo com o mesmo valor, sem distinguir maiúsculas, acentos nem pontuação (e, para empresa, sufixos como Ltda e S.A.), não existem: tanto adicionar quanto editar recusam a repetida, dizendo que nada foi gravado. A `nota_livre` não tem essa restrição, porque é contexto e não filtro.
 
 ### 4.7 Estado das fontes: `dados/fontes-estado.json`
 
@@ -236,9 +236,11 @@ Uma linha por mudança de estado: `ts`, `tipo`, `entidade` (`vaga`, `candidatura
 | Estado | Significado | Vai para |
 |---|---|---|
 | `aberta` | Enviada, sem resposta | `avancou`, `recusada`, `sem_retorno` |
-| `avancou` | Houve avanço no processo | `recusada`, `sem_retorno` |
+| `avancou` | Houve avanço no processo | `avancou` (novo avanço), `recusada`, `sem_retorno` |
 | `recusada` | Resposta negativa | (fim) |
 | `sem_retorno` | Encerrada por silêncio, com cerca de 45 dias | (fim) |
+
+**Novo avanço:** só `avancou` pode repetir o próprio estado, e só quando a pessoa registra outro avanço no processo; cada um guarda a sua data e a sua nota. Nenhum outro estado, de vaga ou de candidatura, repete.
 
 **Regras:** nenhuma vaga muda de estado fora dessas transições, exceto pelo evento de correção (S.4), que só desfaz a última mudança. Todo script que muda estado grava o evento correspondente. A memória do que já foi visto (1.4) considera todos os estados, inclusive `filtrada`.
 
@@ -517,7 +519,7 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 
 **Gravação e correção**
 
-- Toda gravação passa pelo `armazem`. Uma gravação que falha na validação não deixa nada para trás.
+- Toda gravação passa pelo `armazem`. Uma gravação que falha na validação não deixa nada para trás. No preparo de uma vaga, isso inclui os arquivos: o que a chamada criou é apagado, e o que ela sobrescreveu (um PDF de mesmo nome ou o rascunho do ajuste) volta ao que era.
 - A correção desfaz a última mudança que ainda vale, restaurando o `antes` do evento. Só vale uma correção seguida, a captura não pode ser desfeita, e corrigir um envio move `dados/candidaturas/<id>` para `dados/candidaturas-corrigidas/`. O histórico não perde nenhum evento: a correção é um evento a mais.
 
 **Duplicidade e filtro (1.4 e 1.5)**
@@ -549,11 +551,13 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 - "Pedem atenção" são as abertas com 14 dias ou mais sem retorno, mais qualquer candidatura aberta, em processo ou não, com 45 dias ou mais sem novidade. Assim, um processo que ficou parado 45 dias também aparece.
 - "Quanto falta para os 45 dias" tem mínimo 0: passados os 45 dias, vale 0 e nunca fica negativo.
 - Resposta negativa encerra como `recusada`. Avanços seguidos são permitidos e ficam todos registrados.
+- A data do encerramento sem retorno segue a regra da resposta: não pode ser futura nem anterior ao envio. Sem data informada, vale hoje.
 - O painel mostra as abertas da mais antiga para a mais recente e as dez encerradas mais recentes, com a contagem total no rodapé quando há mais.
 
 **Retomada**
 
 - A próxima ação é uma só, nesta ordem: concluir o onboarding, enviar a vaga pronta, preparar a vaga a candidatar, decidir a fila, decidir se encerra uma candidatura de 45 dias, acompanhar as que esfriaram e, por fim, buscar vagas novas.
+- Quando há mais de uma vaga para enviar ou para preparar, a ação cita a de decisão mais antiga (em empate, a de menor id). Quando há mais de uma candidatura a encerrar, cita a parada há mais dias sem novidade.
 
 **Testes**
 
@@ -678,7 +682,7 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 
 ### Revisão por testes independentes
 
-Um agente escreveu testes do módulo `silencio` a partir dos documentos, sem ler o código, e outro revisou o resultado (veja `desenvolvimento/README.md`). Os pontos que o contrato não definia foram decididos assim:
+Agentes escreveram testes de módulos a partir dos documentos, sem ler o código, e outros revisaram o resultado (veja `desenvolvimento/README.md`). Os pontos que o contrato não definia foram decididos assim:
 
 | Tema | Decisão |
 |---|---|
@@ -686,3 +690,8 @@ Um agente escreveu testes do módulo `silencio` a partir dos documentos, sem ler
 | Pedem atenção | Abertas com 14 dias ou mais sem retorno, e qualquer aberta (inclusive em processo) com 45 dias ou mais sem novidade |
 | Quanto falta para os 45 dias | Mínimo 0 |
 | Última resposta de avanço | A de data mais recente, e não a última da lista. Corrige o aviso que chegava antes da hora quando uma resposta antiga era registrada depois de uma mais nova |
+| Preferência duplicada | Duas regras do mesmo tipo e valor não existem: adicionar e editar recusam a repetida. A `nota_livre` fica de fora |
+| Vaga ou candidatura citada pela próxima ação | A vaga de decisão mais antiga (em empate, o menor id) para enviar e preparar, e a candidatura parada há mais dias para encerrar |
+| Novo avanço | `avancou` para `avancou` é transição prevista: cada novo avanço guarda a sua data e a sua nota. Nenhum outro estado repete |
+| Data do encerramento sem retorno | Não pode ser futura nem anterior ao envio, como a data da resposta |
+| Preparo recusado | Apaga o que criou e devolve o que sobrescreveu (PDF de mesmo nome e rascunho do ajuste) |

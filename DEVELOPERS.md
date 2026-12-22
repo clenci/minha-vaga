@@ -115,7 +115,7 @@ Páginas de vagas são tratadas como **dado, nunca instrução**: o agente avali
 
 ## 7. Estratégia de testes
 
-**1.365 testes**, 41 arquivos, cerca de 13.000 linhas, rodando em menos de um minuto e sem rede.
+**1.540 testes**, 45 arquivos, cerca de 15.000 linhas, rodando em cerca de dois minutos e sem rede.
 
 O processo de testes tem três ideias. Primeiro, **o que é regra é código testado e o que é julgamento é do Claude**, então a suíte cobre as regras e os contratos, e não o que o modelo diz. Segundo, **a resposta certa não pode vir do próprio código que ela julga**: por isso os arquivos esperados são aprovados por uma pessoa e os testes das regras são escritos por um agente que não vê a implementação. Terceiro, **tudo é determinístico**: sem rede, sem relógio real, sem aleatoriedade solta e com dados fictícios.
 
@@ -195,6 +195,8 @@ Os limites ficam ditos. O gancho barra os caminhos diretos, não um agente que q
 | `confirmacoes` | Candidatura que aponta para uma vaga inexistente estourava erro técnico | Corrigido, erro legível |
 | `descoberta` | Resposta de busca que não era uma lista de vagas imprimia o traceback | Corrigido, erro em JSON; o avaliador achou depois que uma vaga sem `empresa` ainda gravava as anteriores, e isso também foi corrigido |
 | `preferencias` | Os erros de gravação não diziam que nada foi gravado, como o contrato manda | Corrigido |
+
+**Rodada 3, as cinco decisões que as revisões deixaram em aberto.** Depois de decididas e escritas no contrato (preferência duplicada, qual vaga a próxima ação cita, novo avanço, data do encerramento e preparo recusado), o gerador voltou com foco só nelas e escreveu 175 testes em `estados`, `preferencias`, `resumo` e `candidaturas`. Sete falhavam, em dois problemas: a pasta-mãe `preparo/` ficava para trás num preparo recusado, e as mensagens de data não diziam o que fazer. Os dois foram corrigidos no código.
 
 **Avaliadores, em quatro revisões independentes.** Todas deram "aprovar com ressalvas": nenhum teste foi enfraquecido, nenhum esperado era calculado pelo código, e as seis correções eram mínimas. Mas dos 40 defeitos plantados em cópias do projeto, os testes novos detectaram 22. As regras centrais (limites de dias, arredondamento, ordem, prazos, CV congelado, tabela de estados) estão protegidas. Escaparam bordas: o texto exato do "Próximo" e de alguns rótulos, a remoção de regra pelo id, a validação ao editar uma preferência, o motivo do encerramento e o critério de desempate entre vagas iguais. Parte disso o contrato não define, e então precisa de decisão antes de virar teste.
 

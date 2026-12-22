@@ -93,7 +93,8 @@ def preparar(id_, pdf, paginas, regime=None, valor=None, nao_informar=False, aju
     pasta = _pasta_preparo(id_)
     destino = pasta / pdf.name
     ajuste_guardado = pasta / "ajuste.json"
-    existiam = (pasta.exists(), destino.exists(), ajuste_guardado.exists())
+    existiam = (pasta.exists(), destino.exists(), ajuste_guardado.exists(), pasta.parent.exists())
+    originais = {c: c.read_bytes() for c in (destino, ajuste_guardado) if c.is_file()}
     try:
         pasta.mkdir(parents=True, exist_ok=True)
         if pdf.resolve() != destino.resolve():
@@ -104,16 +105,19 @@ def preparar(id_, pdf, paginas, regime=None, valor=None, nao_informar=False, aju
                   "pretensao_informada": None if nao_informar else {"regime": regime, "valor": valor}}
         return estados.mudar_vaga(id_, "preparada", campos)
     except Exception:
-        # Preparo recusado não deixa arquivo para trás: desfaz só o que esta chamada criou.
+        # Preparo recusado não deixa rastro: apaga o que esta chamada criou e devolve o que ela sobrescreveu.
+        for caminho, conteudo in originais.items():
+            caminho.write_bytes(conteudo)
         if not existiam[1] and destino.exists():
             destino.unlink()
         if not existiam[2] and ajuste_guardado.exists():
             ajuste_guardado.unlink()
-        if not existiam[0]:
-            try:
-                pasta.rmdir()
-            except OSError:
-                pass
+        for criada, pasta_a_apagar in ((existiam[0], pasta), (existiam[3], pasta.parent)):
+            if not criada:
+                try:
+                    pasta_a_apagar.rmdir()
+                except OSError:
+                    pass
         raise
 
 
@@ -201,9 +205,9 @@ def registrar_resposta(id_, tipo, data=None, nota=None):
         raise ErroCandidatura(f"Tipo de resposta inválido: {tipo}. Use negativa ou avanco")
     quando = _data(data)
     if quando > armazem.hoje():
-        raise ErroCandidatura("A data da resposta não pode ser futura")
+        raise ErroCandidatura("A data da resposta não pode ser futura. Informe uma data até hoje, ou omita a data para valer hoje")
     if quando < _data(registro["enviada_em"]):
-        raise ErroCandidatura("A data da resposta não pode ser anterior ao envio")
+        raise ErroCandidatura("A data da resposta não pode ser anterior ao envio. Informe a data do envio ou uma posterior")
     resposta = {"data": quando.isoformat(), "tipo": tipo, "nota": (nota or "").strip() or None}
     campos = {"respostas": registro["respostas"] + [resposta]}
     if tipo == "negativa":
@@ -217,6 +221,10 @@ def encerrar_sem_retorno(id_, data=None):
     if registro is None:
         raise ErroCandidatura(f"A candidatura {id_} não foi encontrada")
     quando = _data(data)
+    if quando > armazem.hoje():
+        raise ErroCandidatura("A data do encerramento não pode ser futura. Informe uma data até hoje, ou omita a data para valer hoje")
+    if quando < _data(registro["enviada_em"]):
+        raise ErroCandidatura("A data do encerramento não pode ser anterior ao envio. Informe a data do envio ou uma posterior")
     campos = {"encerrada_em": quando.isoformat(), "motivo_encerramento": "Sem retorno"}
     return estados.mudar_candidatura(id_, "sem_retorno", campos)
 

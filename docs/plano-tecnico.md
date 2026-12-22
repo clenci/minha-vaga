@@ -107,12 +107,12 @@ O painel é um **widget exibido dentro da conversa**, e não um arquivo a abrir 
 | Fontes e diagnóstico | Widget para ver, perguntas para alterar | As 9 fontes sempre visíveis, em três grupos, com situação, login exigido e estado do teste (ok, login necessário, verificação, quebrada, não testada) |
 | Meus alvos | Widget | Piso e prazos no topo, e um cartão por alvo: cargos, formatos, regimes, preferências, exclusões e alvo salarial |
 | Referência salarial | Widget | Uma barra por cargo, em escala comum, com fonte, amostra e data |
-| Linha de status | Texto | Sempre visível: "N a decidir · M candidaturas abertas · última busca há X dias" |
+| Linha de status | Texto | Visível no rodapé do terminal, e não no aplicativo para computador: "N a decidir · M candidaturas abertas · última busca há X dias" |
 
 ### Outros recursos de experiência
 
 - **Perguntas com opções fixas** para as decisões (candidatar ou descartar, e o motivo do descarte).
-- **Gancho de início de sessão** que injeta o resumo de retomada no contexto do Claude. O gancho **não mostra nada ao usuário**: o que ele vê sozinho é a linha de status, e o painel aparece ao digitar `/minha-vaga` ou perguntar "onde parei?".
+- **Gancho de início de sessão** que injeta o resumo de retomada no contexto do Claude. O gancho **não mostra nada ao usuário**: no terminal, o que ele vê sozinho é a linha de status; no aplicativo, nada aparece sozinho, e o painel surge ao digitar `/minha-vaga` ou perguntar "onde parei?".
 - **Linha de status** com o estado da fila.
 - **Lista de tarefas visível** durante a captura, para o usuário ver o avanço.
 - **Aviso automático** quando a busca em segundo plano termina.
@@ -179,7 +179,7 @@ Dois agentes isolados: `leitor-de-fonte` (único com o navegador) e `avaliador-d
 | Subagentes e navegador | Confirmado pela prática; o diagnóstico de fontes testa o acesso |
 | Dados de cada vaga | Dois arquivos: JSON com o estado e Markdown com a descrição |
 | Validação | Validador mínimo próprio, sem biblioteca externa |
-| Resumo ao abrir a sessão | Linha de status sempre visível e painel por `/minha-vaga` (o gancho não mostra mensagem ao usuário) |
+| Resumo ao abrir a sessão | Linha de status no terminal e painel por `/minha-vaga` ou "onde parei?" (o gancho não mostra mensagem ao usuário, e o aplicativo não desenha a linha de status) |
 
 ## 12. Etapas de construção
 

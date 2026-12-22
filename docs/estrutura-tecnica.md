@@ -572,7 +572,6 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 ## 11. A verificar na implementação
 
 - Se o gancho `SessionStart` sem filtro roda em `startup`, `resume`, `clear` e `compact`, e se o texto impresso entra no contexto sem aparecer na tela.
-- Se o comando da linha de status roda na pasta do projeto no Windows, e em qual shell (Git Bash ou PowerShell). Se não, trocar o caminho relativo por `${CLAUDE_PROJECT_DIR}` ou por um script que descubra a raiz pelo JSON de entrada.
 - O lançador do Python (`python` ou `py`) em cada sistema. O README manda conferir `python --version`.
 - Se o aviso de confiança na pasta aparece como o README descreve, e o que acontece com a linha de status e os ganchos enquanto não for aceito.
 - Se o bloqueio de commit realmente recebe o comando em `tool_input.command` e interrompe a chamada com o código 2.
@@ -588,7 +587,7 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 ### Verificado na etapa H (Claude Code 2.1.336, Windows, clone limpo do repositório)
 
 - **Lançador:** `python`, `py` e `python3` existem nesta máquina (3.14), e `python` basta para os comandos do produto.
-- **Linha de status:** o comando `python produto/scripts/status.py` roda a partir da raiz do projeto e imprime a linha esperada. Não foi verificado como o aplicativo a desenha.
+- **Linha de status:** o comando `python produto/scripts/status.py` roda a partir da raiz do projeto, com o caminho relativo, e aparece no rodapé do Claude Code no terminal. O aplicativo para computador (aba Code) não a desenha, mesmo com a pasta confiável.
 - **Gancho de início:** roda em sessão nova e o texto entra no contexto do Claude, precedido por `SessionStart:startup hook success:`. Roda mesmo com a pasta ainda não confiável. Falta verificar `resume`, `clear` e `compact`, e se o texto não aparece na tela.
 - **Bloqueio de commit:** recebe o comando em `tool_input.command` e sai com código 2 quando há arquivo de `dados/` na área de preparação, também com `--amend` e com `cd . && git commit --trailer "Claude-Session: 36a81d14-8688-488e-bab9-d5ca76fb88af"`. Sai com 0 em `git status`, `git add -A` e nos scripts do produto. Bloqueia `git add -f`. Falta verificar que o Claude Code interrompe a chamada ao receber o código 2.
 - **Permissões:** `Bash(python produto/scripts/*)` e `Bash(python --version)` rodam sem pedir, e `python -c` é recusado. A escrita em `dados/brutos/` passa e em outra pasta de `dados/` é recusada, e a regra de edição vale para a ferramenta de escrita. Falta verificar a escrita feita pelo agente leitor.
@@ -667,7 +666,7 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 | Ambiente | Procedimento `ambiente.md` na orquestradora, com a tela `ambiente`. O Python é o primeiro passo e se confere por `python --version`, porque sem ele nenhum script roda. Só instala o que o `ambiente.py` indica, com o comando exato, depois da confirmação. A extensão Claude in Chrome e a conta só a pessoa instala |
 | Primeira vez | Sem `dados/`, a orquestradora roda o `ambiente.py` antes do onboarding |
 | Cópia sem git | A atualização vira orientação manual: baixar a versão nova e copiar a pasta `dados`. O produto não tenta consertar a pasta |
-| Linha de status | Continua no `settings.json`, mas o README do usuário não a promete: ela foi desenhada para o terminal, e a etapa H confere se aparece no aplicativo para computador |
+| Linha de status | Continua no `settings.json`, mas o README do usuário não a promete: ela foi desenhada para o terminal, e a etapa H confirmou que aparece no terminal e não aparece no aplicativo para computador. No aplicativo, quem situa a pessoa é o gancho de início, com o painel de `/minha-vaga` ou a pergunta "onde parei?" |
 
 ### Etapa F
 

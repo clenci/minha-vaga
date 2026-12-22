@@ -433,7 +433,7 @@ A restrição de ferramentas vale para o agente. Ela não impede a sessão princ
 ### 7.6 Permissões e configuração do projeto
 
 `.claude/settings.json` (etapa G) contém:
-- três permissões `allow`: `Bash(python produto/scripts/*)`, para rodar os scripts do produto sem perguntar a cada chamada, `Bash(python --version)`, para conferir o Python antes de qualquer script, e `Edit(/dados/brutos/**)`, para o agente leitor gravar os arquivos de trabalho (a regra de edição vale para a ferramenta de escrita também). Nada de git, rede nem instalação de pacote. Comando composto com `&&` ou pipe só passa se cada parte estiver liberada, então as skills chamam um script por vez. As regras `allow` só valem depois que o usuário aceita a confiança na pasta, e o README diz isso;
+- oito permissões `allow`, três para scripts e arquivos de trabalho e cinco para as skills: `Bash(python produto/scripts/*)`, para rodar os scripts do produto sem perguntar a cada chamada, `Bash(python --version)`, para conferir o Python antes de qualquer script, `Edit(/dados/brutos/**)`, para o agente leitor gravar os arquivos de trabalho (a regra de edição vale para a ferramenta de escrita também). Nada de git, rede nem instalação de pacote. Comando composto com `&&` ou pipe só passa se cada parte estiver liberada, então as skills chamam um script por vez. As regras `allow` só valem depois que o usuário aceita a confiança na pasta, e o README diz isso;
 - a linha de status, `python produto/scripts/status.py`, que lê os dados e imprime uma linha ("2 a decidir · 1 candidatura aberta · última busca há 3 dias"), com "pede atenção" quando há candidatura esfriando. Sem dados, convida a começar. Nunca falha e nunca mostra título de vaga nem empresa;
 - o gancho de início de sessão (`SessionStart`), `inicio.py`, que **injeta o resumo no contexto do Claude** e não mostra nada ao usuário. O texto leva só a linha de status, o `id` da próxima ação e, se for o caso, o aviso de que os dados estão em formato diferente do do produto (para sugerir `atualizar`);
 - o gancho `PreToolUse` com filtro `Bash`, `bloqueio.py`, como segunda camada: recusa (código de saída 2, com o motivo em stderr) `git commit` quando há arquivo de `dados/` na área de preparação ou já rastreado pelo git, e `git add` forçado. Só alcança comandos do Claude, e a proteção real continua sendo o `.gitignore`. Se o próprio gancho falhar, deixa passar.
@@ -571,7 +571,6 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 
 ## 11. A verificar na implementação
 
-- Se `Bash(python produto/scripts/*)` e `Edit(/dados/brutos/**)` valem como escritos (a sintaxe veio da documentação, não de teste) e se a escrita do agente em `dados/brutos/` passa pela regra de edição.
 - Se o gancho `SessionStart` sem filtro roda em `startup`, `resume`, `clear` e `compact`, e se o texto impresso entra no contexto sem aparecer na tela.
 - Se o comando da linha de status roda na pasta do projeto no Windows, e em qual shell (Git Bash ou PowerShell). Se não, trocar o caminho relativo por `${CLAUDE_PROJECT_DIR}` ou por um script que descubra a raiz pelo JSON de entrada.
 - O lançador do Python (`python` ou `py`) em cada sistema. O README manda conferir `python --version`.
@@ -585,6 +584,16 @@ Tudo o que não precisa de julgamento está em scripts de `produto/scripts/`, s�
 - Se `disallowed-tools` numa skill alcança só a conversa principal (esperado) ou também os agentes que a skill chama.
 - Se `user-invocable: false` mantém a skill acionável por frase natural e pelo roteamento da orquestradora.
 - Se o agente leitor, lançado em segundo plano, mantém o acesso às ferramentas do navegador, e se a notificação de término chega com a resposta JSON inteira. Se não, a busca e a leitura rodam em primeiro plano, uma fonte por vez.
+
+### Verificado na etapa H (Claude Code 2.1.336, Windows, clone limpo do repositório)
+
+- **Lançador:** `python`, `py` e `python3` existem nesta máquina (3.14), e `python` basta para os comandos do produto.
+- **Linha de status:** o comando `python produto/scripts/status.py` roda a partir da raiz do projeto e imprime a linha esperada. Não foi verificado como o aplicativo a desenha.
+- **Gancho de início:** roda em sessão nova e o texto entra no contexto do Claude, precedido por `SessionStart:startup hook success:`. Roda mesmo com a pasta ainda não confiável. Falta verificar `resume`, `clear` e `compact`, e se o texto não aparece na tela.
+- **Bloqueio de commit:** recebe o comando em `tool_input.command` e sai com código 2 quando há arquivo de `dados/` na área de preparação, também com `--amend` e com `cd . && git commit --trailer "Claude-Session: 36a81d14-8688-488e-bab9-d5ca76fb88af"`. Sai com 0 em `git status`, `git add -A` e nos scripts do produto. Bloqueia `git add -f`. Falta verificar que o Claude Code interrompe a chamada ao receber o código 2.
+- **Permissões:** `Bash(python produto/scripts/*)` e `Bash(python --version)` rodam sem pedir, e `python -c` é recusado. A escrita em `dados/brutos/` passa e em outra pasta de `dados/` é recusada, e a regra de edição vale para a ferramenta de escrita. Falta verificar a escrita feita pelo agente leitor.
+- **Skills:** só `minha-vaga` aparece como comando, e as quatro internas (`user-invocable: false`) ficam fora da lista, mas o Claude as aciona por frase natural. A orquestradora chama a especialista pela ferramenta de skills. Sem permissão, a ferramenta de skills é recusada, e o curinga `Skill(minha-vaga-*)` não casa com os nomes. Por isso o produto lista as cinco skills pelo nome exato. Os dois agentes (`avaliador-de-vaga` e `leitor-de-fonte`) são descobertos.
+- **Pasta não confiável:** o Claude Code ignora as regras de `permissions.allow` do produto e avisa com uma mensagem que cita o diálogo de confiança. A pasta do produto só vale depois que a pessoa abre o Claude Code ali e aceita esse diálogo.
 
 ## 12. Decisões
 

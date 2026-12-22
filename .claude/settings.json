@@ -3,7 +3,12 @@
     "allow": [
       "Bash(python produto/scripts/*)",
       "Bash(python --version)",
-      "Edit(/dados/brutos/**)"
+      "Edit(/dados/brutos/**)",
+      "Skill(minha-vaga)",
+      "Skill(minha-vaga-alvos)",
+      "Skill(minha-vaga-triagem)",
+      "Skill(minha-vaga-candidaturas)",
+      "Skill(minha-vaga-fontes)"
     ]
   },
   "statusLine": {

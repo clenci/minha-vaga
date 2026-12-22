@@ -33,7 +33,9 @@ class TestSettings(unittest.TestCase):
         self.assertTrue(all("matcher" not in g or g["matcher"] in ("", "*") for g in self.settings["hooks"]["SessionStart"]))
 
     def test_permissoes_so_liberam_os_scripts_do_produto_a_versao_do_python_e_a_pasta_de_brutos(self):
-        self.assertEqual(set(self.settings["permissions"]["allow"]), {"Bash(python produto/scripts/*)", "Bash(python --version)", "Edit(/dados/brutos/**)"})
+        self.assertEqual(set(self.settings["permissions"]["allow"]), {"Bash(python produto/scripts/*)", "Bash(python --version)", "Edit(/dados/brutos/**)",
+                                                                                 "Skill(minha-vaga)", "Skill(minha-vaga-alvos)", "Skill(minha-vaga-triagem)",
+                                                                                 "Skill(minha-vaga-candidaturas)", "Skill(minha-vaga-fontes)"})
         self.assertNotIn("deny", self.settings["permissions"])
 
     def test_nenhuma_permissao_libera_git_nem_rede(self):

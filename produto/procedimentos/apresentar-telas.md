@@ -11,8 +11,8 @@ O que você escreve com as próprias palavras é só a ligação entre telas, em
 ## Escolher o formato
 
 1. Leia `telas` em `dados/config.json`. Se for `texto`, use sempre `--formato texto`.
-2. Se for `auto`, use `--formato widget` quando o cliente tiver a ferramenta de widgets. No app desktop do Claude ela se chama `show_widget`, e exige chamar `read_me` uma vez por sessão antes da primeira tela. Sem a ferramenta, use `--formato texto`.
-3. Se a chamada do widget falhar, repita a tela com `--formato texto`. Não tente consertar o HTML.
+2. Se for `auto`, o padrão é o widget, e o texto é a exceção. Antes da primeira tela da sessão, procure a ferramenta de widgets. No app desktop do Claude ela se chama `show_widget` (nome completo `mcp__visualize__show_widget`), e exige chamar `read_me` (`mcp__visualize__read_me`) uma vez por sessão antes da primeira tela. A ferramenta pode estar adiada, fora da lista visível: se não a encontrar, busque-a com `ToolSearch` (`select:mcp__visualize__show_widget,mcp__visualize__read_me`) antes de concluir que não existe. Só use `--formato texto` se a busca não a trouxer.
+3. Decida o formato uma vez por sessão, antes da primeira tela, e use o mesmo em todas as telas e em todas as skills, inclusive o lote de vagas e a decisão. Se a chamada do widget falhar, repita aquela tela com `--formato texto`, sem tentar consertar o HTML, e volte ao widget na tela seguinte.
 
 ## Widget
 

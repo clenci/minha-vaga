@@ -157,6 +157,7 @@ Dois agentes isolados: `leitor-de-fonte` (único com o navegador) e `avaliador-d
 5. **Widgets indisponíveis em alguns clientes:** mitigado pela versão em texto de todo template.
 6. **Dependência de comportamento não documentado:** o uso do navegador por subagentes em segundo plano e a execução de JavaScript na página funcionam na prática, mas a documentação oficial não os cobre. Mitigação: o diagnóstico de fontes testa os dois.
 7. **Pré-requisitos do Claude in Chrome:** plano direto da Anthropic, sem WSL, e a ativação não pode ser feita pelo projeto. Mitigação: README claro e driver trocável.
+8. **Julgamento do modelo sem medição:** a suíte cobre regras e contratos, e não o que o modelo responde. Nota e lacunas podem mudar entre rodadas e entre modelos sem que nada falhe. Mitigação: a avaliação da etapa I.
 
 ## 11. Decisões registradas
 
@@ -193,6 +194,7 @@ Dois agentes isolados: `leitor-de-fonte` (único com o navegador) e `avaliador-d
 | **F. Skills e agentes** (concluída) | As cinco skills e os dois agentes, com um procedimento por fluxo, de 0 a 6. Fatias: F1 base (procedimentos compartilhados, agentes e o verificador `skills.py`, concluída), F2 fontes e triagem (concluída), F3 orquestradora e candidaturas (concluída), F4 alvos (concluída) | Jornada completa |
 | **G. Empacotamento** (concluída) | README para quem não é técnico, com imagens das telas, e README técnico; verificação do ambiente com instalação do que o Claude Code pode instalar; `atualizar`; gancho de início, linha de status e bloqueio de commit | Pronto para compartilhar. Detalhes na [estrutura técnica](estrutura-tecnica.md), seções 7.6 e 12. O comportamento real dos ganchos, da linha de status e das permissões fica para a etapa H |
 | **H. Teste de ponta a ponta** | Dados fictícios e depois o autor como primeiro usuário | Ajustes finais |
+| **I. Avaliação do julgamento** | Medir a saída do agente `avaliador-de-vaga`, com custo e variação (detalhes abaixo) | Comando que roda a avaliação e relatório comparando pelo menos dois modelos |
 
 ### Etapa B: interface visual
 
@@ -206,6 +208,19 @@ Vem depois da A porque os widgets dependem dos contratos de dados, e antes da C 
 - o desenho da escolha de fontes, dado o limite de opções das perguntas (resolvido: três perguntas de três opções).
 
 O resultado, com todas as telas aprovadas, está em [interface](interface.md).
+
+### Etapa I: avaliação do julgamento
+
+Mede a qualidade, a variação e o custo das avaliações do agente `avaliador-de-vaga`.
+
+- **Casos:** vagas e perfis fictícios, com a nota e as lacunas esperadas aprovadas por uma pessoa.
+- **Critérios e limiares:** definidos antes da primeira rodada.
+- **Conferências:** lacuna inventada e instrução plantada na descrição.
+- **Variação:** várias rodadas do mesmo caso.
+- **Custo:** tokens e tempo por vaga avaliada, comparados entre modelos.
+- **Pronto quando:** um comando roda a avaliação, há um relatório com pelo menos dois modelos, o registro está nos documentos e a suíte continua passando.
+
+O desenho (quantidade de casos e rodadas, modelos, forma de conferência, limiares e modo de execução) é decidido no início da etapa.
 
 ## 13. A verificar antes de implementar
 

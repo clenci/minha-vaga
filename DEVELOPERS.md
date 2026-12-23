@@ -41,6 +41,7 @@ O desenvolvimento seguiu um ciclo de vida em fases, com documento antes de códi
 | **F. Skills e agentes** | A jornada completa, de 0 a 6 | Cinco skills, dois agentes, procedimentos compartilhados, `skills.py conferir` | Só a orquestradora é digitável; o agente leitor não tem Bash; só a skill de fontes lança o agente do navegador |
 | **G. Empacotamento** | Deixar compartilhável | README, `CLAUDE.md` do produto, `settings.json`, `atualizar` com migrações, `ambiente`, imagens de exemplo | Permissões mínimas; gancho de início que injeta só números; bloqueio de commit como segunda camada |
 | **H. Teste de ponta a ponta** | Conferir contra os sites e o cliente reais | Próxima etapa, ainda não feita | O que a documentação não cobre fica na lista "a verificar" da estrutura técnica |
+| **I. Avaliação do julgamento** | Medir a nota e as lacunas do agente avaliador, com custo e variação | Planejada | Casos fictícios com gabarito aprovado por uma pessoa; limiares definidos antes de rodar |
 
 Cada etapa tem a sua tabela de decisões, com o porquê, em [docs/estrutura-tecnica.md](docs/estrutura-tecnica.md) (seção 12).
 
@@ -117,7 +118,7 @@ Páginas de vagas são tratadas como **dado, nunca instrução**: o agente avali
 
 **1.565 testes**, 45 arquivos, cerca de 15.500 linhas, rodando em cerca de dois minutos e sem rede.
 
-O processo de testes tem três ideias. Primeiro, **o que é regra é código testado e o que é julgamento é do Claude**, então a suíte cobre as regras e os contratos, e não o que o modelo diz. Segundo, **a resposta certa não pode vir do próprio código que ela julga**: por isso os arquivos esperados são aprovados por uma pessoa e os testes das regras são escritos por um agente que não vê a implementação. Terceiro, **tudo é determinístico**: sem rede, sem relógio real, sem aleatoriedade solta e com dados fictícios.
+O processo de testes tem três ideias. Primeiro, **o que é regra é código testado e o que é julgamento é do Claude**, então a suíte cobre as regras e os contratos, e não o que o modelo diz. A avaliação da saída do modelo está planejada na etapa I do [plano técnico](docs/plano-tecnico.md). Segundo, **a resposta certa não pode vir do próprio código que ela julga**: por isso os arquivos esperados são aprovados por uma pessoa e os testes das regras são escritos por um agente que não vê a implementação. Terceiro, **tudo é determinístico**: sem rede, sem relógio real, sem aleatoriedade solta e com dados fictícios.
 
 ### 7.1 Camadas e técnicas
 
